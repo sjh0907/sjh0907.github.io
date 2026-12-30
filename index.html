@@ -472,6 +472,56 @@ td.name{color:var(--navy2)}
   .toolbar .search{grid-column:1/-1}
   .progress{border-left:0;border-top:1px solid var(--line);flex-basis:100%}
 }
+
+/* ===== 조이 데이터베이스 표·상세 가독성 =====
+   목록은 테두리가 또렷한 표, 상세는 라벨-값 표 + 본문 문단으로 읽습니다. */
+#tableWrap{overflow-x:auto}
+#tableWrap table{font-size:14.5px;line-height:1.5;border-top:2px solid var(--navy)}
+#tableWrap thead th{background:var(--navy);color:#fff;font-size:13.5px;font-weight:800;letter-spacing:.01em;padding:12px 12px;border-right:1px solid rgba(255,255,255,.14);text-align:center}
+#tableWrap thead th:first-child,#tableWrap thead th:nth-child(2){text-align:left}
+#tableWrap tbody td{padding:11px 12px;border-top:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+#tableWrap tbody td:last-child{border-right:0}
+#tableWrap tbody tr:hover{background:var(--chip)}
+#tableWrap td.no{text-align:center;font-size:13px;white-space:nowrap}
+#tableWrap td.name{font-size:15px;font-weight:800;color:var(--ink);min-width:150px}
+#tableWrap td.name:hover{text-decoration:underline;text-underline-offset:3px}
+#tableWrap td.num{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tableWrap td.ctr{text-align:center}
+#tableWrap .cat-pill{font-size:12.5px;padding:3px 9px}
+.result-line{font-size:13.5px}
+.panel-head h3{font-size:23px}
+.toolbar select{font-size:14px;padding:10px 11px}
+.filter-field{font-size:12.5px}
+.joy-sub{font-size:14px;padding:7px 13px}
+.cat-btn{font-size:13.5px}
+.modal.wide{width:min(960px,100%)}
+.detail-title{font-size:26px;line-height:1.3}
+.detail-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 4px}
+.dgrid.info{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:16px}
+.dgrid.info dt,.dgrid.info dd{padding:10px 13px;font-size:14.5px;line-height:1.6;border-bottom:1px solid var(--line)}
+.dgrid.info dt{font-weight:800;color:var(--ink);background:var(--panel2);border-right:1px solid var(--line)}
+.dgrid.info dd{overflow-wrap:anywhere}
+.detail-sec{margin-top:26px}
+.detail-sec>h4{font-size:16.5px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--brass);display:inline-block}
+.detail-body{font-size:15px;line-height:1.85;margin:0;white-space:pre-wrap;word-break:keep-all}
+.detail-body p{margin:0 0 12px}
+.detail-body .prog-head{display:block;font-weight:800;margin:18px 0 6px;color:var(--ink)}
+.detail-body .prog-head:first-child{margin-top:0}
+ol.steps{font-size:15px;line-height:1.8;margin:0;padding-left:24px}
+ol.steps li{margin:7px 0;word-break:keep-all}
+.link-item{color:var(--brass2);font-weight:700}
+@media(prefers-color-scheme:dark){.link-item{color:var(--brass)}}
+@media(max-width:640px){
+  #tableWrap table{border-top:0}
+  #tableWrap tbody tr{padding:14px 16px 12px}
+  #tableWrap tbody td{border-right:0;padding:4px 0;font-size:14px}
+  #tableWrap td.name{font-size:16.5px;padding-bottom:7px;min-width:0}
+  #tableWrap td[data-l]::before{min-width:82px;font-size:12.5px}
+  #tableWrap td.num,#tableWrap td.ctr{text-align:left}
+  .dgrid.info dt,.dgrid.info dd{padding:9px 11px;font-size:14px}
+  .detail-title{font-size:22px}
+  .detail-body,ol.steps{font-size:14.5px}
+}
 </style>
 </head>
 <body>
@@ -652,7 +702,7 @@ td.name{color:var(--navy2)}
   </section>
 
   <section id="db" aria-labelledby="db-h">
-    <div class="sec-head"><h2 id="db-h">목록</h2><p>제목을 누르면 상세 화면으로 이어지고, 상태 배지를 누르면 진행 상태가 바뀝니다. 페이지당 20건씩 보여줍니다.</p></div>
+    <div class="sec-head"><h2 id="db-h">목록</h2><p>항목을 누르면 상세 화면으로 이어지고, 연결된 항목 이름은 눌러서 계속 볼 수 있습니다. 페이지당 20건씩 보여줍니다.</p></div>
     <div class="rule"></div>
     <div class="dbbox">
       <aside aria-label="게시판과 분류">
@@ -661,7 +711,7 @@ td.name{color:var(--navy2)}
         <div class="side-sep"></div>
         <h4 class="cat-h">분류</h4>
         <div class="cat-wrap" id="sideCats"></div>
-        <div class="progress">
+        <div class="progress" id="progBox">
           <div class="lbl"><span id="progLbl">완료율</span><b id="progPct">0%</b></div>
           <div class="bar"><i id="progBar" style="width:0%"></i></div>
         </div>
@@ -724,8 +774,8 @@ td.name{color:var(--navy2)}
         </ol>
       </div>
       <div class="box">
-        <h3 id="schemaTitle">게시판 필드 설계</h3>
-        <table class="schema"><thead><tr><th>필드</th><th>쓰임</th></tr></thead><tbody id="schemaBody"></tbody></table>
+        <h3 id="schemaTitle">목록 열 안내</h3>
+        <table class="schema"><thead><tr><th>항목</th><th>설명</th></tr></thead><tbody id="schemaBody"></tbody></table>
       </div>
     </div>
   </section>
@@ -931,6 +981,11 @@ var BOARDS = {
 Object.keys(BOARDS).forEach(function(k){BOARDS[k].visibility="public";BOARDS[k].allowedUsers=[]});
 var BOARD_TEMPLATES=JSON.parse(JSON.stringify(BOARDS));
 /* 이전 형식(선박 DB 등) 백업을 불러올 때 쓰는 레거시 템플릿 */
+BOARD_TEMPLATES.recipe={label:"레시피",icon:"✎",group:"아이템",desc:"필요 스킬·재료·결과물로 정리하는 레시피 데이터베이스",cats:["일반"],
+  filters:[["cat","분류"]],
+  cols:[["name","레시피명"],["cat","분류"],["status","상태"]],
+  fields:[["name","레시피 이름","text"],["cat","분류","cat"],["status","상태","status"],["memo","메모","textarea"]],
+  schema:[["name","레시피 이름"],["cat","분류"]],rows:[]};
 BOARD_TEMPLATES.ship={label:"선박 DB",icon:"⛵",desc:"선박 데이터베이스",cats:["범선","갤리","상선","특수"],
   cols:[["name","선박명"],["cat","선종"],["place","건조 조선소"],["cond","필요 레벨"],["crew","선원"],["cargo","적재"],["status","보유 여부"]],
   fields:[["name","선박명","text"],["cat","선종","cat"],["place","건조 조선소","text"],["cond","필요 레벨","text"],["crew","선원 수","text"],["cargo","적재량","text"],["related","강화 메모","text"],["status","보유 여부","status"],["memo","메모","textarea"]],
@@ -1125,16 +1180,480 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function $(id){return document.getElementById(id)}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
 function stClass(s){return s==="완료"?"done":s==="진행중"?"doing":"todo"}
+function rowValue(b,r,k){
+  if(k==="__no"){
+    var sid=r.sourceId!=null&&r.sourceId!==""?r.sourceId:(r.fields?r.fields.id:"");
+    return sid==null?"":String(sid);
+  }
+  if(joySpecFor(b))return joyValueByKey(joyBaseKey(b),r,k);
+  return r[k]==null?"":String(r[k]);
+}
 function filtered(){
+  var b=BOARDS[state.board];
+  joyPrepareBoard(b);
   var rows=data[state.board].slice();
   Object.keys(state.filters).forEach(function(k){
-    if(state.filters[k])rows=rows.filter(function(r){return r[k]===state.filters[k]});
+    if(state.filters[k])rows=rows.filter(function(r){return rowValue(b,r,k)===state.filters[k]});
   });
-  if(state.status)rows=rows.filter(function(r){return r.status===state.status});
-  if(state.q){var q=state.q.toLowerCase();rows=rows.filter(function(r){return Object.keys(r).some(function(k){return String(r[k]).toLowerCase().indexOf(q)>-1})})}
+  if(state.status&&!joySpecFor(b))rows=rows.filter(function(r){return r.status===state.status});
+  if(state.q){var q=state.q.toLowerCase();
+    rows=rows.filter(function(r){return joySearchText(b,r).indexOf(q)>-1})}
   var key=state.sortKey||state.sort;
-  if(key)rows.sort(function(a,b){return String(a[key]||"").localeCompare(String(b[key]||""),"ko")*state.sortDir});
+  if(key)rows.sort(function(a,c){
+    var va=rowValue(b,a,key),vc=rowValue(b,c,key);
+    var na=Number(String(va).replace(/,/g,"")),nc=Number(String(vc).replace(/,/g,""));
+    if(va!==""&&vc!==""&&isFinite(na)&&isFinite(nc))return (na-nc)*state.sortDir;
+    return String(va).localeCompare(String(vc),"ko")*state.sortDir;
+  });
   return rows;
+}
+
+/* ===== 조이 데이터베이스 표현 =====
+   가져온 항목(data.fields의 영문 키·참조 ID·JSON 문자열)을 조이처럼
+   한국어 라벨의 표와 상세로 바꿔 보여줍니다. 영문 키와 원본 JSON은
+   화면에 노출하지 않고, 참조 ID는 해당 항목 이름 링크로 바꿉니다. */
+var JOY_KEY_ALIAS={shipwreck:"wreck",treasuremap:"chart",treasureMap:"chart",tradegoods:"trade",tradeGoods:"trade"};
+var JOY_VIEW={
+  quest:{catKey:"series",catLabel:"종류",
+    cols:[["name","퀘스트명","name"],["series","종류","pill"],["category","특징","ctr"],["location","의뢰 장소"],["destination","목적지"],["difficulty","난이도","num"]],
+    filters:[["series","종류"],["category","특징"],["difficulty","난이도"]],
+    detail:[["series","종류"],["category","특징"],["difficulty","난이도"],["era","시대"],["additional_name","추가 이름"],["location","의뢰 장소"],["destination","목적지"],["discovery","발견물"],["preceding_discovery_quest","선행 발견물 퀘스트"],["previous_continuous_quest_id","선행 퀘스트"],["deadline","기한"],["skills","필요 스킬"],["additional_skills","추가 필요 스킬"],["association_skills","협회 스킬"],["required_items","필요 아이템"],["nationality","국적"],["occupation","직업"],["port_permission","입항 허가"],["reputation","필요 명성"],["sophia_rank","소피아 랭크"],["sophia_points","소피아 포인트"],["other","기타 조건"],["one_time_only","한정"],["rare","희귀"],["association_required","협회"],["reward_money","보상금"],["advance_payment","선급금"],["report_experience","보고 경험치"],["report_reputation","보고 명성"],["reward_items","보상 아이템"],["reward_immigrants","보상 이민자"],["reward_techniques","보상 기술"],["reward_title","보상 칭호"]],
+    body:[["description","설명","para"],["guide","공략","steps"],["progress","진행","progress"]],
+    searchExtra:["skills","discovery","reward_items"]},
+  discovery:{catKey:"category",catLabel:"분류",
+    cols:[["name","발견물","name"],["category","분류","pill"],["discovery_method","발견 방법","ctr"],["difficulty","난이도","num"],["discovery_experience","경험치","num"]],
+    filters:[["category","분류"],["discovery_method","발견 방법"],["difficulty","난이도"]],
+    detail:[["category","분류"],["difficulty","난이도"],["additional_name","추가 이름"],["card_points","카드 포인트"],["discovery_experience","발견 경험치"],["card_acquisition_experience","카드 획득 경험치"],["report_reputation","보고 명성"],["discovery_method","발견 방법"],["discovery_location","발견 장소"],["discovery_rank","필요 랭크"],["additional_description","추가 설명"],["era","시대"],["time_period","시간대"],["weather","날씨"],["coordinates","좌표"]],
+    body:[["description","설명","para"]],
+    searchExtra:["discovery_location"]},
+  wreck:{catKey:"sea_area",catLabel:"해역",
+    cols:[["name","침몰선","name"],["sea_area","해역","pill"],["destination","목적지"],["difficulty","난이도","num"],["skill","필요 스킬","ctr"]],
+    filters:[["sea_area","해역"],["difficulty","난이도"]],
+    detail:[["difficulty","난이도"],["sea_area","해역"],["destination","목적지"],["discovery_coordinates","발견 좌표"],["skill","필요 스킬"],["characteristics","특징"],["discovery","관련 발견물"],["consumables","획득 소비품"],["trade_goods","획득 교역품"],["equipment","획득 장비품"],["recipebook","획득 레시피북"],["aux_sail","획득 보조돛"],["ship_material","획득 선박 재료"],["cannon","획득 대포"],["special_equipment","획득 특수 장비"],["additional_armor","획득 추가 장갑"],["figurehead","획득 선수상"],["emblem","획득 문장"],["ship_decoration","획득 선박 장식"]],
+    body:[["explanation","설명","lines"]],
+    searchExtra:["equipment","trade_goods","consumables"]},
+  chart:{catKey:"category",catLabel:"분류",
+    cols:[["name","보물지도","name"],["category","분류","pill"],["academic_field","학문","ctr"],["chartDest","목적지·발견물"],["required_skill","필요 스킬"]],
+    filters:[["category","분류"],["academic_field","학문"]],
+    detail:[["category","분류"],["academic_field","학문"],["library","서고"],["required_skill","필요 스킬"],["destination","목적지"],["discovery","발견물"],["city_conditions","도시 조건"],["preceding","선행 지도"],["reward_dukat","보상 두캇"],["reward_item","보상 아이템"]],
+    body:[["description","설명","para"],["strategy","공략","steps"]],
+    searchExtra:["discovery"]},
+  job:{catKey:"category",catLabel:"분류",
+    cols:[["name","직업명","name"],["category","분류","pill"],["preferred_skills","우대 스킬"]],
+    filters:[["category","분류"]],
+    detail:[["category","분류"],["cost","전직 비용"],["preferred_skills","우대 스킬"],["requirements","전직 조건"]],
+    body:[["description","설명","para"]],
+    searchExtra:["preferred_skills"]},
+  equipment:{catKey:"part",catLabel:"부위",
+    cols:[["name","장비품명","name"],["part","부위","pill"],["classification","분류"],["attack_power","공격력","num"],["defense_power","방어력","num"],["durability","내구도","num"]],
+    filters:[["part","부위"],["classification","분류"]],
+    detail:[["classification","분류"],["attack_power","공격력"],["defense_power","방어력"],["durability","내구도"],["attire","복장"],["disguise","변장"],["skills","부스팅 스킬"],["use_effect","사용 효과"],["equipped_effect","장비 효과"],["requirements","착용 조건"]],
+    body:[["description","설명","para"]],
+    searchExtra:["skills"]},
+  trade:{catKey:"classification",catLabel:"분류",
+    cols:[["name","교역품","name"],["classification","분류","pill"],["cultureName","문화권","ctr"]],
+    filters:[["classification","분류"],["cultureName","문화권"]],
+    detail:[["classification","분류"],["culture","문화권"]],
+    body:[["description","설명","para"]],
+    searchExtra:[]},
+  consumable:{catKey:"category",catLabel:"분류",
+    cols:[["name","소비품명","name"],["category","분류","pill"],["usage_Effect","효과"],["features","특징"]],
+    filters:[["category","분류"]],
+    detail:[["category","분류"],["additional_Name","추가 이름"],["usage_Effect","사용 효과"],["features","특징"],["Item","관련 아이템"]],
+    body:[["description","설명","para"]],
+    searchExtra:["usage_Effect"]},
+  recipe:{catKey:"recipeSkill",catLabel:"필요 스킬",
+    cols:[["name","레시피명","name"],["required_Skill","필요 스킬","ctr"],["success","결과물"],["consumption_contribution","소비 공헌도","num"]],
+    filters:[["recipeSkill","필요 스킬"]],
+    detail:[["required_Skill","필요 스킬"],["ingredients","재료"],["success","성공 결과"],["greatsuccess","대성공 결과"],["failure","실패 결과"],["sophia","소피아"],["era","시대"],["home_production","가정 생산"],["development","개발 비용"],["Investment_cost","투자 비용"],["central_city","중심 도시"],["Industrial_revolution","산업혁명"],["own_Industrial_city","자국 산업 도시"],["title","칭호"],["consumption_contribution","소비 공헌도"],["other","기타"]],
+    body:[["description","설명","para"]],
+    searchExtra:["ingredients","success","required_Skill"]},
+  ship:{catKey:"purpose",catLabel:"용도",
+    cols:[["name","선박명","name"],["shipClass","분류","pill"],["shipLevels","필요 레벨"],["shipDurability","내구","num"],["shipCargo","적재","num"]],
+    filters:[["purpose","용도"],["size","크기"],["propulsion","추진"]],
+    detail:[["shipClass","분류"],["required_levels","필요 레벨"],["base_material","기본 재료"],["upgrade_count","강화 횟수"],["build_info","건조 기간"],["base_performance","기본 성능"],["capacity","수용 능력"],["improvement_limit","개조 한계"],["ship_parts","선박 부품"],["ship_skills","선박 스킬"],["ship_deco","선박 장식"],["special_build_cities","특별 건조 도시"],["standard_build_cities","일반 건조 도시"]],
+    body:[["description","설명","para"]],
+    searchExtra:["ship_skills"]},
+  skill:{catKey:"type",catLabel:"종류",
+    cols:[["name","스킬명","name"],["type","종류","pill"],["apply_range","적용 범위","ctr"],["acquire_cost","습득 비용","ctr"]],
+    filters:[["type","종류"]],
+    detail:[["type","종류"],["action_point","행동"],["apply_range","적용 범위"],["acquire_cost","습득 비용"],["equip_cost","장비 비용"],["max_rank_adjustment","최대 랭크 보정"],["adjutant_position","부관 직위"],["refinement_effect","연마 효과"],["acquire_requirement","습득 조건"]],
+    body:[["description","설명","para"]],
+    searchExtra:[]},
+  city:{catKey:"region",catLabel:"지역",
+    cols:[["name","도시명","name"],["region","지역","pill"],["sea_area","해역"],["category","분류"],["culture","문화권","ctr"],["language","언어","ctr"]],
+    filters:[["region","지역"],["category","분류"],["sea_area","해역"]],
+    detail:[["region","지역"],["sea_area","해역"],["culture","문화권"],["language","언어"],["category","분류"],["port_enter_permission","입항 허가"],["entry_point","진입 지점"],["facility","시설"],["flag_quest_id","깃발 퀘스트"],["investment_amount","투자 금액"],["investment_reward","투자 보상"],["transaction_amount","거래 금액"],["transaction_reward","거래 보상"],["fishing","낚시"]],
+    body:[["description","설명","para"]],
+    searchExtra:["facility"]},
+  wiki:{catKey:"cat",catLabel:"분류",
+    cols:[["name","문서 제목","name"],["cat","분류","pill"]],
+    filters:[["cat","분류"]],detail:[["cat","분류"]],body:[["steps","본문","para"]],searchExtra:[]}
+};
+var JOY_DICT_LABELS={
+  adventure:"모험",trade:"교역",battle:"전투",
+  durability:"내구",vertical_sail:"세로돛",horizontal_sail:"가로돛",rowing_power:"노 젓기",
+  maneuverability:"선회",wave_resistance:"내파",armor:"장갑",
+  cabin:"선실",required_crew:"필요 선원",gunport:"포문",cargo:"적재",
+  studdingsail:"보조돛",figurehead:"선수상",crest:"문장",special_equipment:"특수 장비",
+  extra_armor:"추가 장갑",side_cannon:"현측포",bow_cannon:"선수포",stern_cannon:"선미포",
+  total:"전체",base:"기본",rebuild:"재건조",purpose:"용도",size:"크기",propulsion:"추진",days:"건조 일수"
+};
+var JOY_REF_HINT={destination:["city","discovery"],discovery:["discovery"],discovery_location:["city","discovery"],
+  preceding_discovery_quest:["quest"],previous_continuous_quest_id:["quest"],preceding:["chart","quest"],
+  skills:["skill"],additional_skills:["skill"],preferred_skills:["skill"],
+  flag_quest_id:["quest"],reference_letter:["consumable"],recipe_book_id:["consumable"]};
+var JOY_NAME_LIST={location:1,consumables:1,trade_goods:1,equipment:1,recipebook:1,aux_sail:1,
+  ship_material:1,cannon:1,special_equipment:1,additional_armor:1,figurehead:1,emblem:1,ship_decoration:1};
+var JOY_MONEY={reward_money:1,advance_payment:1,cost:1,reward_dukat:1,development:1,Investment_cost:1,
+  investment_amount:1,transaction_amount:1};
+var JOY_KEEP_ZERO={attack_power:1,defense_power:1,durability:1,attire:1,disguise:1,card_points:1};
+var joyTextCache=(typeof WeakMap!=="undefined")?new WeakMap():null;
+var joySearchCache=(typeof WeakMap!=="undefined")?new WeakMap():null;
+var joyPrepared=(typeof WeakSet!=="undefined")?new WeakSet():null;
+var joyIndexCache=null;
+function joyBaseKey(b){
+  if(!b)return "";
+  var k=b.baseKey||"";
+  if(JOY_KEY_ALIAS[k])return JOY_KEY_ALIAS[k];
+  if(JOY_VIEW[k])return k;
+  var label=String(b.label||"").replace(/\s*·\s*비공개 백업\s*$/,"").trim();
+  var byLabel={"퀘스트":"quest","발견물":"discovery","침몰선":"wreck","보물지도":"chart","직업":"job",
+    "장비품":"equipment","교역품":"trade","소비품":"consumable","레시피":"recipe","선박":"ship",
+    "스킬":"skill","도시":"city","위키":"wiki"};
+  return byLabel[label]||k;
+}
+function joySpecFor(b){return (b&&b.imported)?(JOY_VIEW[joyBaseKey(b)]||null):null}
+function joyParse(v){
+  if(typeof v!=="string")return v;
+  var s=v.trim();
+  if((s.charAt(0)==="{"&&s.charAt(s.length-1)==="}")||(s.charAt(0)==="["&&s.charAt(s.length-1)==="]")){
+    try{return JSON.parse(s)}catch(e){return v}
+  }
+  return v;
+}
+function joyEmpty(v){
+  v=joyParse(v);
+  if(v==null)return true;
+  if(typeof v==="string")return !v.trim()||v.trim()==="None"||v.trim()==="null";
+  if(Array.isArray(v))return !v.length||v.every(joyEmpty);
+  if(typeof v==="object")return !Object.keys(v).length;
+  return false;
+}
+function joyNumText(v){
+  var n=typeof v==="number"?v:Number(String(v).replace(/,/g,""));
+  if(!isFinite(n))return String(v);
+  return n.toLocaleString("ko-KR");
+}
+function joyIndex(){
+  var keys=curGame?Object.keys(curGame.boards||{}):[];
+  var sig=(curGame?curGame.id:"")+"|"+(isOwner?1:0)+"|"+keys.map(function(k){
+    return k+":"+((curGame.data[k]||[]).length)}).join(",");
+  if(joyIndexCache&&joyIndexCache.sig===sig)return joyIndexCache;
+  var bySource={},byName={};
+  keys.forEach(function(k){
+    var def=curGame.boards[k];
+    if(!def||def.hidden||!canViewBoard(def))return;
+    (curGame.data[k]||[]).forEach(function(r){
+      var entry={board:k,row:r,base:joyBaseKey(def),imported:!!def.imported};
+      var sid=r.sourceId!=null&&r.sourceId!==""?r.sourceId:(r.fields?r.fields.id:null);
+      if(sid!=null&&sid!==""){(bySource[String(sid)]=bySource[String(sid)]||[]).push(entry)}
+      var nm=String(r.name||"").trim();
+      if(nm){(byName[nm]=byName[nm]||[]).push(entry)}
+    });
+  });
+  joyIndexCache={sig:sig,bySource:bySource,byName:byName};
+  return joyIndexCache;
+}
+function joyRefEntry(id,hints){
+  if(id==null||id===""||id===0||id===-1)return null;
+  var list=joyIndex().bySource[String(id)];
+  if(!list||!list.length)return null;
+  if(hints&&hints.length){
+    for(var i=0;i<hints.length;i++){
+      var hit=list.filter(function(e){return e.base===hints[i]})[0];
+      if(hit)return hit;
+    }
+  }
+  return list.filter(function(e){return e.imported})[0]||list[0];
+}
+function joyRefParts(id,hints,suffix){
+  var e=joyRefEntry(id,hints);
+  if(!e)return null;
+  return {text:e.row.name+(suffix||""),
+    html:'<button class="link-item" data-link-board="'+esc(e.board)+'" data-link-id="'+esc(e.row.id)+'">'
+      +esc(e.row.name)+"</button>"+esc(suffix||"")};
+}
+function joyJoinParts(parts){
+  parts=parts.filter(Boolean);
+  return {text:parts.map(function(p){return p.text}).join(", "),
+    html:parts.map(function(p){return p.html}).join(", ")};
+}
+function joyTextPart(s){s=String(s);return {text:s,html:esc(s)}}
+function joyFlatten(v,out){
+  out=out||[];
+  v=joyParse(v);
+  if(Array.isArray(v))v.forEach(function(x){joyFlatten(x,out)});
+  else if(v!=null&&v!=="")out.push(v);
+  return out;
+}
+/* fields 한 칸을 사람이 읽는 문구(와 링크 HTML)로 바꿉니다 */
+function joyFormat(baseKey,row,field){
+  var raw=row&&row.fields?row.fields[field]:(row?row[field]:null);
+  if(field==="shipClass"){
+    var c=joyParse(row&&row.fields?row.fields.category:null);
+    if(c&&typeof c==="object")return joyTextPart([c.purpose,c.size,c.propulsion].filter(Boolean).join(" · "));
+    return joyTextPart(c||"");
+  }
+  if(field==="chartDest"){
+    var dest=joyFormat(baseKey,row,"destination");
+    return dest.text?dest:joyFormat(baseKey,row,"discovery");
+  }
+  if(joyEmpty(raw))return {text:"",html:""};
+  var v=joyParse(raw);
+  var hints=JOY_REF_HINT[field]||null;
+  /* 한정·희귀 같은 표시 */
+  if(field==="one_time_only")return (v&&v!=="0")?joyTextPart("1회 한정"):{text:"",html:""};
+  if(field==="rare")return (v&&v!=="0")?joyTextPart("희귀"):{text:"",html:""};
+  if(field==="association_required")return (v&&v!=="0")?joyTextPart("협회 필요"):{text:"",html:""};
+  if(field==="deadline")return joyTextPart(joyNumText(v)+"일");
+  if(field==="build_info"&&v&&typeof v==="object")
+    return v.days!=null?joyTextPart(joyNumText(v.days)+"일"):{text:"",html:""};
+  /* 좌표 */
+  if(field==="coordinates"||field==="discovery_coordinates"||field==="destination_coordinates"){
+    if(typeof v==="string")return joyTextPart(v);
+    var pairs=Array.isArray(v)&&Array.isArray(v[0])?v:[v];
+    return joyTextPart(pairs.map(function(p){
+      return Array.isArray(p)?"("+p.map(joyNumText).join(", ")+")":String(p)}).join(", "));
+  }
+  /* 선박 스킬·건조 도시 */
+  if(field==="ship_skills"&&Array.isArray(v)){
+    var sp=v.map(function(it){
+      if(!it||typeof it!=="object")return null;
+      var sk=it.skill||{},mats=[it.material1,it.material2].filter(Boolean)
+        .map(function(m){return m.name||""}).filter(Boolean);
+      var name=sk.name||"";
+      if(!name)return null;
+      var ref=sk.id!=null?joyRefParts(sk.id,["skill"]):null;
+      var suffix=mats.length?" (재료: "+mats.join(", ")+")":"";
+      return ref?{text:ref.text+suffix,html:ref.html+esc(suffix)}:joyTextPart(name+suffix);
+    }).filter(Boolean);
+    var sj=joyJoinParts(sp);
+    return {text:sj.text,html:sp.map(function(p){return p.html}).join("<br>")};
+  }
+  if((field==="special_build_cities"||field==="standard_build_cities")&&Array.isArray(v)){
+    var bp=v.map(function(it){
+      if(!it||typeof it!=="object")return null;
+      var cities=it.cities||it.city||[];
+      var cparts=(Array.isArray(cities)?cities:[cities]).map(function(c){
+        if(!c)return null;
+        if(typeof c==="object")return joyRefParts(c.id,["city"])||joyTextPart(c.name||"");
+        return joyTextPart(c);
+      }).filter(Boolean);
+      if(!cparts.length)return null;
+      var head=it.region?it.region+": ":"";
+      var extra="";
+      if(it.hull&&it.hull.name)extra+=" ("+it.hull.name+(it.rank?" "+it.rank+"랭크":"")
+        +(it.material&&it.material.name?", "+it.material.name:"")+")";
+      var cj=joyJoinParts(cparts);
+      return {text:head+cj.text+extra,html:esc(head)+cj.html+esc(extra)};
+    }).filter(Boolean);
+    var bj=joyJoinParts(bp);
+    return {text:bj.text,html:bp.map(function(p){return p.html}).join("<br>")};
+  }
+  if(field==="ship_deco"&&v&&typeof v==="object")
+    return joyTextPart(Object.keys(v).filter(function(k){return v[k]}).join(", "));
+  /* 이름 목록(장비품 이름 등)은 항목 링크로 */
+  if(JOY_NAME_LIST[field]&&typeof v==="string"){
+    var np=v.split(/\s*,\s*/).filter(Boolean).map(function(name){
+      var hit=findItemByName(name);
+      if(hit)return {text:name,html:'<button class="link-item" data-link-board="'+esc(hit.board)
+        +'" data-link-id="'+esc(hit.row.id)+'">'+esc(name)+"</button>"};
+      return joyTextPart(name);
+    });
+    return joyJoinParts(np);
+  }
+  /* 참조 ID 하나 (목적지처럼 이름이 그대로 적힌 경우는 문구로) */
+  if(hints&&!Array.isArray(v)&&typeof v!=="object"&&/^-?\d+$/.test(String(v).trim())){
+    var rp=joyRefParts(v,hints);
+    if(rp)return rp;
+    if(field==="destination"&&row.fields&&row.fields.destination_coordinates)
+      return joyFormat(baseKey,row,"destination_coordinates");
+    return {text:"",html:""};
+  }
+  /* 참조 ID 목록 */
+  if(hints&&Array.isArray(v)&&joyFlatten(v).every(function(x){return typeof x!=="object"})){
+    return joyJoinParts(joyFlatten(v).map(function(id){return joyRefParts(id,hints)}));
+  }
+  /* 착용 조건 [{type, content}] */
+  if(field==="requirements"&&Array.isArray(v)){
+    return joyJoinParts(v.map(function(it){
+      if(!it||typeof it!=="object")return null;
+      if(it.type!=null&&it.content!=null)
+        return joyTextPart(String(it.type)+" "+joyNumText(it.content));
+      return null;
+    }));
+  }
+  /* 분류 칸에 다른 정보가 섞인 소수 항목은 기타로 정리 */
+  if(field==="classification"&&baseKey==="equipment"&&typeof v==="string"&&(v.length>20||v.indexOf("|")>-1))
+    return joyTextPart("기타");
+  /* {아이템ID: 개수} / {스킬ID: 랭크} */
+  var isCountDict=(field==="required_items"||field==="reward_items"||field==="reward_item");
+  var isRankDict=(field==="skills"&&baseKey==="quest")||field==="additional_skills";
+  if((isCountDict||isRankDict)&&v&&typeof v==="object"&&!Array.isArray(v)){
+    return joyJoinParts(Object.keys(v).map(function(id){
+      var n=v[id];
+      var suffix=isRankDict?(" 랭크 "+joyNumText(n)):(Number(n)!==1?" ×"+joyNumText(n):"");
+      return joyRefParts(id,isRankDict?["skill"]:null,suffix);
+    }));
+  }
+  if(field==="Item"&&Array.isArray(v)){
+    var ip=[];
+    v.forEach(function(it){
+      if(it&&typeof it==="object")Object.keys(it).forEach(function(id){
+        ip.push(joyRefParts(id,null,Number(it[id])!==1?" ×"+joyNumText(it[id]):""));
+      });
+    });
+    return joyJoinParts(ip);
+  }
+  /* {id/ref, name, value} 목록 */
+  if(Array.isArray(v)&&v.length&&v.every(function(x){return x&&typeof x==="object"})){
+    var op=v.map(function(it){
+      var name=it.name||it.내용||"";
+      var id=it.id!=null?it.id:it.ref;
+      var val=it.value;
+      if(!name&&id!=null){var r0=joyRefParts(id,null);return r0}
+      if(!name){
+        var ks=Object.keys(it).filter(function(k){return /[가-힣]/.test(k)&&!joyEmpty(it[k])});
+        return ks.length?joyTextPart(ks.map(function(k){return it[k]}).join(" ")):null;
+      }
+      if((field==="success"||field==="greatsuccess"||field==="failure")&&Number(val)===0)return null;
+      var suffix="";
+      if(val!=null&&val!==""){
+        if(field==="required_Skill")suffix=" 랭크 "+joyNumText(val);
+        else if(field==="skills"&&baseKey==="equipment")suffix=" +"+joyNumText(val);
+        else if(field==="ingredients"||field==="success"||field==="greatsuccess"||field==="failure")
+          suffix=Number(val)!==1?" ×"+joyNumText(val):"";
+        else suffix=" "+joyNumText(val);
+      }
+      var ref=id!=null?joyRefParts(id,null,suffix):null;
+      return ref||joyTextPart(name+suffix);
+    }).filter(Boolean);
+    return joyJoinParts(op);
+  }
+  /* 착용·전직 조건 목록 */
+  if(Array.isArray(v)){
+    return joyJoinParts(joyFlatten(v).map(function(x){
+      return (typeof x==="object")?null:joyTextPart(x)}));
+  }
+  /* 이름이 든 객체(문화권·효과·재료 등) */
+  if(v&&typeof v==="object"){
+    if(v.name!=null){
+      var suffix2=v.value!=null&&v.value!==""?" "+joyNumText(v.value):"";
+      var ref2=v.id!=null?joyRefParts(v.id,null,suffix2):null;
+      return ref2||joyTextPart(String(v.name)+suffix2);
+    }
+    var dp=Object.keys(v).map(function(k){
+      if(joyEmpty(v[k]))return null;
+      var label=JOY_DICT_LABELS[k]||(/[가-힣]/.test(k)?k:null);
+      if(!label)return null;
+      var val=v[k];
+      if(typeof val==="object")return null;
+      if(Number(val)===0&&field!=="base_performance"&&field!=="capacity"&&field!=="improvement_limit")return null;
+      return joyTextPart(label+" "+joyNumText(val));
+    }).filter(Boolean);
+    return joyJoinParts(dp);
+  }
+  /* 숫자·금액 */
+  if(typeof v==="number"||/^-?[\d,]+(\.\d+)?$/.test(String(v).trim())){
+    if(Number(String(v).replace(/,/g,""))===0&&!JOY_KEEP_ZERO[field])return {text:"",html:""};
+    return joyTextPart(joyNumText(v)+(JOY_MONEY[field]?"두캇":""));
+  }
+  var s=String(v).trim();
+  if(s==="None"||s==="null")return {text:"",html:""};
+  if(JOY_MONEY[field]&&/^[\d,]+$/.test(s))s=joyNumText(s)+"두캇";
+  return {text:s,html:esc(s).replace(/\n/g,"<br>")};
+}
+function joyFieldText(baseKey,row,field){return joyFormat(baseKey,row,field).text}
+function joyValueByKey(baseKey,row,key){
+  if(!row)return "";
+  var cache=joyTextCache?joyTextCache.get(row):null;
+  if(cache&&cache[key]!=null)return cache[key];
+  var out="";
+  var f=row.fields||{};
+  if(key==="name")out=row.name||"";
+  else if(key==="cat"){
+    var spec=JOY_VIEW[baseKey];
+    out=(spec&&spec.catKey!=="cat")?joyValueByKey(baseKey,row,spec.catKey):(row.cat||"");
+  }
+  else if(key==="part"){
+    var cls=String(f.classification||"");
+    out=!cls?"":((cls.length>20||cls.indexOf("|")>-1)?"기타":cls.split(">")[0].trim());
+  }
+  else if(key==="cultureName"){
+    var cu=joyParse(f.culture);
+    out=cu&&typeof cu==="object"?(cu.name||""):String(cu||"");
+  }
+  else if(key==="purpose"||key==="size"||key==="propulsion"){
+    var cat=joyParse(f.category);
+    out=cat&&typeof cat==="object"?(cat[key]||""):"";
+  }
+  else if(key==="shipLevels")out=joyFieldText(baseKey,row,"required_levels");
+  else if(key==="shipDurability"){
+    var bp=joyParse(f.base_performance);
+    out=bp&&typeof bp==="object"&&bp.durability!=null?joyNumText(bp.durability):"";
+  }
+  else if(key==="shipCargo"){
+    var cp=joyParse(f.capacity);
+    out=cp&&typeof cp==="object"&&cp.cargo!=null?joyNumText(cp.cargo):"";
+  }
+  else if(key==="recipeSkill"){
+    var rs=joyParse(f.required_Skill);
+    out=Array.isArray(rs)&&rs.length?(rs[0].name||""):"";
+  }
+  else out=joyFieldText(baseKey,row,key);
+  if(joyTextCache){
+    if(!cache){cache={};joyTextCache.set(row,cache)}
+    cache[key]=out;
+  }
+  return out;
+}
+function joyPrepareBoard(b){
+  var spec=joySpecFor(b);
+  if(!spec)return null;
+  b.cols=spec.cols;b.filters=spec.filters;
+  if(joyPrepared&&joyPrepared.has(b))return spec;
+  var base=joyBaseKey(b),seen={},cats=[];
+  (data[state.board]&&BOARDS[state.board]===b?data[state.board]:(curGame.data[Object.keys(curGame.boards).filter(function(k){return curGame.boards[k]===b})[0]]||[]))
+    .forEach(function(r){
+      var c=joyValueByKey(base,r,spec.catKey);
+      if(c){r.cat=c;if(!seen[c]){seen[c]=1;cats.push(c)}}
+    });
+  if(cats.length)b.cats=cats.sort(function(a,c){return a.localeCompare(c,"ko")});
+  if(joyPrepared)joyPrepared.add(b);
+  return spec;
+}
+function joySearchText(b,row){
+  if(joySearchCache&&joySearchCache.has(row))return joySearchCache.get(row);
+  var spec=joySpecFor(b),base=joyBaseKey(b),parts=[row.name||""];
+  var sid=row.sourceId!=null?row.sourceId:(row.fields?row.fields.id:"");
+  if(sid!=null&&sid!=="")parts.push(String(sid));
+  if(spec){
+    spec.cols.forEach(function(c){parts.push(joyValueByKey(base,row,c[0]))});
+    (spec.searchExtra||[]).forEach(function(k){parts.push(joyFieldText(base,row,k))});
+    spec.body.forEach(function(pair){
+      var v=row.fields?row.fields[pair[0]]:"";
+      if(typeof v==="string")parts.push(v);
+    });
+    if(row.fields&&typeof row.fields.description==="string")parts.push(row.fields.description);
+  }else{
+    Object.keys(row).forEach(function(k){
+      if(typeof row[k]==="string"||typeof row[k]==="number")parts.push(String(row[k]));
+    });
+  }
+  var text=parts.join(" ").toLowerCase();
+  if(joySearchCache)joySearchCache.set(row,text);
+  return text;
 }
 
 /* ===== 렌더링 ===== */
@@ -1276,16 +1795,28 @@ function renderJoyNav(){
   });
 }
 function filterOptions(b,key){
+  joyPrepareBoard(b);
   if(key==="cat")return b.cats.slice();
-  var f=b.fields.filter(function(x){return x[0]===key})[0];
-  if(f&&f[2]==="select"&&Array.isArray(f[3]))return f[3].slice();
+  if(!joySpecFor(b)){
+    var f=b.fields.filter(function(x){return x[0]===key})[0];
+    if(f&&f[2]==="select"&&Array.isArray(f[3]))return f[3].slice();
+  }
   var seen={},out=[];
-  (data[state.board]||[]).forEach(function(r){var v=r[key];if(v&&!seen[v]){seen[v]=1;out.push(v)}});
-  return out.sort(function(a,c){return String(a).localeCompare(String(c),"ko")});
+  (data[state.board]||[]).forEach(function(r){
+    var v=rowValue(b,r,key);
+    if(v&&!seen[v]){seen[v]=1;out.push(v)}
+  });
+  return out.sort(function(a,c){
+    var na=Number(String(a).replace(/,/g,"")),nc=Number(String(c).replace(/,/g,""));
+    if(isFinite(na)&&isFinite(nc)&&String(a).trim()!==""&&String(c).trim()!=="")return na-nc;
+    return String(a).localeCompare(String(c),"ko");
+  });
 }
 function renderFilters(){
   if(!canViewBoard(curGame)||!canViewBoard(BOARDS[state.board])){$("filterBar").innerHTML="";return}
-  var b=BOARDS[state.board],specs=b.filters||[["cat","분류"]];
+  var b=BOARDS[state.board];
+  joyPrepareBoard(b);
+  var specs=b.filters||[["cat","분류"]];
   $("filterBar").innerHTML=specs.map(function(sp){
     var key=sp[0],cur=state.filters[key]||"";
     var opts=filterOptions(b,key);
@@ -1340,19 +1871,23 @@ function renderSide(){
     $("progLbl").textContent="완료율";$("progPct").textContent="0%";$("progBar").style.width="0%";
     return;
   }
-  var catLabel=((b.filters||[]).filter(function(f){return f[0]==="cat"})[0]||[])[1]||"분류";
-  var curCat=state.filters.cat||"";
-  var cats='<button class="cat-btn'+(curCat===""?" on":"")+'" data-cat="">전체 '+esc(catLabel)+'<span class="cnt">'+data[state.board].length+'</span></button>';
-  cats+=b.cats.map(function(c){var n=data[state.board].filter(function(r){return r.cat===c}).length;
-    return '<button class="cat-btn'+(curCat===c?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'<span class="cnt">'+n+'</span></button>'}).join("");
+  var spec=joyPrepareBoard(b);
+  var catKey=spec?spec.catKey:"cat";
+  var catLabel=spec?spec.catLabel:(((b.filters||[]).filter(function(f){return f[0]==="cat"})[0]||[])[1]||"분류");
+  var curCat=state.filters[catKey]||state.filters.cat||"";
+  var cats='<button class="cat-btn'+(curCat===""?" on":"")+'" data-cat="">전체 '+esc(catLabel)+'<span class="cnt">'+data[state.board].length.toLocaleString("ko-KR")+'</span></button>';
+  cats+=b.cats.map(function(c){var n=data[state.board].filter(function(r){return rowValue(b,r,catKey)===c}).length;
+    return '<button class="cat-btn'+(curCat===c?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'<span class="cnt">'+n.toLocaleString("ko-KR")+'</span></button>'}).join("");
   $("sideCats").innerHTML=cats;
   Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"),function(el){el.onclick=function(){
     var v=el.getAttribute("data-cat");
-    if(v)state.filters.cat=v;else delete state.filters.cat;
+    delete state.filters.cat;
+    if(v)state.filters[catKey]=v;else delete state.filters[catKey];
     state.page=1;render();
   }});
   var rows=data[state.board],done=rows.filter(function(r){return r.status==="완료"}).length;
   var pct=rows.length?Math.round(done/rows.length*100):0;
+  if($("progBox"))$("progBox").style.display=spec?"none":"";
   $("progLbl").textContent=b.label+" 완료율 ("+done+"/"+rows.length+")";
   $("progPct").textContent=pct+"%";$("progBar").style.width=pct+"%";
 }
@@ -1369,40 +1904,67 @@ function renderTable(){
     $("dbToolbar").style.display="none";
     return;
   }
+  var spec=joyPrepareBoard(b);
   var rows=filtered();
   $("dbToolbar").style.display="";
   $("addBtn").style.display=b.imported?"none":"";
+  if($("statusFilter")&&$("statusFilter").parentNode)
+    $("statusFilter").parentNode.style.display=spec?"none":"";
+  if($("sortSel")&&$("sortSel").options[3])
+    $("sortSel").options[3].hidden=!!spec;
   $("boardTitle").innerHTML=esc(b.label)+" "+visBadge(b);
   $("boardDesc").textContent=b.desc;
   var active=(b.filters||[]).filter(function(f){return state.filters[f[0]]})
     .map(function(f){return f[1]+" <b>"+esc(state.filters[f[0]])+"</b>"}).join(" · ");
-  if(state.status)active+=(active?" · ":"")+"완료 여부 <b>"+esc(state.status)+"</b>";
+  if(state.filters.cat&&!(b.filters||[]).some(function(f){return f[0]==="cat"}))
+    active+=(active?" · ":"")+(spec?spec.catLabel:"분류")+" <b>"+esc(state.filters.cat)+"</b>";
+  if(state.status&&!spec)active+=(active?" · ":"")+"완료 여부 <b>"+esc(state.status)+"</b>";
   var totalPages=Math.max(1,Math.ceil(rows.length/state.perPage));
   if(state.page>totalPages)state.page=totalPages;
   if(state.page<1)state.page=1;
   var pageStart=(state.page-1)*state.perPage;
   var pageRows=rows.slice(pageStart,pageStart+state.perPage);
-  $("resultLine").innerHTML=(active?active+" · ":"")+"총 <b>"+rows.length+"</b>건"+(state.q?' · “'+esc(state.q)+'” 검색 결과':"")
-    +" · "+state.page+" / "+totalPages+" 페이지 · 페이지당 "+state.perPage+"건";
+  $("resultLine").innerHTML=(active?active+" · ":"")+"총 <b>"+rows.length.toLocaleString("ko-KR")+"</b>건"
+    +(state.q?' · “'+esc(state.q)+'” 검색 결과':"")
+    +" · "+state.page.toLocaleString("ko-KR")+" / "+totalPages.toLocaleString("ko-KR")+" 페이지 · 페이지당 "+state.perPage+"건";
   $("exNote").style.display=data[state.board].some(function(r){return r.ex})?"flex":"none";
   if(!rows.length){
     $("pager").innerHTML="";
-    $("tableWrap").innerHTML='<div class="empty"><b>항목이 없습니다</b>'+(isOwner?"검색 조건을 바꾸거나 새 항목을 등록해보세요.<br><br><button class=\"btn brass\" data-add=\"1\">＋ 새 항목 등록</button>":"검색 조건을 바꿔보세요.")+'</div>';
+    $("tableWrap").innerHTML='<div class="empty"><b>항목이 없습니다</b>'
+      +((isOwner&&!b.imported)?"검색 조건을 바꾸거나 새 항목을 등록해보세요.<br><br><button class=\"btn brass\" data-add=\"1\">＋ 새 항목 등록</button>":"검색 조건을 바꿔보세요.")+'</div>';
     var addEl=document.querySelector("[data-add]");if(addEl)addEl.onclick=function(){openForm()};
     return;
   }
-  var head='<th>번호</th>'+b.cols.map(function(c){
+  var noArr=state.sortKey==="__no"?'<span class="arr">'+(state.sortDir>0?"▲":"▼")+"</span>":"";
+  var head='<th data-sort="__no">번호'+noArr+"</th>"+b.cols.map(function(c){
     var arr=state.sortKey===c[0]?'<span class="arr">'+(state.sortDir>0?"▲":"▼")+"</span>":"";
-    return '<th data-sort="'+c[0]+'">'+c[1]+arr+"</th>"}).join("");
+    return '<th data-sort="'+esc(c[0])+'">'+esc(c[1])+arr+"</th>"}).join("");
+  var linkable={destination:1,discovery:1,location:1,preferred_skills:1,skills:1,
+    ingredients:1,success:1,required_Skill:1,usage_Effect:1,chartDest:1};
   var body=pageRows.map(function(r,i){
     var tds=b.cols.map(function(c){
-      var v=r[c[0]]||"—";
-      if(c[0]==="name")return '<td class="name" data-l="'+c[1]+'">'+esc(v)+(r.ex?'<span class="ex-pill">예시</span>':"")+(r.memo?'<span class="sub">'+esc(String(r.memo).length>90?String(r.memo).slice(0,90)+"…":r.memo)+"</span>":"")+"</td>";
-      if(c[0]==="cat")return '<td data-l="'+c[1]+'"><span class="cat-pill">'+esc(v)+"</span></td>";
-      if(c[0]==="status")return '<td data-l="'+c[1]+'">'+((isOwner&&!b.imported)?'<button class="st '+stClass(r.status)+'" data-cycle="'+esc(r.id)+'" title="눌러서 상태 변경">'+esc(r.status)+"</button>":'<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>")+"</td>";
-      return '<td data-l="'+c[1]+'">'+esc(v)+"</td>";
+      var key=c[0],label=c[1],type=c[2]||"";
+      var v=rowValue(b,r,key);
+      if(key==="name"||type==="name")
+        return '<td class="name" data-l="'+esc(label)+'">'+esc(v||"—")
+          +(r.ex?'<span class="ex-pill">예시</span>':"")
+          +(!spec&&r.memo?'<span class="sub">'+esc(String(r.memo).length>90?String(r.memo).slice(0,90)+"…":r.memo)+"</span>":"")
+          +"</td>";
+      if(key==="status")
+        return '<td class="ctr" data-l="'+esc(label)+'">'
+          +((isOwner&&!b.imported)?'<button class="st '+stClass(r.status)+'" data-cycle="'+esc(r.id)+'" title="눌러서 상태 변경">'+esc(r.status)+"</button>"
+            :'<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>")+"</td>";
+      if(!v)return '<td class="'+(type==="num"?"num":type==="ctr"||type==="pill"?"ctr":"")+'" data-l="'+esc(label)+'">—</td>';
+      if(type==="pill"||key==="cat")
+        return '<td class="ctr" data-l="'+esc(label)+'"><span class="cat-pill">'+esc(v)+"</span></td>";
+      if(spec&&linkable[key]){
+        var html=joyFormat(joyBaseKey(b),r,key).html;
+        return '<td data-l="'+esc(label)+'">'+(html||esc(v))+"</td>";
+      }
+      return '<td class="'+(type==="num"?"num":type==="ctr"?"ctr":"")+'" data-l="'+esc(label)+'">'+esc(v)+"</td>";
     }).join("");
-    return '<tr data-row="'+esc(r.id)+'"><td class="no">'+(rows.length-(pageStart+i))+"</td>"+tds+"</tr>";
+    var no=spec?rowValue(b,r,"__no"):(rows.length-(pageStart+i));
+    return '<tr data-row="'+esc(r.id)+'"><td class="no">'+esc(no||"—")+"</td>"+tds+"</tr>";
   }).join("");
   $("tableWrap").innerHTML="<table><thead><tr>"+head+"</tr></thead><tbody>"+body+"</tbody></table>";
   renderPager(totalPages);
@@ -1418,6 +1980,14 @@ function renderTable(){
     r.status=r.status==="미완"?"진행중":r.status==="진행중"?"완료":"미완";
     render();toast("“"+r.name+"” 상태를 "+r.status+"(으)로 바꿨어요");
   }});
+  Array.prototype.forEach.call(document.querySelectorAll("#tableWrap [data-link-id]"),function(el){
+    el.onclick=function(e){
+      e.stopPropagation();
+      var bk=el.getAttribute("data-link-board"),rid=el.getAttribute("data-link-id");
+      if(bk!==state.board)setBoard(bk);
+      openDetail(rid);
+    };
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-row]"),function(tr){tr.onclick=function(){openDetail(tr.getAttribute("data-row"))}});
 }
 function renderPager(totalPages){
@@ -1447,12 +2017,20 @@ function renderPager(totalPages){
 function renderSchema(){
   var b=BOARDS[state.board];
   if(!canViewBoard(curGame)||!canViewBoard(b)){
-    $("schemaTitle").textContent="게시판 필드 설계";
-    $("schemaBody").innerHTML='<tr><td colspan="2">🔒 잠긴 게시판의 필드는 표시하지 않습니다.</td></tr>';
+    $("schemaTitle").textContent="목록 열 안내";
+    $("schemaBody").innerHTML='<tr><td colspan="2">🔒 잠긴 게시판의 내용은 표시하지 않습니다.</td></tr>';
     return;
   }
-  $("schemaTitle").textContent=b.label+" 필드 설계";
-  $("schemaBody").innerHTML=b.schema.map(function(s){return "<tr><td><code>"+esc(s[0])+"</code></td><td>"+esc(s[1])+"</td></tr>"}).join("");
+  var spec=joyPrepareBoard(b);
+  $("schemaTitle").textContent=b.label.replace(/\s*·\s*비공개 백업\s*$/,"")+" 목록 열 안내";
+  if(spec){
+    var rows=[["번호","항목 번호"]].concat(spec.cols.map(function(c){return [c[1],"목록에 표시되는 "+c[1]]}));
+    $("schemaBody").innerHTML=rows.map(function(s){
+      return "<tr><td><b>"+esc(s[0])+"</b></td><td>"+esc(s[1])+"</td></tr>"}).join("");
+    return;
+  }
+  $("schemaBody").innerHTML=(b.schema||[]).map(function(s){
+    return "<tr><td><b>"+esc(String(s[1]).split(":")[0])+"</b></td><td>"+esc(s[1])+"</td></tr>"}).join("");
 }
 function findPostBoard(boardId){
   return noticeBoards.concat(generalBoards).filter(function(x){return x.id===boardId})[0];
@@ -1759,15 +2337,13 @@ $("addNotice").onclick=function(){openPostForm(noticeBoards[0].id)};
 function findItemByName(name){
   var target=String(name||"").trim();
   if(!target)return null;
-  var keys=visibleBoardKeys();
-  for(var i=0;i<keys.length;i++){
-    var rows=data[keys[i]]||[];
-    for(var j=0;j<rows.length;j++){
-      if(String(rows[j].name||"").trim()===target)
-        return {board:keys[i],row:rows[j]};
-    }
-  }
-  return null;
+  var list=joyIndex().byName[target];
+  if(!list||!list.length)return null;
+  var cur=BOARDS[state.board];
+  var hit=(cur&&cur.imported)
+    ?(list.filter(function(e){return e.imported})[0]||list[0])
+    :list[0];
+  return {board:hit.board,row:hit.row};
 }
 function linkedValue(v){
   /* "A · B, C"처럼 적힌 참조 값을 항목별 링크로 바꿉니다 */
@@ -1779,7 +2355,53 @@ function linkedValue(v){
     return esc(part);
   }).join("");
 }
+/* 상세에서 직접 참조하는 항목들(선행 퀘스트·발견물·보상 아이템 등) */
+function joyDirectRefs(boardKey,r){
+  var b=BOARDS[boardKey],spec=joySpecFor(b),out=[],seen={};
+  if(!spec||!r.fields)return out;
+  var base=joyBaseKey(b);
+  function addEntry(e,why){
+    if(!e||(e.board===boardKey&&e.row.id===r.id))return;
+    var key=e.board+"|"+e.row.id;
+    if(seen[key])return;
+    seen[key]=1;out.push({board:e.board,row:e.row,why:why});
+  }
+  function addId(id,hints,why){addEntry(joyRefEntry(id,hints),why)}
+  spec.detail.forEach(function(pair){
+    var field=pair[0],label=pair[1],v=joyParse(r.fields[field]);
+    if(joyEmpty(v))return;
+    if(JOY_REF_HINT[field]){
+      joyFlatten(v).forEach(function(id){addId(id,JOY_REF_HINT[field],label)});
+    }else if(field==="required_items"||field==="reward_items"||field==="reward_item"){
+      if(v&&typeof v==="object"&&!Array.isArray(v))
+        Object.keys(v).forEach(function(id){addId(id,null,label)});
+    }else if(field==="Item"&&Array.isArray(v)){
+      v.forEach(function(it){
+        if(it&&typeof it==="object")Object.keys(it).forEach(function(id){addId(id,null,label)});
+      });
+    }else if(Array.isArray(v)){
+      v.forEach(function(it){
+        if(it&&typeof it==="object"){
+          var id=it.id!=null?it.id:it.ref;
+          if(id!=null)addId(id,null,label);
+          if(it.skill&&it.skill.id!=null)addId(it.skill.id,["skill"],label);
+          var cities=it.cities||it.city;
+          if(Array.isArray(cities))cities.forEach(function(c){
+            if(c&&typeof c==="object")addId(c.id,["city"],label)});
+        }
+      });
+    }else if(JOY_NAME_LIST[field]&&typeof v==="string"){
+      v.split(/\s*,\s*/).forEach(function(name){
+        var hit=findItemByName(name);
+        if(hit)addEntry({board:hit.board,row:hit.row},label);
+      });
+    }
+  });
+  return out.slice(0,16);
+}
 function relatedItems(boardKey,r){
+  var b=BOARDS[boardKey];
+  if(joySpecFor(b))return joyDirectRefs(boardKey,r);
   var seen={},out=[];
   function add(k,row,why){
     if(!row||(k===boardKey&&row.id===r.id))return;
@@ -1793,71 +2415,128 @@ function relatedItems(boardKey,r){
       if(hit)add(hit.board,hit.row,"연결");
     });
   });
-  visibleBoardKeys().forEach(function(k){
-    (data[k]||[]).forEach(function(row){
-      ["cond","preDisc","related"].forEach(function(f){
-        var v=String(row[f]||"");
-        if(v&&v.split(/\s*[·,\/]\s*|\n+/).map(function(x){return x.trim()}).indexOf(String(r.name||"").trim())>-1)
-          add(k,row,"참조");
+  var total=visibleBoardKeys().reduce(function(n,k){return n+(data[k]||[]).length},0);
+  if(total<=2000){
+    visibleBoardKeys().forEach(function(k){
+      (data[k]||[]).forEach(function(row){
+        ["cond","preDisc","related"].forEach(function(f){
+          var v=String(row[f]||"");
+          if(v&&v.split(/\s*[·,\/]\s*|\n+/).map(function(x){return x.trim()}).indexOf(String(r.name||"").trim())>-1)
+            add(k,row,"참조");
+        });
       });
     });
-  });
+  }
   return out.slice(0,12);
+}
+function detailBodyHtml(text,mode){
+  var s=String(text||"").replace(/\\,/g,",").trim();
+  if(!s||s==="None"||s==="null")return "";
+  if(mode==="steps"){
+    var lines=s.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+    if(lines.length>1)
+      return '<ol class="steps">'+lines.map(function(x){
+        return "<li>"+esc(x.replace(/^\d+[.)]\s*/,""))+"</li>"}).join("")+"</ol>";
+    return '<div class="detail-body"><p>'+esc(s)+"</p></div>";
+  }
+  if(mode==="progress"){
+    var blocks=s.split(/\n{2,}/).map(function(x){return x.trim()}).filter(Boolean);
+    return '<div class="detail-body">'+blocks.map(function(block){
+      var lines=block.split(/\n+/);
+      var head=lines[0].trim();
+      if(/^\d+-\d+[.)]?\s/.test(head)||/^\d+[.)]\s/.test(head)){
+        var rest=lines.slice(1).join("\n").trim();
+        return '<span class="prog-head">'+esc(head)+"</span>"
+          +(rest?"<p>"+esc(rest).replace(/\n/g,"<br>")+"</p>":"");
+      }
+      return "<p>"+esc(block).replace(/\n/g,"<br>")+"</p>";
+    }).join("")+"</div>";
+  }
+  if(mode==="lines"){
+    return '<div class="detail-body">'+s.split(/\n+/).filter(Boolean).map(function(line){
+      return "<p>"+esc(line.trim())+"</p>"}).join("")+"</div>";
+  }
+  return '<div class="detail-body">'+s.split(/\n{2,}/).filter(Boolean).map(function(block){
+    return "<p>"+esc(block.trim()).replace(/\n/g,"<br>")+"</p>"}).join("")+"</div>";
 }
 function openDetail(id){
   if(!canViewBoard(curGame)||!canViewBoard(BOARDS[state.board])){toast("🔒 잠긴 게시판이에요");return}
   var b=BOARDS[state.board];
+  var spec=joyPrepareBoard(b);
   var r=data[state.board].filter(function(x){return x.id===id})[0];if(!r)return;
-  var dl=b.fields.filter(function(f){return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"}).map(function(f){
-    var v=r[f[0]]||"—";
-    if(f[0]==="status")v='<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>";
-    else if(f[0]==="cond"||f[0]==="preDisc"||f[0]==="related")v=linkedValue(v);
-    else v=esc(v);
-    return "<dt>"+f[1]+"</dt><dd>"+v+"</dd>";
-  }).join("");
-  var extra="";
-  [["steps",state.board==="wiki"||state.board==="city"?"본문":"공략 단계"],["predict","강화 예측"],["memo","메모"]].forEach(function(pair){
-    var v=r[pair[0]];
-    if(!v)return;
-    var lines=String(v).split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
-    if(pair[0]==="memo"||lines.length<2){
-      extra+='<h4>'+pair[1]+'</h4><p class="detail-memo">'+esc(v)+'</p>';
-    }else{
-      extra+='<h4>'+pair[1]+'</h4><ol class="steps">'+lines.map(function(x){return "<li>"+esc(x.replace(/^\d+[.)]\s*/,""))+"</li>"}).join("")+'</ol>';
+  var dl="",extra="";
+  if(spec){
+    var base=joyBaseKey(b);
+    dl=spec.detail.map(function(pair){
+      var field=pair[0],label=pair[1];
+      var formatted=(field==="shipClass")
+        ?joyFormat(base,r,"shipClass")
+        :joyFormat(base,r,field);
+      if(!formatted.text)return "";
+      return "<dt>"+esc(label)+"</dt><dd>"+formatted.html+"</dd>";
+    }).join("");
+    extra=spec.body.map(function(pair){
+      var v=r.fields?r.fields[pair[0]]:"";
+      if(typeof v!=="string"||!v.trim())return "";
+      var html=detailBodyHtml(v,pair[2]);
+      return html?'<div class="detail-sec"><h4>'+esc(pair[1])+"</h4>"+html+"</div>":"";
+    }).join("");
+    if(!extra&&r.memo){
+      var memoHtml=detailBodyHtml(r.memo,"para");
+      if(memoHtml)extra='<div class="detail-sec"><h4>설명</h4>'+memoHtml+"</div>";
     }
-  });
-  var fieldHtml="";
-  if(r.fields&&typeof r.fields==="object"){
-    var shown={};b.fields.forEach(function(f){shown[f[0]]=1});
-    var extraKeys=Object.keys(r.fields).filter(function(k){return !shown[k]&&scalarText(r.fields[k])});
-    if(extraKeys.length){
-      fieldHtml='<h4>원본 데이터</h4><dl class="dgrid info">'+extraKeys.map(function(k){
-        return "<dt>"+esc(k)+"</dt><dd>"+esc(scalarText(r.fields[k]))+"</dd>";
-      }).join("")+"</dl>";
-    }
+  }else{
+    dl=b.fields.filter(function(f){
+      return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"
+        &&(f[0]==="status"||String(r[f[0]]||"").trim()!=="");
+    }).map(function(f){
+      var v=r[f[0]]||"";
+      if(f[0]==="status")v='<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>";
+      else if(f[0]==="cond"||f[0]==="preDisc"||f[0]==="related")v=linkedValue(v);
+      else v=esc(v);
+      return "<dt>"+esc(f[1])+"</dt><dd>"+v+"</dd>";
+    }).join("");
+    [["steps",state.board==="wiki"||state.board==="city"?"본문":"공략 단계"],["predict","강화 예측"],["memo","메모"]]
+    .forEach(function(pair){
+      var v=r[pair[0]];
+      if(!v)return;
+      var html=detailBodyHtml(v,pair[0]==="memo"?"para":"steps");
+      if(html)extra+='<div class="detail-sec"><h4>'+esc(pair[1])+"</h4>"+html+"</div>";
+    });
   }
   var rel=relatedItems(state.board,r);
   var relHtml=rel.length
     ? '<div class="rel-box"><h4>관련 항목</h4><div class="rel-links">'
       +rel.map(function(x){
-        return '<button data-link-board="'+esc(x.board)+'" data-link-id="'+esc(x.row.id)+'"><span>'+esc(BOARDS[x.board].label)+'</span>'+esc(x.row.name)+'</button>';
+        return '<button data-link-board="'+esc(x.board)+'" data-link-id="'+esc(x.row.id)+'"><span>'
+          +esc(x.why||BOARDS[x.board].label)+"</span>"+esc(x.row.name)+"</button>";
       }).join("")+'</div></div>'
     : "";
   var orig="";
   if(r.sourceUrl&&/^https:\/\//.test(r.sourceUrl)){
     orig='<div class="orig-box"><span>댓글은 이곳에 두지 않습니다. 원문에서 확인하세요.</span><span class="sp"></span>'
       +'<a class="btn primary" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer">원문에서 댓글 보기 ↗</a></div>';
-  }else if(isOwner){
+  }else if(isOwner&&!b.imported){
     orig='<div class="orig-box"><span>원문 링크가 아직 없습니다. 수정에서 원문 URL을 넣으면 “원문에서 댓글 보기” 링크가 생깁니다.</span></div>';
   }
   var list=filtered(),idx=list.map(function(x){return x.id}).indexOf(r.id);
   var prev=idx>0?list[idx-1]:null,next=(idx>-1&&idx<list.length-1)?list[idx+1]:null;
-  openModal('<p class="detail-crumb">'+esc(b.group?b.group+" › ":"")+'<b>'+esc(b.label)+'</b>'+(r.cat?" › "+esc(r.cat):"")+'</p>'
-    +'<div class="mhead"><h3>'+esc(r.name)+(r.ex?'<span class="ex-pill">예시</span>':"")+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-    +'<span class="tag db">'+esc((b.group?b.group+" · ":"")+b.label)+"</span> <span class=\"cat-pill\">"+esc(r.cat||"")+"</span>"
-    +(r.feature?' <span class="cat-pill">'+esc(r.feature)+"</span>":"")
-    +(r.boost?' <span class="cat-pill">'+esc(r.boost)+(r.boostVal?" "+esc(r.boostVal):"")+" 부스팅</span>":"")
-    +'<dl class="dgrid info">'+dl+"</dl>"+extra+fieldHtml+relHtml+orig
+  var catText=spec?rowValue(b,r,spec.catKey):(r.cat||"");
+  var pills='<span class="tag db">'+esc((b.group?b.group+" · ":"")+b.label.replace(/\s*·\s*비공개 백업\s*$/,""))+"</span>"
+    +(catText?' <span class="cat-pill">'+esc(catText)+"</span>":"")
+    +(spec&&r.fields&&r.fields.difficulty!=null&&String(r.fields.difficulty)!=="0"
+      ?' <span class="cat-pill">난이도 '+esc(r.fields.difficulty)+"</span>":"")
+    +(!spec&&r.feature?' <span class="cat-pill">'+esc(r.feature)+"</span>":"")
+    +(!spec&&r.boost?' <span class="cat-pill">'+esc(r.boost)+(r.boostVal?" "+esc(r.boostVal):"")+" 부스팅</span>":"")
+    +(b.imported?' <span class="vis-badge private">🔒 비공개 백업</span>':"");
+  openModal('<p class="detail-crumb">'+esc(b.group?b.group+" › ":"")+'<b>'+esc(b.label)+"</b>"
+      +(catText?" › "+esc(catText):"")+"</p>"
+    +'<div class="mhead"><h3 class="detail-title">'+esc(r.name)
+      +(r.ex?'<span class="ex-pill">예시</span>':"")
+      +'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    +'<div class="detail-pills">'+pills+"</div>"
+    +(dl?'<dl class="dgrid info">'+dl+"</dl>":"")
+    +extra+relHtml+orig
     +'<div class="mfoot">'
     +(prev?'<button class="btn" data-nav-id="'+esc(prev.id)+'">‹ 이전</button>':"")
     +(next?'<button class="btn" data-nav-id="'+esc(next.id)+'">다음 ›</button>':"")
@@ -1972,8 +2651,10 @@ $("gsearch").onsubmit=function(e){
   e.preventDefault();
   var q=$("gq").value.trim();if(!q)return;
   var searchKeys=canViewBoard(curGame)?visibleBoardKeys():[];
+  var ql=q.toLowerCase();
   for(var i=0;i<searchKeys.length;i++){
-    var hit=data[searchKeys[i]].some(function(r){return Object.keys(r).some(function(k){return String(r[k]).toLowerCase().indexOf(q.toLowerCase())>-1})});
+    var bd=BOARDS[searchKeys[i]];
+    var hit=(data[searchKeys[i]]||[]).some(function(r){return joySearchText(bd,r).indexOf(ql)>-1});
     if(hit){setBoard(searchKeys[i]);state.q=q;state.page=1;$("q").value=q;renderTable();document.getElementById("db").scrollIntoView({behavior:"smooth"});toast(BOARDS[searchKeys[i]].label+"에서 찾았어요");return}
   }
   toast("이 게임 전체 DB에서 “"+q+"”를 찾지 못했어요");
@@ -2646,6 +3327,7 @@ function bindSbAccount(){
    자동 동기화가 대용량 백업을 다시 올리거나 지우지 않게 합니다. */
 var sbImporting=false;
 var IMPORT_GROUPS={quest:"발견물",discovery:"발견물",chart:"발견물",wreck:"발견물",
+  shipwreck:"발견물",treasuremap:"발견물",tradegoods:"아이템",
   equipment:"아이템",trade:"아이템",consumable:"아이템",recipe:"아이템",ship:"선박",
   job:"캐릭터",skill:"캐릭터",npc:"NPC",city:"세계",sea:"세계",wiki:"위키"};
 function importYield(){return new Promise(function(r){setTimeout(r,0)})}
@@ -2718,6 +3400,7 @@ async function runDataImport(file){
       if(!b||!b.id||!b.name){errors.push("게시판 "+(i+1)+"번째: id나 name이 없어 건너뜀");return}
       var id=String(b.id),cfg=(b.config&&typeof b.config==="object")?clone(b.config):{};
       var key=cfg.key||id.replace(/^uwo-/,"");
+      key=JOY_KEY_ALIAS[key]||key;
       cfg.imported=true;cfg.type="db";cfg.key=key;cfg.label=String(b.name);
       if(!cfg.gameLocalId&&String(b.category||"")==="game:uncharted-waters-online")cfg.gameLocalId="uwo";
       if(!cfg.group&&IMPORT_GROUPS[key])cfg.group=IMPORT_GROUPS[key];
@@ -3060,6 +3743,7 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     }
     /* DB 게시판 */
     var baseKey=cfg.key||cfg.localId||SB_LABEL_KEYS[br.name]||("board-"+String(br.id).slice(0,8));
+    baseKey=JOY_KEY_ALIAS[baseKey]||baseKey;
     var key=baseKey;
     var g=gameByLocal[cfg.gameLocalId]||gameBySb[cfg.gameId]||newGames[0];
     var isImported=!!cfg.imported||cat.indexOf("game:")===0||String(br.id).indexOf("uwo-")===0;
@@ -3121,8 +3805,13 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       row.sbId=e.id;
       if(!row.name)row.name=e.title||"(이름 없음)";
       if(!row.memo&&e.body)row.memo=e.body;
-      if(row.cat&&def.cats.indexOf(row.cat)<0)def.cats.push(row.cat);
-      if(!row.cat)row.cat=def.cats[0];
+      if(isImported){
+        /* 분류는 조이식 표현(joyPrepareBoard)에서 실제 값으로 다시 계산합니다 */
+        row.cat="";
+      }else{
+        if(row.cat&&def.cats.indexOf(row.cat)<0)def.cats.push(row.cat);
+        if(!row.cat)row.cat=def.cats[0];
+      }
       if(["미완","진행중","완료"].indexOf(row.status)<0)row.status="미완";
       return row;
     });
