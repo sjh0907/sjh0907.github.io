@@ -1186,7 +1186,8 @@ function rowValue(b,r,k){
     return sid==null?"":String(sid);
   }
   if(joySpecFor(b))return joyValueByKey(joyBaseKey(b),r,k);
-  return r[k]==null?"":String(r[k]);
+  if(r[k]==null)return "";
+  return joyLooksJson(r[k])?scalarText(r[k]):joyCleanText(r[k]);
 }
 function filtered(){
   var b=BOARDS[state.board];
@@ -1437,10 +1438,21 @@ function joyRefParts(id,hints,suffix){
 }
 function joyJoinParts(parts){
   parts=parts.filter(Boolean);
-  return {text:parts.map(function(p){return p.text}).join(", "),
+  return {text:joyCleanText(parts.map(function(p){return p.text}).join(", ")),
     html:parts.map(function(p){return p.html}).join(", ")};
 }
-function joyTextPart(s){s=String(s);return {text:s,html:esc(s)}}
+function joyCleanText(s){
+  /* "타롯 ([8612], [8619])"처럼 값 뒤에 붙은 참조 ID 목록은 화면에 내보내지 않습니다 */
+  s=String(s==null?"":s);
+  s=s.replace(/\s*\(\s*(?:\[\d+\]\s*,?\s*)+\)/g,"");
+  s=s.replace(/\s*\[\d+\](?=\s*(?:,|$))/g,"");
+  return s.replace(/[ \t]{2,}/g," ").trim();
+}
+function joyLooksJson(s){
+  s=String(s==null?"":s).trim();
+  return /^[\[{]/.test(s)&&/"[A-Za-z_]\w*"\s*:/.test(s);
+}
+function joyTextPart(s){s=joyCleanText(s);return {text:s,html:esc(s)}}
 function joyFlatten(v,out){
   out=out||[];
   v=joyParse(v);
@@ -1554,7 +1566,7 @@ function joyFormat(baseKey,row,field){
   if(field==="classification"&&baseKey==="equipment"&&typeof v==="string"&&(v.length>20||v.indexOf("|")>-1))
     return joyTextPart("기타");
   if(field==="classification"&&typeof v==="string")
-    return joyTextPart(v.replace(/\s*>\s*/g," › "));
+    return joyTextPart(v);
   /* {아이템ID: 개수} / {스킬ID: 랭크} */
   var isCountDict=(field==="required_items"||field==="reward_items"||field==="reward_item");
   var isRankDict=(field==="skills"&&baseKey==="quest")||field==="additional_skills";
@@ -1587,6 +1599,7 @@ function joyFormat(baseKey,row,field){
       }
       if((field==="success"||field==="greatsuccess"||field==="failure")&&Number(val)===0)return null;
       var suffix="";
+      if(typeof val==="string")val=joyCleanText(val);
       if(val!=null&&val!==""&&val!=="?"){
         if(field==="required_Skill")suffix=" 랭크 "+joyNumText(val);
         else if(field==="skills"&&baseKey==="equipment")suffix=" +"+joyNumText(val);
@@ -1607,7 +1620,8 @@ function joyFormat(baseKey,row,field){
   /* 이름이 든 객체(문화권·효과·재료 등) */
   if(v&&typeof v==="object"){
     if(v.name!=null){
-      var suffix2=v.value!=null&&v.value!==""?" "+joyNumText(v.value):"";
+      var vv=typeof v.value==="string"?joyCleanText(v.value):v.value;
+      var suffix2=vv!=null&&vv!==""?" "+joyNumText(vv):"";
       var ref2=v.id!=null?joyRefParts(v.id,null,suffix2):null;
       return ref2||joyTextPart(String(v.name)+suffix2);
     }
@@ -1641,6 +1655,7 @@ function joyFormat(baseKey,row,field){
     return {text:"",html:""};
   }
   if(JOY_MONEY[field]&&/^[\d,]+$/.test(s))s=joyNumText(s)+"두캇";
+  s=joyCleanText(s);
   return {text:s,html:esc(s).replace(/\n/g,"<br>")};
 }
 function joyFieldText(baseKey,row,field){return joyFormat(baseKey,row,field).text}
@@ -1687,19 +1702,34 @@ function joyValueByKey(baseKey,row,key){
   }
   return out;
 }
+function joyBoardRows(b){
+  if(typeof curGame!=="undefined"&&curGame&&curGame.boards){
+    var keys=Object.keys(curGame.boards);
+    for(var i=0;i<keys.length;i++)
+      if(curGame.boards[keys[i]]===b)return curGame.data[keys[i]]||[];
+  }
+  return (BOARDS[state.board]===b&&data[state.board])||[];
+}
 function joyPrepareBoard(b){
   var spec=joySpecFor(b);
   if(!spec)return null;
+  /* 목록 열·필터는 저장된 게시판 설정이 아니라 조이식 양식으로 고정합니다.
+     선박처럼 category가 {"purpose":...} JSON 문자열인 경우도 용도·크기·추진
+     필터로 나뉘고, 분류 칩은 실제 값(모험용·교역용·전투용)으로만 만듭니다. */
   b.cols=spec.cols;b.filters=spec.filters;
-  if(joyPrepared&&joyPrepared.has(b))return spec;
+  var rows=joyBoardRows(b);
+  var sig=rows.length+"|"+(rows[0]?rows[0].id:"")+"|"+(rows.length?rows[rows.length-1].id:"");
+  if(b._joySig===sig&&Array.isArray(b.cats))return spec;
+  b._joySig=sig;
   var base=joyBaseKey(b),seen={},cats=[];
-  (data[state.board]&&BOARDS[state.board]===b?data[state.board]:(curGame.data[Object.keys(curGame.boards).filter(function(k){return curGame.boards[k]===b})[0]]||[]))
-    .forEach(function(r){
-      var c=joyValueByKey(base,r,spec.catKey);
-      if(c){r.cat=c;if(!seen[c]){seen[c]=1;cats.push(c)}}
-    });
-  if(cats.length)b.cats=cats.sort(function(a,c){return a.localeCompare(c,"ko")});
-  if(joyPrepared)joyPrepared.add(b);
+  rows.forEach(function(r){
+    var c=joyCleanText(joyValueByKey(base,r,spec.catKey));
+    if(c&&!joyLooksJson(c)){r.cat=c;if(!seen[c]){seen[c]=1;cats.push(c)}}
+    else r.cat="";
+  });
+  /* 예전 설정에 남은 분류(범선·갤리·상선·특수나 JSON 문자열)는 버리고
+     실제 항목에서 계산한 분류만 남깁니다. 항목이 없으면 칩도 없습니다. */
+  b.cats=cats.sort(function(a,c){return a.localeCompare(c,"ko")});
   return spec;
 }
 function joySearchText(b,row){
@@ -1865,15 +1895,15 @@ function renderJoyNav(){
 }
 function filterOptions(b,key){
   joyPrepareBoard(b);
-  if(key==="cat")return b.cats.slice();
+  if(key==="cat")return b.cats.filter(function(c){return c&&!joyLooksJson(c)});
   if(!joySpecFor(b)){
     var f=b.fields.filter(function(x){return x[0]===key})[0];
     if(f&&f[2]==="select"&&Array.isArray(f[3]))return f[3].slice();
   }
   var seen={},out=[];
   (data[state.board]||[]).forEach(function(r){
-    var v=rowValue(b,r,key);
-    if(v&&!seen[v]){seen[v]=1;out.push(v)}
+    var v=joyCleanText(rowValue(b,r,key));
+    if(v&&!joyLooksJson(v)&&!seen[v]){seen[v]=1;out.push(v)}
   });
   return out.sort(function(a,c){
     var na=Number(String(a).replace(/,/g,"")),nc=Number(String(c).replace(/,/g,""));
@@ -1889,7 +1919,7 @@ function renderFilters(){
   $("filterBar").innerHTML=specs.map(function(sp){
     var key=sp[0],cur=state.filters[key]||"";
     var opts=filterOptions(b,key);
-    if(cur&&opts.indexOf(cur)<0)opts.push(cur);
+    if(cur&&!joyLooksJson(cur)&&opts.indexOf(cur)<0)opts.push(cur);
     return '<label class="filter-field">'+esc(sp[1])+'<select data-filter="'+esc(key)+'" aria-label="'+esc(sp[1])+' 필터"><option value="">전체</option>'
       +opts.map(function(o){return '<option'+(o===cur?" selected":"")+'>'+esc(o)+'</option>'}).join("")+'</select></label>';
   }).join("");
@@ -1946,6 +1976,7 @@ function renderSide(){
   var curCat=state.filters[catKey]||state.filters.cat||"";
   var cats='<button class="cat-btn'+(curCat===""?" on":"")+'" data-cat="">전체 '+esc(catLabel)+'<span class="cnt">'+data[state.board].length.toLocaleString("ko-KR")+'</span></button>';
   cats+=b.cats.map(function(c){var n=data[state.board].filter(function(r){return rowValue(b,r,catKey)===c}).length;
+    if(spec&&(!n||joyLooksJson(c)))return "";
     return '<button class="cat-btn'+(curCat===c?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'<span class="cnt">'+n.toLocaleString("ko-KR")+'</span></button>'}).join("");
   $("sideCats").innerHTML=cats;
   Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"),function(el){el.onclick=function(){
@@ -2017,7 +2048,7 @@ function renderTable(){
       if(key==="name"||type==="name")
         return '<td class="name" data-l="'+esc(label)+'">'+esc(v||"—")
           +(r.ex?'<span class="ex-pill">예시</span>':"")
-          +(!spec&&r.memo?'<span class="sub">'+esc(String(r.memo).length>90?String(r.memo).slice(0,90)+"…":r.memo)+"</span>":"")
+          +(!spec&&r.memo&&!joyLooksJson(r.memo)?'<span class="sub">'+esc(String(r.memo).length>90?String(r.memo).slice(0,90)+"…":r.memo)+"</span>":"")
           +"</td>";
       if(key==="status")
         return '<td class="ctr" data-l="'+esc(label)+'">'
@@ -2500,6 +2531,8 @@ function relatedItems(boardKey,r){
 }
 function detailBodyHtml(text,mode){
   var s=String(text||"").replace(/\\,/g,",").trim();
+  if(joyLooksJson(s))s=scalarText(s);
+  s=joyCleanText(s);
   if(!s||s==="None"||s==="null")return "";
   if(mode==="steps"){
     var lines=s.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
@@ -2642,6 +2675,7 @@ function openDetail(id){
 function openForm(id){
   if(!requireOwner(function(){openForm(id)}))return;
   var b=BOARDS[state.board];
+  joyPrepareBoard(b);
   var r=id?data[state.board].filter(function(x){return x.id===id})[0]:{cat:b.cats[0],status:"미완"};
   var formFields=b.fields.slice();
   if(!formFields.some(function(f){return f[0]==="sourceUrl"}))
@@ -2766,7 +2800,7 @@ $("exportCsv").onclick=function(){
   var b=BOARDS[state.board];
   var head=b.fields.map(function(f){return f[1]}).join(",");
   var lines=data[state.board].map(function(r){
-    return b.fields.map(function(f){return '"'+String(r[f[0]]||"").replace(/"/g,'""')+'"'}).join(",");
+    return b.fields.map(function(f){return '"'+scalarText(r[f[0]]).replace(/"/g,'""')+'"'}).join(",");
   });
   download("sjh0907-"+state.board+".csv","\ufeff"+head+"\n"+lines.join("\n"),"text/csv;charset=utf-8");
   toast(b.label+"를 CSV로 내보냈어요");
@@ -3771,9 +3805,12 @@ function scalarText(v){
     var parsed=joyParse(v);
     if(parsed!==v)return scalarText(parsed);
     if(/^\s*[\[{]/.test(v)&&/"\w+"\s*:/.test(v))return "";
-    return v;
+    return joyCleanText(v);
   }
-  if(Array.isArray(v))return v.map(scalarText).filter(Boolean).join(", ");
+  if(Array.isArray(v)){
+    if(v.length&&v.every(function(x){return typeof x==="number"}))return "";
+    return v.map(scalarText).filter(Boolean).join(", ");
+  }
   if(typeof v==="object"){
     if(v.name!=null)return String(v.name)+(v.value!=null&&v.value!==""&&v.value!=="?"?" "+v.value:"");
     if(v.type!=null&&v.content!=null)return String(v.type)+" "+v.content;
@@ -3854,9 +3891,11 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     var isUwo=(g.id==="uwo"||String(g.label||"").indexOf("대항해시대")>-1);
     if(isUwo&&BOARD_TEMPLATES[baseKey]){
       /* 대항해시대온라인은 새 대분류·하위 게시판 양식을 적용합니다.
-         공개 범위·허용 목록·항목 데이터는 그대로 두고, 이름·분류·필터·열만 맞춥니다. */
-      if(Array.isArray(cfg.cats))cfg.cats.forEach(function(c){
-        if(typeof c==="string"&&def.cats.indexOf(c)<0)def.cats.push(c);
+         공개 범위·허용 목록·항목 데이터는 그대로 두고, 이름·분류·필터·열만 맞춥니다.
+         가져온 백업 게시판의 저장된 분류에는 예전 JSON 문자열이 섞여 있을 수 있어
+         가져오지 않고, 실제 항목에서 다시 계산합니다(joyPrepareBoard). */
+      if(!isImported&&Array.isArray(cfg.cats))cfg.cats.forEach(function(c){
+        if(typeof c==="string"&&!joyLooksJson(c)&&def.cats.indexOf(c)<0)def.cats.push(c);
       });
     }else{
       def.label=br.name||cfg.label||def.label;
@@ -3874,11 +3913,15 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       def.desc=cfg.desc||"비공개 개인 백업 게시판입니다. 댓글은 각 항목의 원문 링크에서 확인하세요.";
       if(cfg.group)def.group=cfg.group;
       else if(!def.group&&IMPORT_GROUPS[baseKey])def.group=IMPORT_GROUPS[baseKey];
-      if(Array.isArray(cfg.cats)&&cfg.cats.length)def.cats=cfg.cats.filter(function(c){return typeof c==="string"});
-      var pairOk=function(a){return Array.isArray(a)&&a.length&&a.every(function(p){return Array.isArray(p)&&typeof p[0]==="string"&&typeof p[1]==="string"&&/[가-힣]/.test(p[1])})};
-      if(pairOk(cfg.filters))def.filters=cfg.filters;
-      if(pairOk(cfg.cols))def.cols=cfg.cols;
-      if(pairOk(cfg.fields))def.fields=cfg.fields;
+      /* 저장된 설정(cats·filters·cols·fields)은 쓰지 않습니다. 예전 동기화가
+         선박 category JSON 문자열을 분류 칩으로 저장해 둔 경우가 있어, 그대로
+         쓰면 {"purpose":...} 같은 문자열이 필터에 그대로 나옵니다.
+         조이식 양식(JOY_VIEW)으로 열·필터를 고정하고 분류는 항목에서 계산합니다. */
+      delete def._joySpec;delete def._joySig;
+      var joySpec=JOY_VIEW[baseKey];
+      if(joySpec){def.cols=joySpec.cols;def.filters=joySpec.filters;def.cats=[]}
+      else if(Array.isArray(cfg.cats))
+        def.cats=cfg.cats.filter(function(c){return typeof c==="string"&&!joyLooksJson(c)});
     }
     def.visibility=normalizeVisibility(br.visibility);
     def.allowedUsers=sbAllowed(br);
