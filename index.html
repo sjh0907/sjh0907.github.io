@@ -382,12 +382,20 @@ span.st{display:inline-block}
 .banner-card.on{border-color:var(--brass)}
 .banner-main{display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:#fff;position:relative;text-decoration:none;cursor:pointer;font:inherit}
 .banner-main img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.banner-text{display:block;padding:12px 14px 14px;background:linear-gradient(180deg,var(--navy2),var(--navy))}
-.banner-tag{display:inline-block;background:var(--brass);color:#fff;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:.02em}
-.banner-title{display:block;word-break:keep-all;font-family:"Noto Serif KR",serif;font-size:18px;font-weight:700;line-height:1.3;margin-top:7px}
-.banner-sub{display:block;margin-top:3px;font-size:12.5px;color:#cfe0ec}
-.banner-enter{display:inline-block;margin-top:10px;background:#fff;color:var(--navy);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800}
-.banner-card.on .banner-enter{background:var(--brass);color:#fff}
+.banner-overlay{position:absolute;left:0;right:0;bottom:0;display:block;padding:30px 13px 10px;background:linear-gradient(180deg,rgba(8,24,40,0),rgba(8,24,40,.74) 44%,rgba(8,24,40,.93));pointer-events:none}
+.banner-kind{display:block;font-size:21px;font-weight:900;line-height:1.15;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7);word-break:keep-all}
+.banner-name{display:block;margin-top:2px;font-size:13.5px;font-weight:700;line-height:1.3;color:#ffe1a8;text-shadow:0 1px 8px rgba(0,0,0,.75);word-break:keep-all}
+.check-toggle{background:none;border:0;padding:2px 6px;font-size:20px;line-height:1;color:var(--muted);min-width:38px;min-height:36px}
+.check-toggle.on{color:var(--teal)}
+span.check-toggle{display:inline-block}
+.ro-drop{margin:14px 20px 0}
+.ro-drop-btn{width:100%;border:1.5px dashed var(--brass);background:var(--panel2);border-radius:12px;padding:14px 16px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5}
+.ro-drop-btn b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.ro-drop-btn:hover{background:var(--chip)}
+.ro-drop.drag .ro-drop-btn,.mgr-drop.drag .ro-drop-btn{background:var(--chip);border-style:solid;outline:2px solid var(--brass);outline-offset:-2px}
+.mgr-drop{margin:0 0 14px}
+.mgr-drop label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.mgr-drop select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:var(--panel);font-weight:700;color:var(--ink)}
 .banner-acts{position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:2}
 .banner-acts button{background:rgba(10,28,44,.82);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:800;min-height:30px}
 .banner-acts button:hover{background:var(--brass)}
@@ -396,6 +404,9 @@ span.st{display:inline-block}
 .banner-empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:18px 14px;color:var(--muted);font-size:13px;text-align:center}
 .banner-card.wide .banner-main img{height:auto;aspect-ratio:7/3;object-fit:cover}
 .banner-main:focus-visible{outline:3px solid var(--brass);outline-offset:-3px}
+/* 배너가 많아 레일이 화면보다 길면 레일 안에서 스크롤해 전부 볼 수 있게 합니다 */
+@media(min-width:901px){.game-layout .banner-rail-wrap{max-height:calc(100dvh - 90px);overflow-y:auto;padding-right:2px}}
+@media(min-width:1101px){.gb-layout .banner-rail-wrap{max-height:calc(100dvh - 90px);overflow-y:auto;padding-right:2px}}
 #tableWrap{overflow-x:auto}
 /* 좁아지면 배너 레일이 상단 가로 스크롤로 접힙니다 */
 @media(max-width:1100px){
@@ -775,7 +786,7 @@ table.joy-kind tbody tr:hover{background:none}
         <div class="side-sep"></div>
         <h4 class="cat-h">분류</h4>
         <div class="cat-wrap" id="sideCats"></div>
-        <div class="progress" id="progBox">
+        <div class="progress" id="progBox" style="display:none">
           <div class="lbl"><span id="progLbl">완료율</span><b id="progPct">0%</b></div>
           <div class="bar"><i id="progBar" style="width:0%"></i></div>
         </div>
@@ -790,7 +801,7 @@ table.joy-kind tbody tr:hover{background:none}
         <div class="toolbar" id="dbToolbar">
           <label class="search">⌕<input id="q" type="search" placeholder="이름·장소·목적지·스킬로 검색" aria-label="게시판 내 검색"></label>
           <span id="filterBar"></span>
-          <label class="filter-field">완료 여부<select id="statusFilter" aria-label="완료 여부 필터">
+          <label class="filter-field" style="display:none">완료 여부<select id="statusFilter" aria-label="완료 여부 필터">
             <option value="">전체</option><option>미완</option><option>진행중</option><option>완료</option>
           </select></label>
           <label class="filter-field">정렬<select id="sortSel" aria-label="정렬">
@@ -798,6 +809,10 @@ table.joy-kind tbody tr:hover{background:none}
           </select></label>
         </div>
         <div class="ex-note owner-only" id="exNote" hidden><span>지금 보이는 행은 구조를 보여주는 <b>예시 데이터</b>입니다. 지우고 내 기록으로 채워 넣으세요.</span><span class="sp"></span><button class="btn sm" id="clearEx">예시 모두 지우기</button></div>
+        <div class="ro-drop owner-only" id="roDrop" hidden>
+          <button type="button" class="ro-drop-btn" id="roDropBtn"><b id="roDropTitle">데이터 파일 끌어다 놓기</b><span>JSON·CSV 파일을 끌어다 놓거나 눌러서 선택하세요. 여러 파일도 됩니다. 바로 덮어쓰지 않고 미리보기에서 확인한 뒤 가져옵니다.</span></button>
+          <input type="file" id="roDropFile" accept=".json,.csv,application/json,text/csv" multiple hidden>
+        </div>
         <div class="result-line" id="resultLine"></div>
         <div id="tableWrap"></div>
         <nav class="pager" id="pager" aria-label="목록 페이지"></nav>
@@ -826,7 +841,7 @@ table.joy-kind tbody tr:hover{background:none}
           <li><b>관리자 로그인</b> — 상단 <code>게시판관리</code>를 눌러 Supabase 계정(이메일·비밀번호)으로 로그인하면 편집 버튼이 나타납니다. 편집은 <code>profiles</code>에서 관리자(is_admin)로 지정된 계정만 할 수 있고, 방문자는 읽기만 가능합니다. 다 쓰면 상단 <code>로그아웃</code>을 누르세요.</li>
           <li><b>게임 추가·수정·삭제</b> — 게임 화면의 <code>＋ 게임 추가</code>와 각 게임의 수정·삭제 버튼, 또는 상단 <code>게시판관리</code>에서 합니다. 대항해시대온라인 외의 게임도 얼마든지 넣을 수 있습니다.</li>
           <li><b>게시판 추가·이름 변경·삭제</b> — 상단 <code>게시판관리</code>에서 게임 안의 DB 게시판과 일반 게시판을 원하는 구성으로 맞춥니다.</li>
-          <li><b>라그나로크온라인 게시판</b> — 게임 목록에서 <code>라그나로크온라인</code>으로 들어가면 공지·이벤트, 아이템 DB, 몬스터 DB, 맵 DB, 퀘스트·공략, 직업·스킬·레벨링, 내 캐릭터·체크리스트 게시판이 있습니다. 목록은 페이지당 50건씩 보여주고 검색·분류 필터·정렬을 쓸 수 있으며, 항목을 누르면 상세 라벨-값 표가 열립니다. 드롭 아이템·출현 몬스터처럼 다른 게시판 항목 이름을 쉼표로 구분해 적으면 상세에서 내부 링크로 연결됩니다. 퀘스트·공략과 내 캐릭터·체크리스트는 비공개가 기본이고, 나머지는 전체공개가 기본입니다. 공식 홈페이지·라그나로크 인벤 퀵링크 배너도 우측 배너에 함께 있습니다.</li>
+          <li><b>라그나로크온라인 게시판</b> — 게임 목록에서 <code>라그나로크온라인</code>으로 들어가면 공지·이벤트, 아이템 DB, 몬스터 DB, 맵 DB, 퀘스트·공략, 직업·스킬·레벨링, 내 캐릭터·체크리스트 게시판이 있습니다. 목록은 페이지당 50건씩 보여주고 검색·분류 필터·정렬을 쓸 수 있으며, 항목을 누르면 상세 라벨-값 표가 열립니다. 드롭 아이템·출현 몬스터처럼 다른 게시판 항목 이름을 쉼표로 구분해 적으면 상세에서 내부 링크로 연결됩니다. 퀘스트·공략과 내 캐릭터·체크리스트는 비공개가 기본이고, 나머지는 전체공개가 기본입니다. 공식 홈페이지·라그나로크 인벤·라그마야 퀵링크 배너도 우측 배너에 함께 있고, 배너 이미지 안에 공식 홈페이지·공략·커뮤니티·거래 도구 같은 종류 문구가 크게 표시됩니다. 데이터 파일(JSON·CSV)은 각 게시판 위쪽 끌어다 놓기 영역이나 게시판관리 데이터 가져오기에서 미리보기 확인 후 가져올 수 있으며, 같은 제목·식별자 항목은 중복 생성 대신 업데이트됩니다.</li>
           <li><b>공개 범위 3단계</b> — 게시판관리에서 게시판마다 <code>전체공개</code>(누구나) · <code>권한자공개</code>(허용 사용자 목록에 있는 사람만) · <code>비공개</code>(관리자만)를 설정합니다. NOTICE·일반·여행 사진·게임·게임 안 DB 게시판 모두 적용되고, 권한 없는 방문자에게는 목록에서 숨기거나 잠금으로 표시됩니다. Supabase RLS가 로그인한 사용자의 이메일과 허용 목록을 검사하므로, 권한 없는 방문자는 데이터 자체를 받아올 수 없습니다.</li>
           <li><b>항목·글·사진</b> — 각 게시판에서 등록·수정·삭제 버튼으로 바로 편집합니다. 공지는 NOTICE, 여행 사진은 여행 사진 게시판에서 연도·날짜·장소·사건을 기록해 편집하면 기준별로 자동 정리됩니다.</li>
           <li><b>게임 퀵링크 배너</b> — 게임 화면과 게임 게시판 우측의 세로 배너입니다. 배너 관리는 상단 <code>게시판관리</code>(관리자 메뉴) 안의 퀵링크 배너 메뉴에서 합니다: 배너 추가·수정·삭제·순서 변경, 제목, 이미지(URL 또는 파일 업로드), 연결 방식(내 게임 게시판으로 이동 / 공식 홈페이지·인벤 같은 외부 사이트로 새 탭 이동)을 설정할 수 있습니다. 공식 홈페이지·인벤 기본 배너도 순서 변경·공개 범위 설정·삭제가 가능하고, 그 설정은 다음 접속에도 유지됩니다. 방문자는 배너를 눌러 이동만 할 수 있고, 모바일에서는 상단 가로 스크롤 배너로 접힙니다.</li>
@@ -1496,25 +1511,25 @@ var RO_BOARDS={
     desc:"공식 공지·점검·이벤트 시작·종료일을 모아 보는 게시판입니다. 우측 퀵링크 배너에서 공식 홈페이지와 라그나로크 인벤으로 바로 이동할 수 있습니다.",
     cats:["공지","점검","이벤트","업데이트"],
     filters:[["cat","구분"],["state","진행 상태"]],
-    cols:[["name","제목"],["cat","구분","pill"],["start","시작일","ctr"],["end","종료일","ctr"],["state","진행 상태","ctr"],["status","확인 여부"]],
+    cols:[["name","제목"],["cat","구분","pill"],["start","시작일","ctr"],["end","종료일","ctr"],["state","진행 상태","ctr"]],
     fields:[["name","제목","text"],["cat","구분","cat"],["start","시작일","text"],["end","종료일","text"],
       ["state","진행 상태","select",["","예정","진행중","종료","상시"]],
-      ["place","대상 서버·장소","text"],["reward","보상·혜택","text"],["status","확인 여부","status"],
+      ["place","대상 서버·장소","text"],["reward","보상·혜택","text"],
       ["steps","내용·참여 방법 (한 줄에 한 단계)","textarea"],["memo","메모","textarea"]],
-    schema:[["name","제목: 공지·점검·이벤트 제목"],["cat","구분: 공지/점검/이벤트/업데이트"],["start","시작일: 예) 2026-12-31"],["end","종료일: 이벤트·점검 종료일"],["state","진행 상태: 예정/진행중/종료/상시"],["reward","보상·혜택: 참여 보상 등"],["status","확인 여부: 미완/진행중/완료 체크"]],
+    schema:[["name","제목: 공지·점검·이벤트 제목"],["cat","구분: 공지/점검/이벤트/업데이트"],["start","시작일: 예) 2026-12-31"],["end","종료일: 이벤트·점검 종료일"],["state","진행 상태: 예정/진행중/종료/상시"],["reward","보상·혜택: 참여 보상 등"]],
     refs:[],rows:[]},
   "ro-item":{label:"아이템 DB",icon:"⚔",group:"데이터베이스",baseKey:"ro-item",visibility:"public",allowedUsers:[],
     desc:"장비·카드·소비품·기타 아이템을 부위·착용 직업·착용 레벨·슬롯으로 거르는 데이터베이스입니다. 상세에서 효과·스탯·획득처를 봅니다.",
     cats:["장비","카드","소비품","기타"],
     filters:[["cat","분류"],["part","부위"],["job","착용 직업"],["reqLevel","착용 레벨"],["slot","슬롯"]],
-    cols:[["name","아이템명"],["cat","분류","pill"],["part","부위","ctr"],["job","착용 직업"],["reqLevel","착용 레벨","num"],["slot","슬롯","ctr"],["status","보유 여부"]],
+    cols:[["name","아이템명"],["cat","분류","pill"],["part","부위","ctr"],["job","착용 직업"],["reqLevel","착용 레벨","num"],["slot","슬롯","ctr"]],
     fields:[["name","아이템명","text"],["cat","분류","cat"],
       ["part","부위","select",["","무기","방패","투구","갑옷","걸칠것","신발","액세서리","기타"]],
       ["job","착용 직업","text"],["reqLevel","착용 레벨","text"],
       ["slot","슬롯","select",["","0","1","2","3","4"]],
       ["atkDef","공격력·방어력","text"],["effect","효과","textarea"],["stats","스탯·옵션","textarea"],
       ["obtain","획득처","text"],["dropFrom","드롭 몬스터","text"],["price","가격·판매처","text"],
-      ["status","보유 여부","status"],["memo","메모","textarea"]],
+      ["memo","메모","textarea"]],
     schema:[["name","아이템명"],["cat","분류: 장비/카드/소비품/기타"],["part","부위: 무기/방패/투구/갑옷/걸칠것/신발/액세서리"],["job","착용 직업: 착용 가능한 직업·계열"],["reqLevel","착용 레벨: 최소 착용 레벨"],["slot","슬롯: 카드 슬롯 수 0~4"],["effect","효과: 아이템 효과 설명"],["stats","스탯·옵션: 능력치와 옵션"],["obtain","획득처: 상점·퀘스트·제작 등"],["dropFrom","드롭 몬스터: 몬스터 이름을 적으면 몬스터 DB로 연결"]],
     refs:["obtain","dropFrom"],rows:[]},
   "ro-monster":{label:"몬스터 DB",icon:"☠",group:"데이터베이스",baseKey:"ro-monster",visibility:"public",allowedUsers:[],
@@ -1529,7 +1544,7 @@ var RO_BOARDS={
       ["size","크기","select",["","소형","중형","대형"]],
       ["hp","HP","text"],["exp","경험치 (Base/Job)","text"],
       ["drops","드롭 아이템","text"],["dropMemo","드롭률 메모","text"],["map","출현 맵","text"],
-      ["status","토벌 여부","status"],["memo","메모","textarea"]],
+      ["memo","메모","textarea"]],
     schema:[["name","몬스터명"],["cat","구분: 일반 몬스터/미니보스/MVP 보스"],["level","레벨"],["race","종족: 무형/불사/동물/식물/곤충/어패류/악마/인간형/천사/용족"],["element","속성: 무/수/지/화/풍/독/성/암/염/불사"],["size","크기: 소형/중형/대형"],["drops","드롭 아이템: 아이템 이름을 쉼표로 구분하면 아이템 DB로 연결"],["map","출현 맵: 맵 이름을 쉼표로 구분하면 맵 DB로 연결"]],
     refs:["drops","map"],rows:[]},
   "ro-map":{label:"맵 DB",icon:"🗺",group:"데이터베이스",baseKey:"ro-map",visibility:"public",allowedUsers:[],
@@ -1540,17 +1555,17 @@ var RO_BOARDS={
     fields:[["name","맵 이름","text"],["cat","구분","cat"],["region","지역","text"],
       ["levelRange","권장 레벨대","text"],["monsters","출현 몬스터","text"],
       ["npcs","주요 NPC·시설","text"],["warp","이동 방법·워프","text"],
-      ["status","방문 여부","status"],["memo","메모","textarea"]],
+      ["memo","메모","textarea"]],
     schema:[["name","맵 이름"],["cat","구분: 마을/필드/던전/기타"],["region","지역: 소속 지역·인근 마을"],["levelRange","권장 레벨대: 예) 80~100"],["monsters","출현 몬스터: 몬스터 이름을 쉼표로 구분하면 몬스터 DB로 연결"],["warp","이동 방법·워프: 카프라 워프·이동 경로"]],
     refs:["monsters"],rows:[]},
   "ro-quest":{label:"퀘스트·공략",icon:"🧭",group:"공략·육성",baseKey:"ro-quest",visibility:"private",allowedUsers:[],
     desc:"선행 퀘스트·필요 아이템·보상·진행 단계를 정리하는 공략 게시판입니다. 기본값은 비공개이며 게시판관리에서 공개 범위를 바꿀 수 있습니다.",
     cats:["스토리","일반","전직","일일·주간","이벤트","기타"],
     filters:[["cat","분류"],["place","시작 장소"],["level","권장 레벨"]],
-    cols:[["name","퀘스트명"],["cat","분류","pill"],["place","시작 장소"],["level","권장 레벨","ctr"],["status","완료 여부"]],
+    cols:[["name","퀘스트명"],["cat","분류","pill"],["place","시작 장소"],["level","권장 레벨","ctr"]],
     fields:[["name","퀘스트명","text"],["cat","분류","cat"],["place","시작 NPC·장소","text"],
       ["level","권장 레벨","text"],["cond","선행 퀘스트","text"],["needItems","필요 아이템","text"],
-      ["reward","보상","text"],["status","완료 여부","status"],
+      ["reward","보상","text"],
       ["steps","진행 단계 (한 줄에 한 단계)","textarea"],["memo","메모","textarea"]],
     schema:[["name","퀘스트명"],["cat","분류: 스토리/일반/전직/일일·주간/이벤트"],["place","시작 NPC·장소"],["cond","선행 퀘스트: 퀘스트 이름을 적으면 내부 링크로 연결"],["needItems","필요 아이템: 아이템 이름을 쉼표로 구분하면 아이템 DB로 연결"],["reward","보상: 경험치·아이템·칭호 등"],["steps","진행 단계: 한 줄에 한 단계씩"]],
     refs:["cond","needItems","reward"],rows:[]},
@@ -1558,11 +1573,10 @@ var RO_BOARDS={
     desc:"직업 트리·주요 스킬·레벨대별 사냥터·빌드 메모를 정리하는 게시판입니다. 사냥터에 맵·몬스터 이름을 적으면 해당 DB로 연결됩니다.",
     cats:["직업","스킬","레벨링","빌드"],
     filters:[["cat","분류"],["jobLine","직업 계열"],["levelRange","레벨대"]],
-    cols:[["name","제목"],["cat","분류","pill"],["jobLine","직업 계열"],["levelRange","레벨대","ctr"],["status","진행 여부"]],
+    cols:[["name","제목"],["cat","분류","pill"],["jobLine","직업 계열"],["levelRange","레벨대","ctr"]],
     fields:[["name","제목","text"],["cat","분류","cat"],["jobLine","직업 계열","text"],
       ["tree","직업 트리·전직 경로","textarea"],["skills","주요 스킬","textarea"],
       ["levelRange","레벨대","text"],["hunt","사냥터","text"],["build","빌드 메모","textarea"],
-      ["status","진행 여부","status"],
       ["steps","레벨링 루트·진행 단계 (한 줄에 한 단계)","textarea"],["memo","메모","textarea"]],
     schema:[["name","제목: 직업·스킬·레벨링 제목"],["cat","분류: 직업/스킬/레벨링/빌드"],["jobLine","직업 계열"],["tree","직업 트리·전직 경로"],["skills","주요 스킬"],["levelRange","레벨대: 예) 100~130"],["hunt","사냥터: 맵·몬스터 이름을 쉼표로 구분하면 내부 링크로 연결"],["build","빌드 메모: 스탯·장비 빌드"]],
     refs:["hunt"],rows:[]},
@@ -1570,11 +1584,10 @@ var RO_BOARDS={
     desc:"내 캐릭터와 오늘·주간 할 일을 관리하는 게시판입니다. 기본값은 비공개이며 게시판관리에서 공개 범위를 바꿀 수 있습니다.",
     cats:["캐릭터","오늘 할 일","주간 할 일","목표"],
     filters:[["cat","분류"],["job","직업"],["server","서버"]],
-    cols:[["name","이름·할 일"],["cat","분류","pill"],["job","직업"],["level","레벨","ctr"],["status","완료 여부"]],
+    cols:[["name","이름·할 일"],["cat","분류","pill"],["job","직업"],["level","레벨","ctr"],["__check","체크","ctr"]],
     fields:[["name","이름·할 일","text"],["cat","분류","cat"],["job","직업","text"],
       ["level","레벨","text"],["server","서버","text"],["guild","길드","text"],
       ["gear","장비·세팅","textarea"],["goal","목표","text"],["due","기한·주기","text"],
-      ["status","완료 여부","status"],
       ["steps","체크리스트 (한 줄에 하나)","textarea"],["memo","메모","textarea"]],
     schema:[["name","이름·할 일: 캐릭터 이름 또는 할 일"],["cat","분류: 캐릭터/오늘 할 일/주간 할 일/목표"],["job","직업: 직업 이름을 적으면 직업·스킬·레벨링으로 연결"],["level","레벨"],["server","서버"],["gear","장비·세팅"],["due","기한·주기: 마감일·초기화 주기"],["steps","체크리스트: 한 줄에 하나씩"]],
     refs:["job"],rows:[]}
@@ -1591,6 +1604,28 @@ function makeRoGame(){
     boards:boards,order:RO_ORDER.slice(),data:gdata};
 }
 function isRoGame(g){return !!g&&(g.id==="ro"||String(g.label||"").indexOf("라그나로크온라인")>-1)}
+/* 라그나로크온라인 게시판에는 완료여부(status) 필드를 두지 않습니다.
+   Supabase·백업에 예전 정의가 남아 있어도 불러올 때 걷어냅니다.
+   내 캐릭터·체크리스트만 목록의 체크 토글(__check)로 남깁니다. */
+function isRoBoardKey(k){return RO_ORDER.indexOf(k)>-1}
+function boardUsesStatus(b){
+  return !!(b&&(((b.fields||[]).some(function(f){return f[0]==="status"}))
+    ||((b.cols||[]).some(function(c){return c[0]==="status"}))));
+}
+function stripBoardStatus(def){
+  if(!def)return def;
+  ["cols","fields","filters","schema"].forEach(function(prop){
+    if(Array.isArray(def[prop]))
+      def[prop]=def[prop].filter(function(x){return !(Array.isArray(x)&&x[0]==="status")});
+  });
+  return def;
+}
+function ensureRoCheckCol(def,key){
+  if(key==="ro-char"&&def&&Array.isArray(def.cols)
+    &&!def.cols.some(function(c){return c[0]==="__check"}))
+    def.cols.push(["__check","체크","ctr"]);
+  return def;
+}
 
 /* ===== 게임 목록 =====
    게임마다 자기 DB 게시판 묶음(boards/order/data)을 가집니다.
@@ -1984,7 +2019,7 @@ function mergeDefaultBanners(list){
   return out;
 }
 var banners=mergeDefaultBanners([
-  {id:"bn-uwo",type:"game",gameId:"uwo",title:"대항해시대온라인",sub:"발견물·퀘스트·장비품 DB",img:"assets/hero.webp",visibility:"public",allowedUsers:[]}
+  {id:"bn-uwo",type:"game",gameId:"uwo",title:"대항해시대온라인",tag:"내 게시판",sub:"발견물·퀘스트·장비품 DB",img:"assets/hero.webp",visibility:"public",allowedUsers:[]}
 ]);
 function currentHiddenDefaultBanners(){
   return DEFAULT_BANNERS.filter(function(def){
@@ -2015,12 +2050,13 @@ function genericBoardDef(label){
 function createGame(label,desc,visibility,allowedUsers){
   var key="board"+(++uid);
   var boards={};boards[key]=genericBoardDef("기록 DB");
+  if(String(label||"").indexOf("라그나로크온라인")>-1)stripBoardStatus(boards[key]);
   var gdata={};gdata[key]=[];
   var g={id:"game"+(++uid),label:label,desc:desc||"",img:"assets/scenery-lake.webp",
     visibility:normalizeVisibility(visibility),allowedUsers:normalizeAllowedUsers(allowedUsers),
     boards:boards,order:[key],data:gdata};
   games.push(g);
-  banners.push({id:"bn"+(++uid),type:"game",gameId:g.id,title:label,sub:"게임 게시판",img:g.img,visibility:"public",allowedUsers:[]});
+  banners.push({id:"bn"+(++uid),type:"game",gameId:g.id,title:label,tag:"내 게시판",sub:"게임 게시판",img:g.img,visibility:"public",allowedUsers:[]});
   return g;
 }
 function switchGame(g){
@@ -2115,6 +2151,7 @@ function $(id){return document.getElementById(id)}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
 function stClass(s){return s==="완료"?"done":s==="진행중"?"doing":"todo"}
 function rowValue(b,r,k){
+  if(k==="__check")return r.status==="완료"?"1":"0";
   if(k==="__no"){
     var sid=r.sourceId!=null&&r.sourceId!==""?r.sourceId:(r.fields?r.fields.id:"");
     return sid==null?"":String(sid);
@@ -2130,7 +2167,7 @@ function filtered(){
   Object.keys(state.filters).forEach(function(k){
     if(state.filters[k])rows=rows.filter(function(r){return rowValue(b,r,k)===state.filters[k]});
   });
-  if(state.status&&!joySpecFor(b))rows=rows.filter(function(r){return r.status===state.status});
+  if(state.status&&!joySpecFor(b)&&boardUsesStatus(b))rows=rows.filter(function(r){return r.status===state.status});
   if(state.q){var q=state.q.toLowerCase();
     rows=rows.filter(function(r){return joySearchText(b,r).indexOf(q)>-1})}
   var key=state.sortKey||state.sort;
@@ -2745,6 +2782,8 @@ function joySearchText(b,row){
     Object.keys(row).forEach(function(k){
       if(typeof row[k]==="string"||typeof row[k]==="number")parts.push(String(row[k]));
     });
+    if(row.extra&&typeof row.extra==="object")
+      Object.keys(row.extra).forEach(function(k){parts.push(k+" "+row.extra[k])});
   }
   var text=parts.join(" ").toLowerCase();
   if(joySearchCache)joySearchCache.set(row,text);
@@ -2825,7 +2864,8 @@ function entryToRow(e,b){
     row.fields=d.fields;
   }
   Object.keys(d).forEach(function(dk){
-    if(dk!=="fields")row[dk]=(typeof d[dk]==="object"&&d[dk]!=null)?scalarText(d[dk]):d[dk];
+    if(dk==="extra"&&d[dk]&&typeof d[dk]==="object")row.extra=d[dk];
+    else if(dk!=="fields")row[dk]=(typeof d[dk]==="object"&&d[dk]!=null)?scalarText(d[dk]):d[dk];
   });
   var alias={location:"place",destination:"dest",guide:"steps",category:"cat",title:"name"};
   Object.keys(alias).forEach(function(ak){
@@ -2840,7 +2880,8 @@ function entryToRow(e,b){
     if(b&&row.cat&&b.cats&&b.cats.indexOf(row.cat)<0)b.cats.push(row.cat);
     if(b&&!row.cat&&b.cats)row.cat=b.cats[0];
   }
-  if(["미완","진행중","완료"].indexOf(row.status)<0)row.status="미완";
+  if(b&&isRoBoardKey(b.baseKey)&&b.baseKey!=="ro-char")delete row.status;
+  else if(["미완","진행중","완료"].indexOf(row.status)<0)row.status="미완";
   return row;
 }
 function boardKeyBySbId(sbId){
@@ -3009,7 +3050,9 @@ function fetchServerPage(k){
 /* ===== 렌더링 ===== */
 function renderStats(){
   var c=gameCounts(curGame);
-  $("heroStats").innerHTML="<div><b>"+c.total+"</b><span>DB 항목</span></div><div><b>"+c.done+"</b><span>완료 체크</span></div><div><b>"+c.boards+"</b><span>하위 게시판</span></div>";
+  $("heroStats").innerHTML="<div><b>"+c.total+"</b><span>DB 항목</span></div>"
+    +(isRoGame(curGame)?"":"<div><b>"+c.done+"</b><span>완료 체크</span></div>")
+    +"<div><b>"+c.boards+"</b><span>하위 게시판</span></div>";
   $("gbTitle").textContent=curGame.label;
   $("gbDesc").textContent=curGame.desc||"데이터베이스 게시판으로 항목을 관리하는 게임 게시판입니다.";
   $("gbCrumb").textContent=curGame.label;
@@ -3034,13 +3077,15 @@ function renderBanners(){
     var ext=b.type==="external";
     var on=!ext&&curGame&&b.gameId===curGame.id;
     var wide=isDefaultBannerImage(b),def=defaultBannerDef(bannerDefaultKey(b));
-    var tag=(def&&def.tag)||b.tag||(ext?"외부 사이트":"내 게시판");
-    var sub=b.sub||(def&&def.sub)||(ext?bannerHost(b.url):"게임 게시판");
+    var tag=b.tag||(def&&def.tag)||(ext?"외부 사이트":"내 게시판");
+    var kind=tag==="공식"?"공식 홈페이지":tag;
+    var dispTitle=String(b.title||"").trim();
+    if(kind&&dispTitle.length>kind.length&&dispTitle.slice(-kind.length)===kind)
+      dispTitle=dispTitle.slice(0,-kind.length).trim();
     var inner='<img src="'+esc(imgSrc(b.img||"assets/hero.webp"))+'" alt="" decoding="async">'
-      +'<span class="banner-text"><span class="banner-tag">'+esc(tag)+'</span>'
-      +'<span class="banner-title">'+esc(b.title)+'</span>'
-      +'<span class="banner-sub">'+esc(sub)+'</span>'
-      +'<span class="banner-enter">'+(ext?"사이트 열기 ↗":"게시판 들어가기 →")+'</span></span>';
+      +'<span class="banner-overlay"><span class="banner-kind">'+esc(kind)+'</span>'
+      +(dispTitle?'<span class="banner-name">'+esc(dispTitle)+'</span>':"")
+      +'</span>';
     var main=ext
       ? '<a class="banner-main" href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(b.title)+' 외부 사이트 새 탭으로 열기">'+inner+'</a>'
       : '<button class="banner-main" data-banner-open="'+esc(b.gameId)+'" aria-label="'+esc(b.title)+' 게시판 들어가기">'+inner+'</button>';
@@ -3089,7 +3134,7 @@ function renderGames(){
       +'<span class="ge-title">'+esc(g.label)+'</span>'
       +'<span class="ge-desc">'+esc(g.desc||"하위 게시판을 만들어 항목을 데이터베이스처럼 관리합니다.")+'</span>'
       +'<span class="ge-chips">'+chips+'</span>'
-      +'<span class="ge-meta">하위 게시판 '+c.boards+'개 · 항목 '+c.total+'개 · 완료 체크 '+c.done+'개</span>'
+      +'<span class="ge-meta">하위 게시판 '+c.boards+'개 · 항목 '+c.total+'개'+(isRoGame(g)?"":' · 완료 체크 '+c.done+'개')+'</span>'
       +'<span class="ge-acts"><button class="enter" data-game-open="'+esc(g.id)+'">게시판 들어가기 →</button>'
       +'<button class="btn owner-only" data-game-edit="'+esc(g.id)+'">수정</button>'
       +'<button class="btn danger owner-only" data-game-del="'+esc(g.id)+'">삭제</button></span>'
@@ -3216,7 +3261,7 @@ function renderFilters(){
 function renderCards(){
   function card(k){var b=BOARDS[k];
     var done=data[k].filter(function(r){return r.status==="완료"}).length;
-    return '<button class="card" data-board="'+esc(k)+'"><span class="ic">'+esc(b.icon)+'</span><h3>'+esc(b.label)+' '+visBadge(b)+'</h3><p>'+esc(b.desc)+'</p><span class="meta"><span class="tag db">'+esc(b.group||"데이터베이스형")+'</span><span>'+boardRowCount(curGame,k).toLocaleString("ko-KR")+'개 항목'+(isServerBoard(b)?"":" · 완료 "+done)+'</span></span></button>';
+    return '<button class="card" data-board="'+esc(k)+'"><span class="ic">'+esc(b.icon)+'</span><h3>'+esc(b.label)+' '+visBadge(b)+'</h3><p>'+esc(b.desc)+'</p><span class="meta"><span class="tag db">'+esc(b.group||"데이터베이스형")+'</span><span>'+boardRowCount(curGame,k).toLocaleString("ko-KR")+'개 항목'+((isServerBoard(b)||!boardUsesStatus(b))?"":" · 완료 "+done)+'</span></span></button>';
   }
   var hasGroup=visibleBoardKeys().some(function(k){return BOARDS[k].group});
   var html;
@@ -3249,7 +3294,8 @@ function renderSide(){
   var b=BOARDS[state.board];
   if(!keys.length||!canViewBoard(b)){
     $("sideCats").innerHTML="";
-    $("progLbl").textContent="완료율";$("progPct").textContent="0%";$("progBar").style.width="0%";
+    if($("progBox"))$("progBox").style.display="none";
+    $("progLbl").textContent="";$("progPct").textContent="";$("progBar").style.width="0%";
     return;
   }
   var spec=joyPrepareBoard(b);
@@ -3269,12 +3315,17 @@ function renderSide(){
   }});
   var rows=data[state.board],done=rows.filter(function(r){return r.status==="완료"}).length;
   var pct=rows.length?Math.round(done/rows.length*100):0;
-  if($("progBox"))$("progBox").style.display=(spec||isServerBoard(b))?"none":"";
-  $("progLbl").textContent=b.label+" 완료율 ("+done+"/"+rows.length+")";
-  $("progPct").textContent=pct+"%";$("progBar").style.width=pct+"%";
+  var showProg=!spec&&!isServerBoard(b)&&boardUsesStatus(b);
+  if($("progBox"))$("progBox").style.display=showProg?"":"none";
+  $("progLbl").textContent=showProg?b.label+" 완료율 ("+done+"/"+rows.length+")":"";
+  $("progPct").textContent=showProg?pct+"%":"";$("progBar").style.width=(showProg?pct:0)+"%";
 }
 function renderTable(){
   var b=BOARDS[state.board];
+  var roDropEl=$("roDrop");
+  if(roDropEl)roDropEl.hidden=!(isOwner&&isRoGame(curGame)&&b&&!b.imported&&canViewBoard(curGame)&&canViewBoard(b));
+  if(roDropEl&&!roDropEl.hidden&&$("roDropTitle"))
+    $("roDropTitle").textContent="📥 "+b.label+" 데이터 끌어다 놓기";
   if(!canViewBoard(curGame)||!canViewBoard(b)){
     $("boardTitle").textContent="🔒 잠긴 게시판";
     $("boardDesc").textContent=normalizeVisibility((canViewBoard(curGame)?b:curGame).visibility)==="private"
@@ -3319,17 +3370,22 @@ function renderTable(){
   var rows=srvMode?(data[state.board]||[]):filtered();
   $("dbToolbar").style.display="";
   $("addBtn").style.display=b.imported?"none":"";
+  var useStatus=!spec&&boardUsesStatus(b);
+  if(!useStatus){
+    if(state.status){state.status="";if($("statusFilter"))$("statusFilter").value=""}
+    if(state.sort==="status"){state.sort="";if($("sortSel"))$("sortSel").value=""}
+  }
   if($("statusFilter")&&$("statusFilter").parentNode)
-    $("statusFilter").parentNode.style.display=spec?"none":"";
+    $("statusFilter").parentNode.style.display=useStatus?"":"none";
   if($("sortSel")&&$("sortSel").options[3])
-    $("sortSel").options[3].hidden=!!spec;
+    $("sortSel").options[3].hidden=!useStatus;
   $("boardTitle").innerHTML=esc(b.label)+" "+visBadge(b);
   $("boardDesc").textContent=b.desc;
   var active=(b.filters||[]).filter(function(f){return state.filters[f[0]]})
     .map(function(f){return f[1]+" <b>"+esc(state.filters[f[0]])+"</b>"}).join(" · ");
   if(state.filters.cat&&!(b.filters||[]).some(function(f){return f[0]==="cat"}))
     active+=(active?" · ":"")+(spec?spec.catLabel:"분류")+" <b>"+esc(state.filters.cat)+"</b>";
-  if(state.status&&!spec)active+=(active?" · ":"")+"완료 여부 <b>"+esc(state.status)+"</b>";
+  if(state.status&&useStatus)active+=(active?" · ":"")+"완료 여부 <b>"+esc(state.status)+"</b>";
   var totalRows=srvMode?((b._srv&&b._srv.resultTotal)||0):rows.length;
   var totalPages=Math.max(1,Math.ceil(totalRows/state.perPage));
   if(state.page>totalPages)state.page=totalPages;
@@ -3366,6 +3422,12 @@ function renderTable(){
           +(r.ex?'<span class="ex-pill">예시</span>':"")
           +(!spec&&r.memo&&!joyLooksJson(r.memo)?'<span class="sub">'+esc(String(r.memo).length>90?String(r.memo).slice(0,90)+"…":r.memo)+"</span>":"")
           +"</td>";
+      if(key==="__check"){
+        var checked=r.status==="완료";
+        return '<td class="ctr" data-l="체크">'
+          +(isOwner?'<button class="check-toggle'+(checked?" on":"")+'" data-check="'+esc(r.id)+'" aria-pressed="'+checked+'" aria-label="'+esc(r.name||"항목")+' 체크 '+(checked?"해제":"하기")+'" title="눌러서 체크">'+(checked?"☑":"☐")+"</button>"
+            :'<span class="check-toggle'+(checked?" on":"")+'" aria-hidden="true">'+(checked?"☑":"☐")+"</span>")+"</td>";
+      }
       if(key==="status")
         return '<td class="ctr" data-l="'+esc(label)+'">'
           +((isOwner&&!b.imported)?'<button class="st '+stClass(r.status)+'" data-cycle="'+esc(r.id)+'" title="눌러서 상태 변경">'+esc(r.status)+"</button>"
@@ -3388,6 +3450,14 @@ function renderTable(){
     var k=th.getAttribute("data-sort");
     if(state.sortKey===k)state.sortDir*=-1;else{state.sortKey=k;state.sortDir=1}
     state.page=1;renderTable();
+  }});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(btn){btn.onclick=function(e){
+    e.stopPropagation();
+    if(!isOwner){openOwnerGate();return}
+    var r=data[state.board].filter(function(x){return x.id===btn.getAttribute("data-check")})[0];
+    if(!r)return;
+    r.status=r.status==="완료"?"미완":"완료";
+    render();toast("“"+r.name+"” "+(r.status==="완료"?"체크했어요":"체크를 풀었어요"));
   }});
   Array.prototype.forEach.call(document.querySelectorAll("[data-cycle]"),function(btn){btn.onclick=function(e){
     e.stopPropagation();
@@ -3574,7 +3644,8 @@ function renderPhotos(){
 function render(){
   if(sbGate()!=="ok"){
     renderBanners();
-    $("heroStats").innerHTML="<div><b>—</b><span>DB 항목</span></div><div><b>—</b><span>완료 체크</span></div><div><b>—</b><span>하위 게시판</span></div>";
+    $("heroStats").innerHTML="<div><b>—</b><span>DB 항목</span></div><div><b>—</b><span>하위 게시판</span></div>";
+    if($("roDrop"))$("roDrop").hidden=true;
     $("gameList").innerHTML=sbGateHtml();
     $("joyNav").hidden=true;
     $("cards").innerHTML=sbGateHtml();
@@ -3695,6 +3766,7 @@ function validExternalUrl(url){
 function openBannerForm(id,fromManager){
   if(!requireOwner(function(){openBannerForm(id,fromManager)}))return;
   var b=id?banners.filter(function(x){return x.id===id})[0]:null;
+  var bDef=b?defaultBannerDef(bannerDefaultKey(b)):null;
   var type=b?b.type:"game";
   var gameOpts=games.map(function(g){
     return '<option value="'+esc(g.id)+'"'+(b&&b.gameId===g.id?" selected":"")+'>'+esc(g.label)+'</option>';
@@ -3704,7 +3776,7 @@ function openBannerForm(id,fromManager){
     +(b&&b.img?'<img src="'+esc(imgSrc(b.img))+'" alt="'+esc(isDefaultBannerImage(b)?(b.alt||b.title):"")+'" style="width:100%;'+(isDefaultBannerImage(b)?'aspect-ratio:7/3;height:auto;':'height:150px;')+'object-fit:cover;border-radius:12px;margin-top:14px">':"")
     +'<form id="bannerForm"><div class="fgrid">'
     +'<label class="full">배너 제목<input name="title" required value="'+esc(b?b.title:"")+'" placeholder="예: 인벤 대항해시대온라인 가이드"></label>'
-    +'<label class="full">부제 (선택)<input name="sub" value="'+esc(b?b.sub||"":"")+'" placeholder="예: 공식 가이드 · 공략 모음"></label>'
+    +'<label class="full">종류 문구 (배너 이미지 안에 크게 표시)<input name="tag" value="'+esc(b?(b.tag||(bDef?bDef.tag:"")):"")+'" placeholder="예: 공식 홈페이지 / 공략·커뮤니티 / 거래 도구"></label>'
     +'<label class="full">연결 방식<select name="linkType" id="bnLinkType">'
     +'<option value="game"'+(type==="game"?" selected":"")+'>내 게임 게시판으로 이동</option>'
     +'<option value="external"'+(type==="external"?" selected":"")+'>외부 URL로 이동 (새 탭)</option></select></label>'
@@ -3731,7 +3803,8 @@ function openBannerForm(id,fromManager){
     var fd=new FormData(this);
     var rec={type:String(fd.get("linkType")||"game"),
       title:String(fd.get("title")||"").trim(),
-      sub:String(fd.get("sub")||"").trim(),
+      tag:String(fd.get("tag")||"").trim().slice(0,30),
+      sub:b?b.sub||"":"",
       gameId:String(fd.get("gameId")||""),
       visibility:normalizeVisibility(fd.get("visibility")),
       allowedUsers:normalizeAllowedUsers(fd.get("allowedUsers")),
@@ -4725,7 +4798,15 @@ function openDetail(id,ready){
       return '<div class="joy-row"><span class="jl">'+esc(f[1])
         +'</span><span class="jv">'+v+"</span></div>";
     }).join("");
-    if(infoRows)bodyHtml+='<div class="joy-info">'+infoRows+"</div>";
+    var extraRows="";
+    if(r.extra&&typeof r.extra==="object")
+      extraRows=Object.keys(r.extra).filter(function(h){
+        return !isStatusHeader(h)&&String(r.extra[h]).trim()!=="";
+      }).map(function(h){
+        return '<div class="joy-row"><span class="jl">'+esc(h)
+          +'</span><span class="jv">'+esc(r.extra[h]).replace(/\n/g,"<br>")+"</span></div>";
+      }).join("");
+    if(infoRows||extraRows)bodyHtml+='<div class="joy-info">'+infoRows+extraRows+"</div>";
     [["steps",state.board==="wiki"||state.board==="city"?"본문"
       :state.board==="ro-notice"?"내용·참여 방법"
       :state.board==="ro-job"?"레벨링 루트·진행 단계"
@@ -4781,7 +4862,7 @@ function openDetail(id,ready){
       +(isPublicFacts?"공개용 사실 데이터 항목이라 여기서 수정·삭제하지 않습니다."
         :isPrivateBackup?"비공개 백업 항목이라 여기서 수정·삭제하지 않습니다."
         :"가져온 항목이라 여기서 수정·삭제하지 않습니다.")+"</span>"
-      :'<button class="btn brass owner-only" data-act="toggle-done">'+(r.status==="완료"?"완료 취소":"완료로 체크")+'</button>'
+      :(boardUsesStatus(b)?'<button class="btn brass owner-only" data-act="toggle-done">'+(r.status==="완료"?"완료 취소":"완료로 체크")+'</button>':"")
       +'<button class="btn primary owner-only" data-act="edit">수정</button>'
       +'<button class="btn owner-only" data-act="dup">복제</button>'
       +'<button class="btn danger owner-only" data-act="del">삭제</button>')
@@ -4840,7 +4921,7 @@ function toggleDone(id){
   var r=data[state.board].filter(function(x){return x.id===id})[0];if(!r)return;
   r.status=r.status==="완료"?"미완":"완료";
   render();openDetail(id);
-  toast("“"+r.name+"” 완료 여부를 "+r.status+"(으)로 바꿨어요 — Supabase에 자동 저장됩니다");
+  toast("“"+r.name+"” 상태를 "+r.status+"(으)로 바꿨어요 — Supabase에 자동 저장됩니다");
 }
 function dupRow(id){
   if(!isOwner){openOwnerGate(function(){dupRow(id)});return}
@@ -4960,9 +5041,17 @@ $("exportCsv").onclick=function(){
   if(!isOwner){openOwnerGate();return}
   var b=BOARDS[state.board];
   if(isServerBoard(b)){toast("가져온 게시판은 서버에서 50건씩 불러오므로 CSV로 전체를 내보내지 않습니다");return}
-  var head=b.fields.map(function(f){return f[1]}).join(",");
+  var extraKeys=[];
+  data[state.board].forEach(function(r){
+    if(r.extra&&typeof r.extra==="object")Object.keys(r.extra).forEach(function(k){
+      if(extraKeys.indexOf(k)<0&&!isStatusHeader(k))extraKeys.push(k);
+    });
+  });
+  var head=b.fields.map(function(f){return f[1]}).concat(extraKeys).join(",");
   var lines=data[state.board].map(function(r){
-    return b.fields.map(function(f){return '"'+scalarText(r[f[0]]).replace(/"/g,'""')+'"'}).join(",");
+    return b.fields.map(function(f){return '"'+scalarText(r[f[0]]).replace(/"/g,'""')+'"'})
+      .concat(extraKeys.map(function(k){return '"'+scalarText((r.extra||{})[k]||"").replace(/"/g,'""')+'"'}))
+      .join(",");
   });
   download("sjh0907-"+state.board+".csv","\ufeff"+head+"\n"+lines.join("\n"),"text/csv;charset=utf-8");
   toast(b.label+"를 CSV로 내보냈어요");
@@ -4981,7 +5070,16 @@ function cleanRows(boardDef,rows,key){
     });
     if(typeof r.sourceId==="string")clean.sourceId=r.sourceId.slice(0,120);
     if(typeof r.sourceUrl==="string"&&/^https:\/\//.test(r.sourceUrl))clean.sourceUrl=r.sourceUrl.slice(0,500);
-    if(["미완","진행중","완료"].indexOf(clean.status)<0)clean.status="미완";
+    if(boardDef.fields.some(function(f){return f[0]==="status"})){
+      if(["미완","진행중","완료"].indexOf(clean.status)<0)clean.status="미완";
+    }else if(key==="ro-char"&&["미완","진행중","완료"].indexOf(r.status)>-1)clean.status=r.status;
+    if(r.extra&&typeof r.extra==="object"){
+      clean.extra={};
+      Object.keys(r.extra).forEach(function(h){
+        if(!isStatusHeader(h))clean.extra[h]=scalarText(r.extra[h]);
+      });
+      if(!Object.keys(clean.extra).length)delete clean.extra;
+    }
     if(boardDef.cats.indexOf(clean.cat)<0)clean.cat=boardDef.cats[0];
     if(!clean.name)clean.name="(이름 없음)";
     return clean;
@@ -5018,6 +5116,9 @@ function buildGameFromExport(ge){
     if(Array.isArray(d.refs))def.refs=d.refs.filter(function(x){return typeof x==="string"}).slice(0,12);
     def.visibility=normalizeVisibility(d.visibility);
     def.allowedUsers=normalizeAllowedUsers(d.allowedUsers);
+    if(ge.id==="ro"||String(ge.label||"").indexOf("라그나로크온라인")>-1||isRoBoardKey(k)){
+      stripBoardStatus(def);ensureRoCheckCol(def,k);
+    }
     boards[k]=def;
     gdata[k]=Array.isArray(boardsData[k])?cleanRows(def,boardsData[k],k):[];
   });
@@ -5095,6 +5196,7 @@ $("importFile").onchange=function(){
             url:ext?String(b.url).slice(0,500):"",
             title:typeof b.title==="string"&&b.title?b.title.slice(0,60):"배너",
             sub:typeof b.sub==="string"?b.sub.slice(0,80):"",
+            tag:typeof b.tag==="string"?b.tag.slice(0,30):"",
             alt:typeof b.alt==="string"?b.alt.slice(0,160):(def?def.alt:""),
             visibility:normalizeVisibility(b.visibility),
             allowedUsers:normalizeAllowedUsers(b.allowedUsers),
@@ -5212,6 +5314,7 @@ $("joyImportBtn").onclick=function(){
 
 function makeCustomBoard(id){
   BOARDS[id]=genericBoardDef("새 DB 게시판");
+  if(isRoGame(curGame))stripBoardStatus(BOARDS[id]);
   if(ORDER.indexOf(id)<0)ORDER.push(id);
   if(!data[id])data[id]=[];
   curGame.order=ORDER;
@@ -5358,6 +5461,396 @@ function visLegendHtml(){
     +'<div class="vis-note"><b>Supabase RLS 적용 중:</b> 공개 범위와 허용 이메일 목록은 Supabase 테이블에 저장되고, 행 단위 권한(RLS)이 로그인한 사용자의 이메일로 검사합니다. 권한 없는 방문자는 비공개·권한자공개 데이터를 받아올 수 없습니다. 공개용 JSON(저장소 커밋용)에서는 비공개·권한자공개 내용과 허용 목록이 제외됩니다.</div>';
 }
 
+
+/* ===== 라그나로크온라인 데이터 끌어다 놓기 가져오기 (관리자 전용) =====
+   각 라그 게시판 위쪽 영역과 게시판관리 데이터 가져오기에서 JSON·CSV 파일을
+   끌어다 놓거나 눌러서 선택합니다(여러 파일 가능). 바로 덮어쓰지 않고
+   파일명·형식·항목 수·대상 게시판을 미리 보여준 뒤 확인을 받아 가져옵니다.
+   같은 제목·식별자(sourceId) 항목은 중복 생성 대신 업데이트하고, 결과로
+   추가·업데이트·건너뜀·실패 수를 보여줍니다. CSV 첫 행 헤더는 게시판
+   필드(키·라벨·별칭)에 매칭하고, 매칭 안 되는 열은 상세 데이터(extra)에
+   보존합니다. 완료여부 열은 가져오지 않습니다. 가져온 항목은 기존 편집과
+   같은 방식으로 render()를 거쳐 Supabase에 자동 저장됩니다.
+   boards·entries 형식(uwo-import.json 등)은 게시판관리에서 끌어다 놓으면
+   기존 한꺼번에 가져오기(runDataImport)로 이어집니다. */
+var RO_STATUS_HEADERS=["status","완료여부","확인여부","보유여부","토벌여부","방문여부",
+  "진행여부","발견여부","전직여부","습득여부","거래여부","인양여부","항해여부","작성상태","상태"];
+function importNormKey(v){return String(v==null?"":v).trim().toLowerCase().replace(/[\s·・_\-]+/g,"")}
+function isStatusHeader(h){return RO_STATUS_HEADERS.indexOf(importNormKey(h))>-1}
+function roGame(){return games.filter(isRoGame)[0]||null}
+function roBoardLabel(k){
+  var g=roGame();
+  return (g&&g.boards[k]&&g.boards[k].label)||(RO_BOARDS[k]&&RO_BOARDS[k].label)||k;
+}
+function roBoardKeyFromName(v){
+  if(v==null||String(v).trim()==="")return null;
+  var s=String(v).trim();
+  if(RO_ORDER.indexOf(s)>-1)return s;
+  var g=roGame(),found=null;
+  RO_ORDER.forEach(function(k){
+    var label=(g&&g.boards[k]&&g.boards[k].label)||RO_BOARDS[k].label;
+    if(s===label||s===label.replace(/\s/g,""))found=k;
+  });
+  if(found)return found;
+  var alias={"공지":"ro-notice","이벤트":"ro-notice","아이템":"ro-item","몬스터":"ro-monster",
+    "맵":"ro-map","퀘스트":"ro-quest","공략":"ro-quest","직업":"ro-job","스킬":"ro-job",
+    "레벨링":"ro-job","캐릭터":"ro-char","체크리스트":"ro-char"};
+  return alias[s]||null;
+}
+function roFieldMap(board){
+  var map={};
+  (board.fields||[]).forEach(function(f){
+    map[importNormKey(f[0])]=f[0];
+    map[importNormKey(f[1])]=f[0];
+    map[importNormKey(String(f[1]).replace(/\s*\(.*\)\s*$/,""))]=f[0];
+  });
+  var aliases={title:"name",제목:"name",이름:"name",name:"name",
+    category:"cat",type:"cat",kind:"cat",분류:"cat",구분:"cat",종류:"cat",
+    sourceid:"sourceId",식별자:"sourceId",출처id:"sourceId",id:"sourceId",
+    sourceurl:"sourceUrl",url:"sourceUrl",원문url:"sourceUrl",링크:"sourceUrl",
+    body:"memo",설명:"memo",메모:"memo",guide:"steps",공략:"steps",진행단계:"steps"};
+  Object.keys(aliases).forEach(function(a){
+    var t=aliases[a],k=importNormKey(a);
+    if(map[k])return;
+    if(t==="sourceId"||t==="sourceUrl"
+      ||(board.fields||[]).some(function(f){return f[0]===t}))map[k]=t;
+  });
+  return map;
+}
+function importValueText(v,target){
+  if(Array.isArray(v))
+    return v.map(function(x){return importValueText(x,target)}).filter(Boolean)
+      .join(target==="steps"?"\n":", ");
+  if(v&&typeof v==="object")return scalarText(v)||JSON.stringify(v);
+  return String(v).trim();
+}
+function roImportRow(boardKey,raw){
+  var g=roGame(),board=g&&g.boards[boardKey];
+  var src={};
+  if(raw&&typeof raw==="object"){
+    if(raw.fields&&typeof raw.fields==="object")
+      Object.keys(raw.fields).forEach(function(k){src[k]=raw.fields[k]});
+    if(raw.data&&typeof raw.data==="object"){
+      var d=raw.data;
+      if(d.fields&&typeof d.fields==="object")
+        Object.keys(d.fields).forEach(function(k){src[k]=d.fields[k]});
+      if(d.sourceId!=null)src.sourceId=d.sourceId;
+      if(d.sourceUrl)src.sourceUrl=d.sourceUrl;
+    }
+    Object.keys(raw).forEach(function(k){
+      if(k!=="fields"&&k!=="data"&&k!=="board"&&k!=="boardKey"&&k!=="board_id")src[k]=raw[k];
+    });
+    if(raw.title&&!src.name)src.name=raw.title;
+    if(raw.body&&!src.memo)src.memo=raw.body;
+  }
+  var map=board?roFieldMap(board):{},row={extra:{}},droppedStatus=false;
+  Object.keys(src).forEach(function(h){
+    var v=src[h];
+    if(v==null||v==="")return;
+    var target=map[importNormKey(h)];
+    if(!target&&isStatusHeader(h)){droppedStatus=true;return}
+    if(target==="status"){droppedStatus=true;return}
+    var text=importValueText(v,target);
+    if(text==="")return;
+    if(target&&!row[target])row[target]=text;
+    else row.extra[h]=text;
+  });
+  if(!Object.keys(row.extra).length)delete row.extra;
+  return {row:row,droppedStatus:droppedStatus};
+}
+function parseCsv(text){
+  text=String(text||"").replace(/^\uFEFF/,"");
+  var first=text.split(/\r?\n/)[0]||"",delim=",",best=-1;
+  [",","\t",";"].forEach(function(d){
+    var n=first.split(d).length;
+    if(n>best){best=n;delim=d}
+  });
+  var rows=[],row=[],cell="",inQ=false,i,c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text[i+1]==='"'){cell+='"';i++}else inQ=false;
+      }else cell+=c;
+    }else if(c==='"'&&cell==="")inQ=true;
+    else if(c===delim){row.push(cell);cell=""}
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell="";rows.push(row);row=[];
+    }else cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  rows=rows.filter(function(r){return r.some(function(x){return String(x).trim()!==""})});
+  if(rows.length<2)return {headers:(rows[0]||[]).map(function(h){return String(h).trim()}),items:[]};
+  var headers=rows[0].map(function(h){return String(h).trim()});
+  var items=rows.slice(1).map(function(r){
+    var o={};
+    headers.forEach(function(h,idx){if(h)o[h]=r[idx]!=null?String(r[idx]).trim():""});
+    return o;
+  });
+  return {headers:headers,items:items};
+}
+function classifyRoJson(parsed){
+  if(parsed&&Array.isArray(parsed.boards)&&Array.isArray(parsed.entries))
+    return {kind:"bulk",items:parsed.entries.length};
+  if(parsed&&Array.isArray(parsed.entries)
+    &&parsed.entries.some(function(e){return e&&e.board_id}))
+    return {kind:"bulk",items:parsed.entries.length};
+  if(Array.isArray(parsed))return {kind:"ro",groups:[{board:null,items:parsed}]};
+  if(parsed&&typeof parsed==="object"){
+    if(parsed.boards&&typeof parsed.boards==="object"&&!Array.isArray(parsed.boards)){
+      var groups=Object.keys(parsed.boards)
+        .filter(function(k){return Array.isArray(parsed.boards[k])})
+        .map(function(k){return {board:roBoardKeyFromName(k),rawKey:k,items:parsed.boards[k]}});
+      if(groups.length)return {kind:"ro",groups:groups};
+    }
+    var arr=parsed.items||parsed.rows||parsed.data||parsed.entries;
+    if(Array.isArray(arr))
+      return {kind:"ro",groups:[{board:roBoardKeyFromName(parsed.board||parsed.boardKey),items:arr}]};
+    return {kind:"ro",groups:[{board:roBoardKeyFromName(parsed.board||parsed.boardKey),items:[parsed]}]};
+  }
+  return {kind:"error",message:"JSON 형식을 알 수 없습니다"};
+}
+async function buildRoImportPlan(files,opts){
+  var g=roGame();
+  var plan={files:[],actions:[],bulkFiles:[],fromManager:!!opts.fromManager,
+    totals:{add:0,update:0,skip:0,fail:0}};
+  var seen={},existing={};
+  function existingSet(boardKey){
+    if(!existing[boardKey]){
+      existing[boardKey]={};
+      ((g&&g.data[boardKey])||[]).forEach(function(r){
+        if(r.sourceId)existing[boardKey][boardKey+"|id:"+String(r.sourceId).trim().toLowerCase()]=1;
+        if(r.name)existing[boardKey][boardKey+"|name:"+importNormKey(r.name)]=1;
+      });
+    }
+    return existing[boardKey];
+  }
+  for(var fi=0;fi<files.length;fi++){
+    var file=files[fi];
+    var ext=String(file.name||"").split(".").pop().toLowerCase();
+    var info={name:file.name||"파일",format:ext==="csv"?"CSV":ext==="json"?"JSON":"기타",
+      count:0,targets:{},errors:[],extraCols:{},droppedStatus:false};
+    plan.files.push(info);
+    if(ext!=="json"&&ext!=="csv"){
+      info.errors.push("지원하지 않는 형식입니다 (JSON·CSV만 가져올 수 있습니다)");
+      plan.totals.fail++;continue;
+    }
+    try{
+      var text=await file.text(),groups;
+      if(ext==="csv"){
+        var parsedCsv=parseCsv(text);
+        groups=[{board:opts.target||null,items:parsedCsv.items}];
+        if(!parsedCsv.items.length)
+          info.errors.push("가져올 행이 없습니다 (첫 행 헤더 아래에 데이터가 필요합니다)");
+      }else{
+        var cls=classifyRoJson(JSON.parse(text));
+        if(cls.kind==="bulk"){
+          if(opts.fromManager){
+            info.count=cls.items;
+            info.targets["기존 데이터 가져오기 (boards·entries)"]=cls.items;
+            plan.bulkFiles.push(file);
+          }else{
+            info.count=cls.items;
+            info.errors.push("boards·entries 형식은 게시판관리의 데이터 가져오기에서 넣어주세요");
+            plan.totals.fail+=Math.max(1,cls.items);
+          }
+          continue;
+        }
+        if(cls.kind==="error"){
+          info.errors.push(cls.message);plan.totals.fail++;continue;
+        }
+        groups=cls.groups;
+      }
+      groups.forEach(function(gr){
+        if(gr.rawKey&&!gr.board){
+          info.count+=gr.items.length;
+          info.errors.push("라그나로크 게시판이 아닌 '"+gr.rawKey+"' 항목은 가져오지 않습니다");
+          plan.totals.fail+=gr.items.length;
+          return;
+        }
+        gr.items.forEach(function(raw){
+          info.count++;
+          var bk=opts.target||gr.board
+            ||(raw&&roBoardKeyFromName(raw.board||raw.boardKey||raw.board_id))
+            ||opts.fallback;
+          if(!bk||!g||!g.boards[bk]){
+            plan.totals.fail++;
+            if(info.errors.indexOf("대상 게시판을 정할 수 없는 항목이 있습니다")<0)
+              info.errors.push("대상 게시판을 정할 수 없는 항목이 있습니다");
+            return;
+          }
+          info.targets[roBoardLabel(bk)]=(info.targets[roBoardLabel(bk)]||0)+1;
+          var conv=roImportRow(bk,raw);
+          if(conv.droppedStatus)info.droppedStatus=true;
+          Object.keys(conv.row.extra||{}).forEach(function(h){info.extraCols[h]=1});
+          if(!conv.row.name){plan.totals.skip++;return}
+          var ex=existingSet(bk);
+          var idKey=conv.row.sourceId
+            ?bk+"|id:"+String(conv.row.sourceId).trim().toLowerCase():null;
+          var nameKey=bk+"|name:"+importNormKey(conv.row.name);
+          var isUpdate=!!((idKey&&(ex[idKey]||seen[idKey]))||ex[nameKey]||seen[nameKey]);
+          if(idKey)seen[idKey]=1;
+          seen[nameKey]=1;
+          plan.actions.push({board:bk,row:conv.row});
+          if(isUpdate)plan.totals.update++;else plan.totals.add++;
+        });
+      });
+    }catch(err){
+      info.errors.push("읽지 못했습니다: "+(err&&err.message?err.message:String(err)));
+      plan.totals.fail++;
+    }
+  }
+  return plan;
+}
+function applyRoImportPlan(plan){
+  var g=roGame(),res={add:0,update:0,skip:plan.totals.skip,fail:plan.totals.fail};
+  var newByBoard={};
+  plan.actions.forEach(function(a){
+    var board=g.boards[a.board],rows=g.data[a.board]||(g.data[a.board]=[]);
+    var incoming=a.row,extra=incoming.extra;
+    delete incoming.extra;delete incoming.status;
+    var hit=null;
+    if(incoming.sourceId)
+      hit=rows.filter(function(r){
+        return r.sourceId&&String(r.sourceId).trim().toLowerCase()
+          ===String(incoming.sourceId).trim().toLowerCase();
+      })[0];
+    if(!hit)
+      hit=rows.filter(function(r){return importNormKey(r.name)===importNormKey(incoming.name)})[0];
+    if(hit){
+      Object.keys(incoming).forEach(function(k){
+        if(incoming[k]!==""&&incoming[k]!=null)hit[k]=incoming[k];
+      });
+      if(extra)hit.extra=Object.assign({},hit.extra||{},extra);
+      delete hit.ex;
+      if(hit.cat&&board.cats.indexOf(hit.cat)<0)board.cats.push(hit.cat);
+      res.update++;
+    }else{
+      incoming.id=a.board+"-"+(++uid);
+      if(extra)incoming.extra=extra;
+      if(!incoming.cat)incoming.cat=board.cats[0]||"";
+      if(incoming.cat&&board.cats.indexOf(incoming.cat)<0)board.cats.push(incoming.cat);
+      (newByBoard[a.board]=newByBoard[a.board]||[]).push(incoming);
+      res.add++;
+    }
+  });
+  Object.keys(newByBoard).forEach(function(k){
+    g.data[k]=newByBoard[k].concat(g.data[k]);
+  });
+  return res;
+}
+function showRoImportPreview(plan){
+  var fileLines=plan.files.map(function(f){
+    var targets=Object.keys(f.targets).map(function(t){
+      return esc(t)+" "+f.targets[t].toLocaleString("ko-KR")+"건";
+    }).join(", ")||"—";
+    var extra=Object.keys(f.extraCols||{});
+    var errs=f.errors.filter(function(e,i){return f.errors.indexOf(e)===i});
+    return '<li><b>'+esc(f.name)+'</b> · '+esc(f.format)+' · '
+      +f.count.toLocaleString("ko-KR")+'건 · 대상: '+targets
+      +(extra.length?'<br><span style="color:var(--muted)">필드에 없는 열 '+extra.length+'개('
+        +esc(extra.slice(0,8).join(", "))+(extra.length>8?" 외":"")
+        +')는 상세 데이터에 보존합니다.</span>':"")
+      +(f.droppedStatus?'<br><span style="color:var(--muted)">완료여부 열은 가져오지 않습니다.</span>':"")
+      +(errs.length?'<br><span style="color:var(--red)">'+esc(errs.join(" / "))+'</span>':"")
+      +'</li>';
+  }).join("");
+  var t=plan.totals,canGo=plan.actions.length>0||plan.bulkFiles.length>0;
+  openModal('<div class="mhead"><h3>데이터 가져오기 미리보기</h3>'
+    +'<button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    +'<p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">아직 저장하지 않았습니다. '
+    +'확인 후 가져오기를 누르면 같은 제목·식별자 항목은 업데이트하고 새 항목만 추가합니다. '
+    +'가져온 내용은 Supabase에 자동 저장됩니다.</p>'
+    +'<ul class="joy-list">'+fileLines+'</ul>'
+    +'<div class="vis-note">추가 예정 <b>'+t.add.toLocaleString("ko-KR")+'</b>건 · 업데이트 예정 <b>'
+    +t.update.toLocaleString("ko-KR")+'</b>건 · 건너뜀 <b>'+t.skip.toLocaleString("ko-KR")
+    +'</b>건 · 실패 <b>'+t.fail.toLocaleString("ko-KR")+'</b>건'
+    +(plan.bulkFiles.length?'<br>boards·entries 파일 '+plan.bulkFiles.length
+      +'개는 기존 데이터 가져오기 방식으로 넣습니다.':"")
+    +'</div>'
+    +'<div class="mfoot"><button class="btn brass" id="roImportGo"'+(canGo?"":" disabled")
+    +'>확인 후 가져오기</button><button class="btn" id="roImportCancel">취소</button></div>');
+  bindModalActs("");
+  $("roImportCancel").onclick=function(){
+    if(plan.fromManager)openManager();else closeModal();
+  };
+  var go=$("roImportGo");
+  if(go)go.onclick=function(){
+    go.disabled=true;
+    var res=applyRoImportPlan(plan);
+    render();
+    if(plan.bulkFiles.length){
+      toast("라그나로크 데이터 추가 "+res.add+"건 · 업데이트 "+res.update
+        +"건 · 건너뜀 "+res.skip+"건 · 실패 "+res.fail+"건");
+      openManager();
+      var chain=Promise.resolve();
+      plan.bulkFiles.forEach(function(f){
+        chain=chain.then(function(){pendingImportFile=f;return runDataImport(f)});
+      });
+      return;
+    }
+    openModal('<div class="mhead"><h3>가져오기 결과</h3>'
+      +'<button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+      +'<div class="vis-note">추가 <b>'+res.add.toLocaleString("ko-KR")+'</b>건 · 업데이트 <b>'
+      +res.update.toLocaleString("ko-KR")+'</b>건 · 건너뜀 <b>'+res.skip.toLocaleString("ko-KR")
+      +'</b>건 · 실패 <b>'+res.fail.toLocaleString("ko-KR")+'</b>건</div>'
+      +'<p style="color:var(--muted);font-size:13.5px">가져온 항목은 Supabase에 자동 저장됩니다. '
+      +'같은 파일을 다시 가져오면 같은 제목·식별자 항목은 업데이트됩니다.</p>'
+      +'<div class="mfoot">'
+      +(plan.fromManager?'<button class="btn" id="roImportBack">게시판관리로 돌아가기</button>':"")
+      +'<button class="btn brass" data-act="close">닫기</button></div>');
+    bindModalActs("");
+    var back=$("roImportBack");
+    if(back)back.onclick=openManager;
+  };
+}
+function handleRoFiles(fileList,opts){
+  var files=Array.prototype.slice.call(fileList||[]);
+  if(!files.length)return;
+  if(!requireOwner(function(){handleRoFiles(files,opts)}))return;
+  if(!roGame()){toast("라그나로크온라인 게임이 없습니다");return}
+  openModal('<div class="mhead"><h3>데이터 가져오기</h3></div>'
+    +'<div class="joy-loading">파일을 읽어 미리보기를 만드는 중입니다…</div>');
+  buildRoImportPlan(files,opts).then(showRoImportPreview).catch(function(err){
+    closeModal();
+    toast("가져오지 못했어요 — "+(err&&err.message?err.message:String(err)));
+  });
+}
+function bindDropZone(zone,btn,input,getOpts){
+  if(!zone||!btn||!input)return;
+  btn.onclick=function(){
+    if(!requireOwner(function(){input.click()}))return;
+    input.click();
+  };
+  input.onchange=function(){
+    handleRoFiles(input.files,getOpts());
+    input.value="";
+  };
+  ["dragenter","dragover"].forEach(function(ev){
+    zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.add("drag")});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.remove("drag")});
+  });
+  zone.addEventListener("drop",function(e){
+    handleRoFiles(e.dataTransfer&&e.dataTransfer.files,getOpts());
+  });
+}
+bindDropZone($("roDrop"),$("roDropBtn"),$("roDropFile"),function(){
+  return {target:state.board};
+});
+/* 파일을 영역 밖에 떨어뜨려도 브라우저가 파일로 이동하지 않게 합니다 */
+["dragover","drop"].forEach(function(ev){
+  document.addEventListener(ev,function(e){e.preventDefault()});
+});
+function bindMgrDrop(){
+  bindDropZone($("mgrDrop"),$("mgrDropBtn"),$("mgrDropFile"),function(){
+    var sel=$("mgrDropBoard");
+    return {fromManager:true,fallback:sel?sel.value:"ro-item"};
+  });
+}
+
 /* ===== 게시판관리 ===== */
 function openManager(){
   if(!requireOwner(openManager))return;
@@ -5428,7 +5921,15 @@ function openManager(){
     +sbAccountHtml()
     +'<h4>데이터 가져오기 (한꺼번에)</h4>'
     +'<div class="import-box">'
-    +'<p>JSON 파일 하나를 고르면 게시판(<code>boards</code>)을 먼저 만들고, 항목(<code>entries</code>)을 <b>500건씩 나눠</b> Supabase에 넣습니다. 약 32MB · 20,951건 파일도 진행률을 보면서 넣을 수 있습니다. 이미 있는 항목(같은 게시판 + <code>data.source</code> + <code>data.sourceId</code>)은 건너뛰지 않고 최신 내용으로 <b>업데이트(upsert)</b>하므로, 매일 갱신된 가져오기 파일을 다시 실행하면 변경분이 반영됩니다. 중간에 끊겨도 같은 파일을 다시 실행하면 됩니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어갑니다. 완료될 때까지 이 창을 닫지 마세요.</p>'
+    +'<div class="mgr-drop" id="mgrDrop">'
+    +'<label>라그나로크온라인 대상 게시판<select id="mgrDropBoard">'
+    +RO_ORDER.map(function(k){return '<option value="'+esc(k)+'">'+esc(roBoardLabel(k))+'</option>'}).join("")
+    +'</select></label>'
+    +'<button type="button" class="ro-drop-btn" id="mgrDropBtn"><b>JSON·CSV 파일 끌어다 놓기</b>'
+    +'<span>라그나로크 게시판 데이터(여러 파일 가능)를 끌어다 놓거나 눌러서 선택하세요. 파일에 게시판 정보가 있으면 그 게시판으로, 없으면 위에서 고른 게시판으로 미리보기 확인 후 가져옵니다. boards·entries 형식(uwo-import.json 등)도 여기서 끌어다 놓을 수 있습니다.</span></button>'
+    +'<input type="file" id="mgrDropFile" accept=".json,.csv,application/json,text/csv" multiple hidden>'
+    +'</div>'
+    +'<p>기존 방식: JSON 파일 하나를 고르면 게시판(<code>boards</code>)을 먼저 만들고, 항목(<code>entries</code>)을 <b>500건씩 나눠</b> Supabase에 넣습니다. 약 32MB · 20,951건 파일도 진행률을 보면서 넣을 수 있습니다. 이미 있는 항목(같은 게시판 + <code>data.source</code> + <code>data.sourceId</code>)은 건너뛰지 않고 최신 내용으로 <b>업데이트(upsert)</b>하므로, 매일 갱신된 가져오기 파일을 다시 실행하면 변경분이 반영됩니다. 중간에 끊겨도 같은 파일을 다시 실행하면 됩니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어갑니다. 완료될 때까지 이 창을 닫지 마세요.</p>'
     +'<div class="import-row"><input type="file" id="bulkImportFile" accept="application/json,.json" aria-label="가져올 JSON 파일"><button class="btn brass" type="button" id="importStart">한꺼번에 가져오기</button></div>'
     +'<div class="import-status" id="importStatus" role="status"></div>'
     +'<div class="bar" id="importBarWrap" hidden style="margin-top:8px"><i id="importBar" style="width:0%"></i></div>'
@@ -5478,6 +5979,7 @@ function openManager(){
   });
   bindSbAccount();
   bindDataImport();
+  bindMgrDrop();
   Array.prototype.forEach.call(document.querySelectorAll("[data-mgr-game]"),function(el){
     el.onchange=function(){
       var g=games.filter(function(x){return x.id===el.getAttribute("data-mgr-game")})[0];
@@ -5922,7 +6424,7 @@ function buildPayload(){
       link_type:b.type==="external"?"external":"game",
       link_target:b.type==="external"?(b.url||""):(b.gameId||""),
       visibility:b.visibility,allowed_emails:b.allowedUsers,sort_order:bi});
-    bannerMeta.items[b.sbId]={localId:b.id,sub:b.sub||"",defaultKey:defaultKey||"",alt:b.alt||""};
+    bannerMeta.items[b.sbId]={localId:b.id,sub:b.sub||"",tag:b.tag||"",defaultKey:defaultKey||"",alt:b.alt||""};
   });
   return {games:gamesRows,boards:boardsRows,entries:entriesRows,photos:photosRows,banners:bannersRows,
     settings:[{key:"banner_meta",value:bannerMeta,visibility:"public",allowed_emails:[]},
@@ -6167,6 +6669,9 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     def.visibility=normalizeVisibility(br.visibility);
     def.allowedUsers=sbAllowed(br);
     def.sbId=br.id;
+    if(isRoGame(g)||isRoBoardKey(baseKey)||isRoBoardKey(key)){
+      stripBoardStatus(def);ensureRoCheckCol(def,baseKey);ensureRoCheckCol(def,key);
+    }
     if(isImported){
       /* 항목 전체를 내려받지 않고 개수만 둡니다. 목록은 열 때 50건씩 서버에서 가져옵니다. */
       def.totalCount=(countsByBoard&&countsByBoard[br.id]!=null)?countsByBoard[br.id]:0;
@@ -6182,7 +6687,8 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
         row.fields=d.fields;
       }
       Object.keys(d).forEach(function(dk){
-        if(dk!=="fields")row[dk]=(typeof d[dk]==="object"&&d[dk]!=null)?scalarText(d[dk]):d[dk];
+        if(dk==="extra"&&d[dk]&&typeof d[dk]==="object")row.extra=d[dk];
+        else if(dk!=="fields")row[dk]=(typeof d[dk]==="object"&&d[dk]!=null)?scalarText(d[dk]):d[dk];
       });
       var alias={location:"place",destination:"dest",guide:"steps",category:"cat",title:"name"};
       Object.keys(alias).forEach(function(ak){
@@ -6199,7 +6705,8 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
         if(row.cat&&def.cats.indexOf(row.cat)<0)def.cats.push(row.cat);
         if(!row.cat)row.cat=def.cats[0];
       }
-      if(["미완","진행중","완료"].indexOf(row.status)<0)row.status="미완";
+      if((isRoGame(g)||isRoBoardKey(baseKey))&&baseKey!=="ro-char"&&key!=="ro-char")delete row.status;
+      else if(["미완","진행중","완료"].indexOf(row.status)<0)row.status="미완";
       return row;
     });
   });
@@ -6254,7 +6761,7 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     var gid="";
     if(!ext)gid=gameByLocal[target]?target:(gameBySb[target]?gameBySb[target].id:target);
     return {id:meta.localId||String(br.id),sbId:br.id,type:ext?"external":"game",
-      gameId:ext?"":gid,url:ext?target:"",title:br.title||"배너",sub:meta.sub||"",
+      gameId:ext?"":gid,url:ext?target:"",title:br.title||"배너",sub:meta.sub||"",tag:meta.tag||"",
       alt:typeof meta.alt==="string"?meta.alt:"",
       defaultKey:defaultBannerDef(meta.defaultKey)?meta.defaultKey:"",
       img:validSrc(br.image_url)?br.image_url:BANNER_FALLBACK_IMG,
