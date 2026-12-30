@@ -852,7 +852,7 @@ table.joy-kind tbody tr:hover{background:none}
           <li><b>내보내기 (2종)</b> — <code>공개용 JSON 내보내기</code>는 전체공개 게시판만 담고, 비공개·권한자공개 게시판의 내용과 허용 사용자 목록은 제외합니다. <code>관리자 백업 JSON</code>은 비공개 내용까지 전부 담으니 <b>공개 저장소에 올리지 말고</b> 개인적으로만 보관하세요. 평소 편집 내용은 Supabase에 자동 저장되므로 내보내기는 백업용입니다.</li>
           <li><b>저장소에 올리기</b> — GitHub 저장소 <code>sjh0907.github.io</code>에는 <b>공개용 JSON만</b> 커밋하세요. 관리자 백업 JSON을 커밋하면 비공개 내용이 그대로 공개됩니다.</li>
           <li><b>다시 불러오기</b> — <code>JSON 가져오기</code>로 백업 파일을 불러오면 그 내용이 Supabase에도 동기화됩니다.</li>
-          <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후)의 <code>데이터 가져오기</code>에서 <code>{boards, entries}</code> 형식 JSON 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 Supabase에 넣습니다. 이미 있는 항목(같은 게시판 + 출처 ID)은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 파일에 적힌 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다. SQL Editor에 큰 파일을 붙여넣을 필요가 없습니다.</li>
+          <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후)의 <code>데이터 가져오기</code>에서 가져오기 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있습니다. 이미 있는 항목은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다.</li>
           <li><b>조이 자료 백업(예정)</b> — 대항해시대 조이 자료를 백업해 넣을 자리가 준비돼 있습니다. <code>조이 백업 양식 받기</code>로 게시판별 필드 양식을 내려받고, 백업 JSON이 준비되면 <code>조이 백업 가져오기</code>로 퀘스트·발견물·장비품 등에 한 번에 넣을 수 있습니다. 실제 자료 가져오기는 따로 요청할 때 진행합니다.</li>
           <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, Supabase에 연결하지 못하면 예시 데이터로 대신 보여주지 않고 연결 오류와 다시 연결 버튼을 표시합니다.</li>
         </ol>
@@ -1627,8 +1627,10 @@ var RO_BOARDS={
     refs:["job"],rows:[]}
 };
 RO_ORDER.forEach(function(k){BOARD_TEMPLATES[k]=clone(RO_BOARDS[k])});
-/* 관리자가 라그나로크온라인 게임을 삭제하면 ro_meta 설정에 남겨 다시 만들지 않습니다 */
-var roTombstone=false,roDeleted=false;
+/* 관리자가 라그나로크온라인 게임이나 기본 게시판을 삭제하면 ro_meta 설정에
+   남겨 다시 만들지 않습니다. 원격에 게시판이 일부만 있어도 기본 구조는
+   병합해서 보여주되(ensureRoBoards), 삭제 기록이 있는 게시판은 제외합니다. */
+var roTombstone=false,roDeleted=false,roDeletedBoards=[];
 function makeRoGame(){
   var boards={},gdata={};
   RO_ORDER.forEach(function(k){boards[k]=clone(RO_BOARDS[k]);delete boards[k].rows;gdata[k]=[]});
@@ -1638,6 +1640,51 @@ function makeRoGame(){
     boards:boards,order:RO_ORDER.slice(),data:gdata};
 }
 function isRoGame(g){return !!g&&(g.id==="ro"||String(g.label||"").indexOf("라그나로크온라인")>-1)}
+/* 원격(Supabase)에 라그 게시판이 일부만 있거나 '기록 DB' 기본 게시판만
+   있어도, 기본 게시판 7개와 대분류 탭(소식·데이터베이스·공략·육성·내 기록)이
+   항상 보이게 병합합니다. 이미 있는 게시판의 이름·공개 범위·항목은 그대로
+   두고, 없는 게시판만 기본값(공개 5개·비공개 2개)으로 채웁니다.
+   관리자가 삭제한 게시판(roDeletedBoards)과 게임을 삭제한 경우
+   (roTombstone)는 되살리지 않습니다. 빈 '기록 DB' 기본 게시판은
+   실제 게시판으로 대체되도록 제거합니다(항목이 있으면 데이터 보존을 위해 유지). */
+function ensureRoBoards(g){
+  if(!isRoGame(g)||roTombstone)return g;
+  if(!g.desc)g.desc=makeRoGame().desc;
+  g.order=(g.order||[]).filter(function(k){
+    var b=g.boards[k];
+    if(!b)return false;
+    var isGeneric=!isRoBoardKey(b.baseKey)&&String(b.label||"").trim()==="기록 DB";
+    if(isGeneric&&!boardRowCount(g,k)){delete g.boards[k];delete g.data[k];return false}
+    return true;
+  });
+  var present={};
+  g.order.forEach(function(k){
+    var b=g.boards[k];
+    if(b&&isRoBoardKey(b.baseKey))present[b.baseKey]=1;
+    if(isRoBoardKey(k))present[k]=1;
+  });
+  RO_ORDER.forEach(function(key){
+    if(present[key]||roDeletedBoards.indexOf(key)>-1)return;
+    var def=clone(RO_BOARDS[key]);delete def.rows;
+    def.baseKey=key;
+    stripBoardStatus(def);ensureRoCheckCol(def,key);
+    g.boards[key]=def;g.data[key]=[];
+    var idx=RO_ORDER.indexOf(key),pos=-1;
+    for(var i=0;i<g.order.length;i++){
+      var bk=g.boards[g.order[i]]&&g.boards[g.order[i]].baseKey;
+      if(isRoBoardKey(bk)&&RO_ORDER.indexOf(bk)<idx)pos=i+1;
+    }
+    if(pos<0){
+      pos=g.order.length;
+      for(var j=0;j<g.order.length;j++){
+        var bk2=g.boards[g.order[j]]&&g.boards[g.order[j]].baseKey;
+        if(isRoBoardKey(bk2)){pos=j;break}
+      }
+    }
+    g.order.splice(pos,0,key);
+  });
+  return g;
+}
 /* 라그나로크온라인 게시판에는 완료여부(status) 필드를 두지 않습니다.
    Supabase·백업에 예전 정의가 남아 있어도 불러올 때 걷어냅니다.
    내 캐릭터·체크리스트만 목록의 체크 토글(__check)로 남깁니다. */
@@ -2082,13 +2129,21 @@ function genericBoardDef(label){
     rows:[]};
 }
 function createGame(label,desc,visibility,allowedUsers){
-  var key="board"+(++uid);
-  var boards={};boards[key]=genericBoardDef("기록 DB");
-  if(String(label||"").indexOf("라그나로크온라인")>-1)stripBoardStatus(boards[key]);
-  var gdata={};gdata[key]=[];
-  var g={id:"game"+(++uid),label:label,desc:desc||"",img:"assets/scenery-lake.webp",
+  var isRo=String(label||"").indexOf("라그나로크온라인")>-1;
+  var boards={},gdata={},order;
+  if(isRo){
+    /* 라그나로크온라인은 '기록 DB' 하나가 아니라 기본 게시판 7개로 만듭니다 */
+    RO_ORDER.forEach(function(k){boards[k]=clone(RO_BOARDS[k]);delete boards[k].rows;gdata[k]=[]});
+    order=RO_ORDER.slice();
+  }else{
+    var key="board"+(++uid);
+    boards[key]=genericBoardDef("기록 DB");
+    gdata[key]=[];order=[key];
+  }
+  var g={id:isRo&&!games.some(function(x){return x.id==="ro"})?"ro":"game"+(++uid),
+    label:label,desc:desc||(isRo?makeRoGame().desc:""),img:"assets/scenery-lake.webp",
     visibility:normalizeVisibility(visibility),allowedUsers:normalizeAllowedUsers(allowedUsers),
-    boards:boards,order:[key],data:gdata};
+    boards:boards,order:order,data:gdata};
   games.push(g);
   banners.push({id:"bn"+(++uid),type:"game",gameId:g.id,title:label,tag:"내 게시판",sub:"게임 게시판",img:g.img,visibility:"public",allowedUsers:[]});
   return g;
@@ -3755,7 +3810,7 @@ function openGameForm(id){
     if(g){g.label=label;g.desc=desc;g.visibility=normalizeVisibility(fd.get("visibility"));g.allowedUsers=normalizeAllowedUsers(fd.get("allowedUsers"));closeModal();render();toast("“"+label+"” 게임 정보를 수정했어요 — 공개 범위: "+VISIBILITY[g.visibility].label)}
     else{
       if(label.indexOf("라그나로크온라인")>-1){
-        roDeleted=false;roTombstone=false;
+        roDeleted=false;roTombstone=false;roDeletedBoards=[];
         deletedDefaultBanners=deletedDefaultBanners.filter(function(key){
           return ["ro-game","ro-official","ro-inven"].indexOf(key)<0;
         });
@@ -5506,8 +5561,8 @@ function visLegendHtml(){
    필드(키·라벨·별칭)에 매칭하고, 매칭 안 되는 열은 상세 데이터(extra)에
    보존합니다. 완료여부 열은 가져오지 않습니다. 가져온 항목은 기존 편집과
    같은 방식으로 render()를 거쳐 Supabase에 자동 저장됩니다.
-   boards·entries 형식(uwo-import.json 등)은 게시판관리에서 끌어다 놓으면
-   기존 한꺼번에 가져오기(runDataImport)로 이어집니다. */
+   대항해시대 가져오기 파일(uwo-import.json 등)은 게시판관리에서 끌어다
+   놓으면 한꺼번에 가져오기(runDataImport)로 이어집니다. */
 var RO_STATUS_HEADERS=["status","완료여부","확인여부","보유여부","토벌여부","방문여부",
   "진행여부","발견여부","전직여부","습득여부","거래여부","인양여부","항해여부","작성상태","상태"];
 function importNormKey(v){return String(v==null?"":v).trim().toLowerCase().replace(/[\s·・_\-]+/g,"")}
@@ -5560,7 +5615,7 @@ function importValueText(v,target){
   return String(v).trim();
 }
 function roImportRow(boardKey,raw){
-  var g=roGame(),board=g&&g.boards[boardKey];
+  var g=roGame(),board=(g&&g.boards[boardKey])||RO_BOARDS[boardKey];
   var src={};
   if(raw&&typeof raw==="object"){
     if(raw.fields&&typeof raw.fields==="object")
@@ -5644,7 +5699,7 @@ function classifyRoJson(parsed){
       return {kind:"ro",groups:[{board:roBoardKeyFromName(parsed.board||parsed.boardKey),items:arr}]};
     return {kind:"ro",groups:[{board:roBoardKeyFromName(parsed.board||parsed.boardKey),items:[parsed]}]};
   }
-  return {kind:"error",message:"JSON 형식을 알 수 없습니다"};
+  return {kind:"error",message:"이 파일 형식을 읽지 못했어요"};
 }
 async function buildRoImportPlan(files,opts){
   var g=roGame();
@@ -5668,7 +5723,7 @@ async function buildRoImportPlan(files,opts){
       count:0,targets:{},errors:[],extraCols:{},droppedStatus:false};
     plan.files.push(info);
     if(ext!=="json"&&ext!=="csv"){
-      info.errors.push("지원하지 않는 형식입니다 (JSON·CSV만 가져올 수 있습니다)");
+      info.errors.push("지원하지 않는 파일이에요. JSON이나 CSV 파일만 가져올 수 있어요.");
       plan.totals.fail++;continue;
     }
     try{
@@ -5677,17 +5732,17 @@ async function buildRoImportPlan(files,opts){
         var parsedCsv=parseCsv(text);
         groups=[{board:opts.target||null,items:parsedCsv.items}];
         if(!parsedCsv.items.length)
-          info.errors.push("가져올 행이 없습니다 (첫 행 헤더 아래에 데이터가 필요합니다)");
+          info.errors.push("가져올 내용이 없어요. 첫 줄 제목 아래에 데이터가 있는지 확인해주세요.");
       }else{
         var cls=classifyRoJson(JSON.parse(text));
         if(cls.kind==="bulk"){
           if(opts.fromManager){
             info.count=cls.items;
-            info.targets["기존 데이터 가져오기 (boards·entries)"]=cls.items;
+            info.targets["게시판관리 가져오기"]=cls.items;
             plan.bulkFiles.push(file);
           }else{
             info.count=cls.items;
-            info.errors.push("boards·entries 형식은 게시판관리의 데이터 가져오기에서 넣어주세요");
+            info.errors.push("이 파일은 게시판관리의 데이터 가져오기에서 넣어주세요");
             plan.totals.fail+=Math.max(1,cls.items);
           }
           continue;
@@ -5700,7 +5755,7 @@ async function buildRoImportPlan(files,opts){
       groups.forEach(function(gr){
         if(gr.rawKey&&!gr.board){
           info.count+=gr.items.length;
-          info.errors.push("라그나로크 게시판이 아닌 '"+gr.rawKey+"' 항목은 가져오지 않습니다");
+          info.errors.push("'"+gr.rawKey+"' 게시판 항목은 가져오지 않았어요");
           plan.totals.fail+=gr.items.length;
           return;
         }
@@ -5709,10 +5764,10 @@ async function buildRoImportPlan(files,opts){
           var bk=opts.target||gr.board
             ||(raw&&roBoardKeyFromName(raw.board||raw.boardKey||raw.board_id))
             ||opts.fallback;
-          if(!bk||!g||!g.boards[bk]){
+          if(!bk||!g||(!g.boards[bk]&&!isRoBoardKey(bk))){
             plan.totals.fail++;
-            if(info.errors.indexOf("대상 게시판을 정할 수 없는 항목이 있습니다")<0)
-              info.errors.push("대상 게시판을 정할 수 없는 항목이 있습니다");
+            if(info.errors.indexOf("어느 게시판에 넣을지 알 수 없는 항목이 있어요")<0)
+              info.errors.push("어느 게시판에 넣을지 알 수 없는 항목이 있어요");
             return;
           }
           info.targets[roBoardLabel(bk)]=(info.targets[roBoardLabel(bk)]||0)+1;
@@ -5732,7 +5787,7 @@ async function buildRoImportPlan(files,opts){
         });
       });
     }catch(err){
-      info.errors.push("읽지 못했습니다: "+(err&&err.message?err.message:String(err)));
+      info.errors.push("파일을 읽지 못했어요. 파일이 손상됐거나 가져오기 파일이 아닐 수 있어요.");
       plan.totals.fail++;
     }
   }
@@ -5742,17 +5797,26 @@ function applyRoImportPlan(plan){
   var g=roGame(),res={add:0,update:0,skip:plan.totals.skip,fail:plan.totals.fail};
   var newByBoard={};
   plan.actions.forEach(function(a){
+    if(!g.boards[a.board]&&isRoBoardKey(a.board)){
+      /* 삭제했거나 아직 없는 기본 게시판은 가져오면서 다시 만듭니다 */
+      var def=clone(RO_BOARDS[a.board]);delete def.rows;def.baseKey=a.board;
+      g.boards[a.board]=def;
+      if(g.order.indexOf(a.board)<0)g.order.push(a.board);
+      roDeletedBoards=roDeletedBoards.filter(function(k){return k!==a.board});
+    }
     var board=g.boards[a.board],rows=g.data[a.board]||(g.data[a.board]=[]);
     var incoming=a.row,extra=incoming.extra;
     delete incoming.extra;delete incoming.status;
-    var hit=null;
-    if(incoming.sourceId)
+    /* 제목을 먼저 맞춥니다. 식별자를 여러 항목이 공유하는 파일(몬스터·맵)에서
+       식별자만으로 맞추면 항목들이 한 행으로 합쳐집니다. */
+    var hit=rows.filter(function(r){
+      return importNormKey(r.name)===importNormKey(incoming.name);
+    })[0];
+    if(!hit&&incoming.sourceId)
       hit=rows.filter(function(r){
         return r.sourceId&&String(r.sourceId).trim().toLowerCase()
           ===String(incoming.sourceId).trim().toLowerCase();
       })[0];
-    if(!hit)
-      hit=rows.filter(function(r){return importNormKey(r.name)===importNormKey(incoming.name)})[0];
     if(hit){
       Object.keys(incoming).forEach(function(k){
         if(incoming[k]!==""&&incoming[k]!=null)hit[k]=incoming[k];
@@ -5801,8 +5865,8 @@ function showRoImportPreview(plan){
     +'<div class="vis-note">추가 예정 <b>'+t.add.toLocaleString("ko-KR")+'</b>건 · 업데이트 예정 <b>'
     +t.update.toLocaleString("ko-KR")+'</b>건 · 건너뜀 <b>'+t.skip.toLocaleString("ko-KR")
     +'</b>건 · 실패 <b>'+t.fail.toLocaleString("ko-KR")+'</b>건'
-    +(plan.bulkFiles.length?'<br>boards·entries 파일 '+plan.bulkFiles.length
-      +'개는 기존 데이터 가져오기 방식으로 넣습니다.':"")
+    +(plan.bulkFiles.length?'<br>대항해시대 가져오기 파일 '+plan.bulkFiles.length
+      +'개는 게시판관리 가져오기 방식으로 넣습니다.':"")
     +'</div>'
     +'<div class="mfoot"><button class="btn brass" id="roImportGo"'+(canGo?"":" disabled")
     +'>확인 후 가져오기</button><button class="btn" id="roImportCancel">취소</button></div>');
@@ -5986,10 +6050,10 @@ function openManager(){
     +RO_ORDER.map(function(k){return '<option value="'+esc(k)+'">'+esc(roBoardLabel(k))+'</option>'}).join("")
     +'</select></label>'
     +'<button type="button" class="ro-drop-btn" id="mgrDropBtn"><b>JSON·CSV 파일 끌어다 놓기</b>'
-    +'<span>라그나로크 게시판 데이터(여러 파일 가능)를 끌어다 놓거나 눌러서 선택하세요. 파일에 게시판 정보가 있으면 그 게시판으로, 없으면 위에서 고른 게시판으로 미리보기 확인 후 가져옵니다. boards·entries 형식(uwo-import.json 등)도 여기서 끌어다 놓을 수 있습니다.</span></button>'
+    +'<span>라그나로크 게시판 데이터(여러 파일 가능)를 끌어다 놓거나 눌러서 선택하세요. 파일에 게시판 정보가 있으면 그 게시판으로, 없으면 위에서 고른 게시판으로 미리보기 확인 후 가져옵니다. 대항해시대 가져오기 파일도 여기서 끌어다 놓을 수 있습니다.</span></button>'
     +'<input type="file" id="mgrDropFile" accept=".json,.csv,application/json,text/csv" multiple hidden>'
     +'</div>'
-    +'<p>기존 방식: JSON 파일 하나를 고르면 게시판(<code>boards</code>)을 먼저 만들고, 항목(<code>entries</code>)을 <b>500건씩 나눠</b> Supabase에 넣습니다. 약 32MB · 20,951건 파일도 진행률을 보면서 넣을 수 있습니다. 이미 있는 항목(같은 게시판 + <code>data.source</code> + <code>data.sourceId</code>)은 건너뛰지 않고 최신 내용으로 <b>업데이트(upsert)</b>하므로, 매일 갱신된 가져오기 파일을 다시 실행하면 변경분이 반영됩니다. 중간에 끊겨도 같은 파일을 다시 실행하면 됩니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 파일에 적힌 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다. 완료될 때까지 이 창을 닫지 마세요.</p>'
+    +'<p>가져오기 파일 하나를 고르고 <b>한꺼번에 가져오기</b>를 누르면, 게시판을 먼저 만들고 항목을 <b>500건씩 나눠</b> 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있고, 약 32MB · 20,951건 파일도 진행률을 보면서 넣을 수 있습니다. 이미 있는 항목은 건너뛰지 않고 최신 내용으로 <b>업데이트</b>하므로, 매일 갱신된 가져오기 파일을 다시 실행하면 변경분이 반영됩니다. 중간에 끊겨도 같은 파일을 다시 실행하면 됩니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다. 완료될 때까지 이 창을 닫지 마세요.</p>'
     +'<div class="import-row"><input type="file" id="bulkImportFile" accept="application/json,.json" aria-label="가져올 JSON 파일"><button class="btn brass" type="button" id="importStart">한꺼번에 가져오기</button></div>'
     +'<div class="import-status" id="importStatus" role="status"></div>'
     +'<div class="bar" id="importBarWrap" hidden style="margin-top:8px"><i id="importBar" style="width:0%"></i></div>'
@@ -6072,6 +6136,11 @@ function openManager(){
         var g=games.filter(function(x){return x.id===a[1]})[0];
         if(!g)return;
         if(g.order.length<=1){toast("DB 게시판은 게임마다 최소 1개가 필요해요");return}
+        if(isRoGame(g)){
+          /* 삭제한 라그 기본 게시판이 다음 접속 때 병합으로 되살아나지 않게 기록 */
+          var delKey=(g.boards[a[2]]&&g.boards[a[2]].baseKey)||a[2];
+          if(isRoBoardKey(delKey)&&roDeletedBoards.indexOf(delKey)<0)roDeletedBoards.push(delKey);
+        }
         g.order=g.order.filter(function(k){return k!==a[2]});
         delete g.boards[a[2]];delete g.data[a[2]];
         if(g.id===curGame.id){
@@ -6179,9 +6248,10 @@ function bindSbAccount(){
   var out=$("sbLogout");if(out)out.onclick=lockOwner;
 }
 /* ----- 데이터 가져오기 (게시판관리 · 관리자 전용) -----
-   JSON {boards:[{id,name,category,visibility,config}],
-         entries:[{board_id,title,body,data:{source,sourceCategory,sourceId,sourceUrl,fields}}]}
-   boards는 upsert하되, 공개 범위는 factsOnly 여부와 무관하게 파일에 적힌
+   두 형식을 모두 읽습니다(normalizeBulkImport).
+   - 게시판 배열 + 항목 배열 (대항해시대 가져오기 파일)
+   - 게시판 ID를 키로 한 객체 + 게시판별 항목 배열 (라그나로크 가져오기 파일)
+   게시판은 upsert하되, 공개 범위는 factsOnly 여부와 무관하게 파일에 적힌
    값을 정규화해 그대로 저장합니다(전체공개=public, 권한자공개=private +
    allowed_emails + config.vis:"members", 비공개=private). 단, 비공개 강제
    정책이 명시된 파일·게시판(forcePrivate/privateBackup 플래그, 파일 전체의
@@ -6191,8 +6261,9 @@ function bindSbAccount(){
    공개용 사실 데이터 파일(uwo-public-* + factsOnly + attribution)은
    전체공개로 들어갑니다. entries는 기존 항목을 먼저 조회해
    같은 board_id+data.source+data.sourceId 항목은 기존 행 ID를 유지한 채 최신 내용으로 upsert하고, 새 항목만 insert합니다(500건씩).
-   가져온 게시판·항목은 일반 편집 동기화(buildPayload) 대상에서 제외해,
-   자동 동기화가 대용량 백업을 다시 올리거나 지우지 않게 합니다. */
+   대용량 가져오기 게시판·항목은 일반 편집 동기화(buildPayload) 대상에서
+   제외해 자동 동기화가 다시 올리거나 지우지 않게 합니다. 라그 기본
+   게시판은 일반 게시판으로 저장돼 화면 정의대로 목록·필터가 동작합니다. */
 var sbImporting=false;
 var IMPORT_GROUPS={quest:"발견물",discovery:"발견물",chart:"발견물",wreck:"발견물",
   shipwreck:"발견물",treasuremap:"발견물",tradegoods:"아이템",
@@ -6202,6 +6273,60 @@ function importYield(){return new Promise(function(r){setTimeout(r,0)})}
 function importKey(boardId,source,sourceId,title){
   if(sourceId!=null&&String(sourceId)!=="")return boardId+"|"+String(source||"")+"|"+String(sourceId);
   return boardId+"|title|"+String(title||"");
+}
+/* 가져올 항목이 기존 행 중 어느 것을 업데이트할지 정합니다.
+   식별자(sourceId)가 파일과 기존 데이터 양쪽에서 유일할 때만 식별자로
+   맞추고, 식별자가 비었거나 여러 항목이 같은 식별자를 공유하면
+   (라그 몬스터·맵처럼 출처 목록 ID를 공유하는 경우) 제목으로 맞춥니다.
+   그래야 공유 식별자 항목들이 한 행으로 합쳐지거나 건너뛰어지지 않습니다.
+   파일 안에서 게시판·식별자·제목이 모두 같은 항목만 중복으로 건너뜁니다. */
+function planImportMatches(entriesIn,existingRows){
+  var bySid={},sidCount={},byTitle={};
+  (existingRows||[]).forEach(function(r){
+    var sid=r.sid!=null?String(r.sid):"";
+    if(sid!==""){
+      var k=importKey(r.board_id,r.src,r.sid,r.title);
+      sidCount[k]=(sidCount[k]||0)+1;
+      bySid[k]=r;
+    }
+    var tk=String(r.board_id)+"|title|"+String(r.title||"");
+    (byTitle[tk]=byTitle[tk]||[]).push(r);
+  });
+  var fileSidCount={};
+  entriesIn.forEach(function(e){
+    var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
+    if(d.sourceId!=null&&String(d.sourceId)!==""){
+      var k=importKey(e.board_id,d.source,d.sourceId,e.title);
+      fileSidCount[k]=(fileSidCount[k]||0)+1;
+    }
+  });
+  var seen={},claimed={},plan=[];
+  entriesIn.forEach(function(e){
+    var d=(e&&e.data&&typeof e.data==="object")?e.data:{};
+    var sid=d.sourceId!=null?String(d.sourceId):"";
+    var seenKey=String(e&&e.board_id)+"|"+String(d.source||"")+"|"+sid
+      +"|"+String(e&&e.title||"");
+    if(seen[seenKey]){plan.push({entry:e,action:"skip"});return}
+    seen[seenKey]=1;
+    var hit=null;
+    if(sid!==""){
+      var k2=importKey(e.board_id,d.source,d.sourceId,e.title);
+      if(fileSidCount[k2]===1&&sidCount[k2]===1&&bySid[k2]
+        &&!claimed[String(bySid[k2].id)])hit=bySid[k2];
+    }
+    if(!hit){
+      var queue=byTitle[String(e&&e.board_id)+"|title|"+String(e&&e.title||"")]||[];
+      for(var i=0;i<queue.length;i++){
+        if(!claimed[String(queue[i].id)]){hit=queue[i];break}
+      }
+    }
+    if(hit){
+      claimed[String(hit.id)]=1;
+      plan.push({entry:e,action:"update",existingId:hit.id,
+        existingSort:hit.sort_order});
+    }else plan.push({entry:e,action:"insert"});
+  });
+  return plan;
 }
 /* 가져오기 게시판의 저장 공개 범위를 정합니다.
    기본은 factsOnly 여부와 무관하게 파일 입력값을 정규화한 그대로입니다.
@@ -6233,6 +6358,166 @@ function resolveImportBoardVisibility(board,cfg,fileForcePrivate){
     forcePrivate:forcePrivate,
     isPublicFacts:vis==="public"&&cfg.factsOnly===true
       &&!!(cfg.attribution&&String(cfg.attribution).trim())};
+}
+/* 가져오기 파일 형식을 게시판 목록 + 항목 목록 하나로 맞춥니다.
+   - 기존 형식: 게시판 배열 + 항목 배열 (대항해시대 가져오기 파일)
+   - 게시판별 객체 형식: 게시판 ID를 키로 하고 항목 배열을 값으로 둔 객체
+     (라그나로크 가져오기 파일). 값은 항목 배열이거나
+     {name,visibility,config,entries:[...]} 객체일 수 있고, 최상위 항목
+     배열이 함께 있으면 같이 가져옵니다.
+   라그 기본 게시판은 지금 화면의 게시판 정의(이름·공개 범위·열 구성)를
+   그대로 써서 저장하므로 끌어다 놓기로 넣은 항목과 같은 게시판에
+   업데이트됩니다. 모르는 게시판은 비공개로 새로 만듭니다. */
+function bulkEntryFromItem(boardId,item,opts){
+  opts=opts||{};
+  if(!item||typeof item!=="object")item={name:String(item==null?"":item)};
+  var data,title,body,keepId=false;
+  if(item.data&&typeof item.data==="object"&&!Array.isArray(item.data)){
+    data=clone(item.data);keepId=true;
+    title=item.title||item.name||data.name||"";
+    body=item.body||item.memo||item.steps||"";
+  }else if(item.fields&&typeof item.fields==="object"&&!Array.isArray(item.fields)){
+    data={fields:clone(item.fields)};keepId=true;
+    if(item.sourceId!=null)data.sourceId=item.sourceId;
+    if(item.sourceUrl)data.sourceUrl=item.sourceUrl;
+    title=item.title||item.name||item.fields.name||"";
+    body=item.body||item.memo||item.steps||"";
+  }else if(opts.wrapFields){
+    data={fields:clone(item)};
+    if(item.sourceId!=null)data.sourceId=item.sourceId;
+    if(item.sourceUrl)data.sourceUrl=item.sourceUrl;
+    title=item.name||item.title||"";
+    body=item.body||item.memo||item.steps||"";
+  }else{
+    data=clone(item);
+    title=item.name||item.title||"";
+    body=item.body||item.memo||item.steps||"";
+  }
+  delete data.sbId;
+  if(opts.stripStatus){
+    delete data.status;delete data["완료여부"];
+    if(data.fields&&typeof data.fields==="object"){
+      delete data.fields.status;delete data.fields["완료여부"];
+    }
+  }
+  var entry={board_id:boardId,title:String(title||""),body:String(body||""),data:data};
+  if(keepId&&item.id!=null&&item.id!=="")entry.id=item.id;
+  if(typeof item.sort_order==="number")entry.sort_order=item.sort_order;
+  return entry;
+}
+function normalizeBulkImport(parsed){
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))
+    throw new Error("이 파일 형식을 읽지 못했어요. 가져오기 파일이 맞는지 확인해주세요.");
+  var boards=Array.isArray(parsed.boards)?parsed.boards.slice():[];
+  var entries=Array.isArray(parsed.entries)?parsed.entries.slice():[];
+  if(parsed.boards&&typeof parsed.boards==="object"&&!Array.isArray(parsed.boards)){
+    var g=roGame();
+    Object.keys(parsed.boards).forEach(function(rawKey){
+      var value=parsed.boards[rawKey];
+      var items=Array.isArray(value)?value
+        :(value&&typeof value==="object"
+          ?(value.entries||value.items||value.rows):null);
+      if(!Array.isArray(items))return;
+      var meta=(value&&typeof value==="object"&&!Array.isArray(value))?value:{};
+      var roKey=roBoardKeyFromName(rawKey);
+      if(roKey){
+        var local=g&&g.boards[roKey],tpl=RO_BOARDS[roKey],src=local||tpl;
+        var id=(local&&local.sbId)||roKey;
+        var name=meta.name||src.label||tpl.label;
+        var cfg={localId:roKey,key:roKey,type:"db",
+          gameLocalId:(g&&g.id)||"ro",label:name,
+          icon:src.icon||tpl.icon,desc:src.desc||tpl.desc,
+          group:src.group||tpl.group,
+          cats:clone(src.cats||tpl.cats||[]),
+          filters:clone(src.filters||tpl.filters||[]),
+          cols:clone(src.cols||tpl.cols||[]),
+          fields:clone(src.fields||tpl.fields||[]),
+          schema:clone(src.schema||tpl.schema||[]),
+          refs:clone(src.refs||tpl.refs||[])};
+        if(meta.config&&typeof meta.config==="object"){
+          Object.keys(meta.config).forEach(function(k){cfg[k]=meta.config[k]});
+          cfg.localId=roKey;cfg.key=roKey;cfg.type="db";
+          cfg.gameLocalId=(g&&g.id)||"ro";cfg.label=name;
+        }
+        boards.push({id:id,name:name,category:"db",
+          visibility:meta.visibility!=null?meta.visibility:(src.visibility||tpl.visibility),
+          allowed_emails:meta.allowed_emails||meta.allowedUsers
+            ||(local?local.allowedUsers:[])||[],
+          config:cfg,
+          sort_order:typeof meta.sort_order==="number"
+            ?meta.sort_order:RO_ORDER.indexOf(roKey),
+          _localKey:roKey});
+        items.forEach(function(item){
+          entries.push(bulkEntryFromItem(id,item,{stripStatus:roKey!=="ro-char"}));
+        });
+      }else{
+        var cfg2=(meta.config&&typeof meta.config==="object")?clone(meta.config):{};
+        if(!cfg2.key)cfg2.key=String(rawKey);
+        boards.push({id:String(rawKey),name:meta.name||String(rawKey),
+          category:meta.category||"db",
+          visibility:meta.visibility!=null?meta.visibility:"private",
+          allowed_emails:meta.allowed_emails||meta.allowedUsers||[],
+          config:cfg2,
+          sort_order:typeof meta.sort_order==="number"
+            ?meta.sort_order:100+boards.length});
+        items.forEach(function(item){
+          entries.push(bulkEntryFromItem(String(rawKey),item,{wrapFields:true}));
+        });
+      }
+    });
+  }
+  /* 같은 게시판이 두 번 나오면 마지막 정의만 저장합니다 */
+  var seen={},deduped=[];
+  boards.forEach(function(b){
+    var bid=b&&b.id!=null?String(b.id):"";
+    if(bid&&seen[bid]!=null){deduped[seen[bid]]=b;return}
+    if(bid)seen[bid]=deduped.length;
+    deduped.push(b);
+  });
+  if(!deduped.length&&!entries.length)
+    throw new Error("이 파일 형식을 읽지 못했어요. 가져오기 파일이 맞는지 확인해주세요.");
+  return {boards:deduped,entries:entries};
+}
+/* 가져올 게시판들을 저장할 행으로 바꿉니다. 공개 범위는 파일·화면 설정을
+   정규화해 그대로 저장하고, 비공개 강제 정책이 있는 파일만 예외로 합니다.
+   라그 기본 게시판(_localKey)은 일반 게시판으로 저장해 목록·필터가
+   화면 정의대로 동작하게 하고, 그 외 가져온 게시판은 대용량 목록을
+   서버에서 나눠 불러오는 가져오기 게시판으로 표시합니다. */
+function buildImportBoardRows(boardsIn,fileForcePrivate){
+  var rows=[],errors=[],boardNames={};
+  var totals={publicBoards:0,membersBoards:0,privateBoards:0};
+  boardsIn.forEach(function(b,i){
+    if(!b||!b.id||!b.name){
+      errors.push("이름이 없는 게시판 "+(i+1)+"번째는 건너뛰었어요");return;
+    }
+    var id=String(b.id),cfg=(b.config&&typeof b.config==="object")?clone(b.config):{};
+    var resolved=resolveImportBoardVisibility(b,cfg,fileForcePrivate);
+    var isPublicFacts=resolved.isPublicFacts;
+    if(resolved.forcePrivate)cfg.forcePrivate=true;
+    var key=cfg.key||id.replace(/^uwo-(public-)?/,"");
+    key=JOY_KEY_ALIAS[key]||key;
+    if(b._localKey)delete cfg.imported;else cfg.imported=true;
+    cfg.type="db";cfg.key=key;cfg.label=String(b.name);
+    if(!cfg.gameLocalId&&String(b.category||"")==="game:uncharted-waters-online")cfg.gameLocalId="uwo";
+    if(!cfg.group&&IMPORT_GROUPS[key])cfg.group=IMPORT_GROUPS[key];
+    if(!cfg.desc)cfg.desc=isPublicFacts
+      ?String(cfg.attribution)
+      :resolved.forcePrivate
+        ?"비공개 개인 백업 게시판입니다. 댓글은 각 항목의 원문 링크에서 확인하세요."
+        :resolved.vis==="public"?"데이터 가져오기로 넣은 전체공개 게시판입니다."
+        :resolved.vis==="members"?"데이터 가져오기로 넣은 권한자공개 게시판입니다."
+        :"데이터 가져오기로 넣은 비공개 게시판입니다.";
+    boardNames[id]=String(b.name);
+    if(resolved.vis==="public")totals.publicBoards++;
+    else if(resolved.vis==="members")totals.membersBoards++;
+    else totals.privateBoards++;
+    cfg.vis=resolved.vis;
+    rows.push({id:id,name:String(b.name),category:String(b.category||"db"),
+      visibility:resolved.dbVis,
+      allowed_emails:resolved.allowed,config:cfg,
+      sort_order:(typeof b.sort_order==="number"?b.sort_order:100+i)});
+  });
+  return {rows:rows,errors:errors,boardNames:boardNames,totals:totals};
 }
 var pendingImportFile=null;
 function importFileLabel(file){
@@ -6266,7 +6551,7 @@ async function runDataImport(file){
     if(barWrap&&barEl&&pct!=null){barWrap.hidden=false;barEl.style.width=Math.max(0,Math.min(100,pct))+"%"}
   }
   if(!isOwner||!sbIsAdmin||!sbClient){
-    setStatus("관리자 로그인 후에만 가져올 수 있습니다. Supabase 연결과 관리자 권한을 확인해주세요.");
+    setStatus("관리자 로그인 후에만 가져올 수 있어요. 로그인 상태를 확인해주세요.");
     return;
   }
   sbImporting=true;
@@ -6279,52 +6564,56 @@ async function runDataImport(file){
     setStatus("파일을 읽는 중입니다… ("+(file.size/1048576).toFixed(1)+"MB)",2);
     var text=await file.text();
     await importYield();
-    setStatus("JSON을 분석하는 중입니다… 파일이 크면 잠시 멈춘 것처럼 보일 수 있습니다.",4);
+    setStatus("파일 내용을 확인하는 중입니다… 파일이 크면 잠시 멈춘 것처럼 보일 수 있습니다.",4);
     await importYield();
-    var parsed=JSON.parse(text);
+    var parsed;
+    try{parsed=JSON.parse(text)}
+    catch(parseErr){
+      throw new Error("파일을 읽지 못했어요. 파일이 손상됐거나 가져오기 파일이 아닐 수 있어요.");
+    }
     text=null;
-    var boardsIn=Array.isArray(parsed&&parsed.boards)?parsed.boards:[];
-    var entriesIn=Array.isArray(parsed&&parsed.entries)?parsed.entries:[];
-    if(!boardsIn.length&&!entriesIn.length)
-      throw new Error("boards와 entries가 모두 비어 있습니다. {\"boards\":[...],\"entries\":[...]} 형식인지 확인해주세요.");
+    var normalized=normalizeBulkImport(parsed);
+    var boardsIn=normalized.boards,entriesIn=normalized.entries;
     totals.entries=entriesIn.length;
     entriesIn.forEach(function(e){
       var bid=e&&e.board_id?String(e.board_id):"(게시판 없음)";
       if(!perBoard[bid])perBoard[bid]={total:0,inserted:0,updated:0,skipped:0,failed:0};
       perBoard[bid].total++;
     });
-    /* 1) boards upsert (입력 공개 범위 그대로 저장, 비공개 강제 플래그만 예외) */
+    /* 1) 게시판 저장 (입력 공개 범위 그대로, 비공개 강제 정책만 예외) */
     var fileForcePrivate=parsed.forcePrivate===true||parsed.privateBackup===true
       ||/^(force-?private|private-?backup)$/i.test(String(parsed.importPolicy||""));
-    var boardRows=[];
-    boardsIn.forEach(function(b,i){
-      if(!b||!b.id||!b.name){errors.push("게시판 "+(i+1)+"번째: id나 name이 없어 건너뜀");return}
-      var id=String(b.id),cfg=(b.config&&typeof b.config==="object")?clone(b.config):{};
-      var resolved=resolveImportBoardVisibility(b,cfg,fileForcePrivate);
-      var isPublicFacts=resolved.isPublicFacts;
-      if(resolved.forcePrivate)cfg.forcePrivate=true;
-      var key=cfg.key||id.replace(/^uwo-(public-)?/,"");
-      key=JOY_KEY_ALIAS[key]||key;
-      cfg.imported=true;cfg.type="db";cfg.key=key;cfg.label=String(b.name);
-      if(!cfg.gameLocalId&&String(b.category||"")==="game:uncharted-waters-online")cfg.gameLocalId="uwo";
-      if(!cfg.group&&IMPORT_GROUPS[key])cfg.group=IMPORT_GROUPS[key];
-      if(!cfg.desc)cfg.desc=isPublicFacts
-        ?String(cfg.attribution)
-        :resolved.forcePrivate
-          ?"비공개 개인 백업 게시판입니다. 댓글은 각 항목의 원문 링크에서 확인하세요."
-          :resolved.vis==="public"?"데이터 가져오기로 넣은 전체공개 게시판입니다."
-          :resolved.vis==="members"?"데이터 가져오기로 넣은 권한자공개 게시판입니다."
-          :"데이터 가져오기로 넣은 비공개 게시판입니다.";
-      boardNames[id]=String(b.name);
-      if(resolved.vis==="public")totals.publicBoards++;
-      else if(resolved.vis==="members")totals.membersBoards++;
-      else totals.privateBoards++;
-      cfg.vis=resolved.vis;
-      boardRows.push({id:id,name:String(b.name),category:String(b.category||"db"),
-        visibility:resolved.dbVis,
-        allowed_emails:resolved.allowed,config:cfg,
-        sort_order:(typeof b.sort_order==="number"?b.sort_order:100+i)});
-    });
+    var built=buildImportBoardRows(boardsIn,fileForcePrivate);
+    var boardRows=built.rows;
+    boardNames=built.boardNames;
+    errors=errors.concat(built.errors);
+    totals.publicBoards=built.totals.publicBoards;
+    totals.membersBoards=built.totals.membersBoards;
+    totals.privateBoards=built.totals.privateBoards;
+    /* 라그 게시판을 가져오면 게임 자체도 원격에 있게 해서, 다시 불러왔을 때
+       게시판이 다른 게임 아래로 붙지 않게 합니다 */
+    var localKeys=boardsIn.filter(function(b){return b&&b._localKey})
+      .map(function(b){return b._localKey});
+    if(localKeys.length){
+      roDeleted=false;roTombstone=false;
+      roDeletedBoards=roDeletedBoards.filter(function(k){
+        return localKeys.indexOf(k)<0;
+      });
+      var rg=roGame();
+      if(rg&&!rg.sbId){
+        var gameId=sbUuid();
+        var gres=await sbUpsertRows("games",[{id:gameId,name:rg.label,
+          visibility:dbVisibility(rg.visibility),
+          allowed_emails:rg.allowedUsers||[],
+          sort_order:games.indexOf(rg),
+          config:{localId:rg.id,desc:rg.desc||"",
+            img:rg.img||"assets/scenery-lake.webp",
+            vis:normalizeVisibility(rg.visibility)}}],{onConflict:"id"});
+        if(gres.failures.length)
+          errors.push("라그나로크온라인 게임을 저장하지 못했어요. 게시판과 항목은 계속 가져옵니다.");
+        else rg.sbId=gameId;
+      }
+    }
     if(boardRows.length){
       setStatus("게시판 "+boardRows.length+"개를 만드는 중입니다…",6);
       var bres=await sbUpsertRows("boards",boardRows,{onConflict:"id"});
@@ -6332,11 +6621,29 @@ async function runDataImport(file){
         var failedIds={};
         bres.failures.forEach(function(f){
           failedIds[f.id]=1;
-          errors.push("게시판 저장 실패 ("+(boardNames[f.id]||f.id)+"): "+f.message+" — 이 게시판의 항목은 넣지 못했지만 나머지 게시판은 계속 가져옵니다");
+          errors.push("‘"+(boardNames[f.id]||"게시판")+"’ 게시판을 저장하지 못했어요. 이 게시판의 항목은 넣지 못했지만 나머지 게시판은 계속 가져옵니다.");
         });
         boardRows=boardRows.filter(function(b){return !failedIds[b.id]});
       }
       totals.boards=boardRows.length;
+      /* 저장된 라그 게시판을 지금 화면의 게시판과 연결해, 다시 불러오기 전
+         편집·동기화가 같은 게시판을 만들거나 지우지 않게 합니다 */
+      var savedIds={};
+      boardRows.forEach(function(b){savedIds[b.id]=1});
+      boardsIn.forEach(function(b){
+        if(!b||!b._localKey||!savedIds[b.id])return;
+        var rg2=roGame();
+        if(!rg2)return;
+        if(!rg2.boards[b._localKey]){
+          var def=clone(RO_BOARDS[b._localKey]);delete def.rows;
+          def.baseKey=b._localKey;def.sbId=b.id;
+          rg2.boards[b._localKey]=def;
+          rg2.data[b._localKey]=rg2.data[b._localKey]||[];
+          if(rg2.order.indexOf(b._localKey)<0)rg2.order.push(b._localKey);
+        }else if(!rg2.boards[b._localKey].sbId){
+          rg2.boards[b._localKey].sbId=b.id;
+        }
+      });
     }
     /* entries가 가리키는 게시판이 실제로 있는지 확인 */
     var knownBoards={};
@@ -6344,25 +6651,26 @@ async function runDataImport(file){
     var extraBoards=Object.keys(perBoard).filter(function(id){return !knownBoards[id]&&id!=="(게시판 없음)"});
     if(extraBoards.length){
       var eres=await sbClient.from("boards").select("id,name").in("id",extraBoards);
-      if(eres.error)throw new Error("게시판 확인 실패: "+(eres.error.message||eres.error.code||"알 수 없는 오류"));
+      if(eres.error)throw new Error("게시판 목록을 확인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요.");
       (eres.data||[]).forEach(function(r){knownBoards[r.id]=1;boardNames[r.id]=r.name||r.id});
       var missing=extraBoards.filter(function(id){return !knownBoards[id]});
-      if(missing.length)errors.push("없는 게시판을 가리키는 항목은 넣지 못합니다: "+missing.join(", "));
+      if(missing.length)errors.push("넣을 게시판을 찾지 못한 항목이 있어요. 그 항목은 넣지 못했습니다.");
     }
-    /* 2) 기존 항목 조회해 키→기존 행 ID 수집 (게시판별 1,000건씩).
-       같은 키가 다시 오면 건너뛰지 않고 그 행을 최신 내용으로 업데이트합니다. */
-    var existingByKey={},existingIds={},boardIds=Object.keys(perBoard).filter(function(id){return knownBoards[id]});
+    /* 2) 기존 항목을 조회해 어느 행을 업데이트할지 정합니다 (게시판별 1,000건씩).
+       식별자가 유일하면 식별자로, 비었거나 공유되면 제목으로 맞춥니다. */
+    var existingRows=[],existingIds={},boardIds=Object.keys(perBoard).filter(function(id){return knownBoards[id]});
     for(var bi=0;bi<boardIds.length;bi++){
       var bid2=boardIds[bi],from=0;
       setStatus("기존 항목을 확인하는 중입니다… ("+(bi+1)+"/"+boardIds.length+" 게시판)",8+Math.round(12*bi/Math.max(1,boardIds.length)));
       while(true){
         var qres=await sbClient.from("entries")
           .select("id,board_id,title,sort_order,src:data->>source,sid:data->>sourceId")
-          .eq("board_id",bid2).range(from,from+999);
-        if(qres.error)throw new Error("기존 항목 확인 실패 ("+(boardNames[bid2]||bid2)+"): "+(qres.error.message||qres.error.code||"알 수 없는 오류"));
+          .eq("board_id",bid2).order("sort_order",{ascending:true}).order("id",{ascending:true})
+          .range(from,from+999);
+        if(qres.error)throw new Error("‘"+(boardNames[bid2]||"게시판")+"’ 게시판의 기존 항목을 확인하지 못했어요. 다시 시도해주세요.");
         var rows=qres.data||[];
         rows.forEach(function(r){
-          existingByKey[importKey(r.board_id,r.src,r.sid,r.title)]={id:r.id,sort_order:r.sort_order};
+          existingRows.push(r);
           existingIds[String(r.id)]=1;
         });
         if(rows.length<1000)break;
@@ -6370,8 +6678,10 @@ async function runDataImport(file){
         await importYield();
       }
     }
-    /* 3) entries 500건씩 upsert (새 항목 insert + 기존 항목 업데이트) */
-    var sortCounters={},fileSeen={};
+    var matchPlan=planImportMatches(entriesIn,existingRows);
+    existingRows=null;
+    /* 3) 항목을 500건씩 저장 (새 항목 추가 + 기존 항목 업데이트) */
+    var sortCounters={},usedRowIds={};
     async function insertRows(rows,label){
       var res=await sbClient.from("entries").upsert(rows,{onConflict:"id"});
       if(!res.error){
@@ -6380,7 +6690,7 @@ async function runDataImport(file){
       }
       var msg=res.error.message||res.error.code||"알 수 없는 오류";
       if(/permission|row-level security|jwt|not authorized/i.test(msg)||res.error.code==="42501")
-        throw new Error("권한 오류로 중단했습니다: "+msg);
+        throw new Error("저장 권한이 없어서 가져오기를 멈췄어요. 관리자 로그인 상태를 확인해주세요.");
       if(rows.length>10){
         var half=Math.ceil(rows.length/2);
         var a=await insertRows(rows.slice(0,half),label);
@@ -6388,37 +6698,39 @@ async function runDataImport(file){
         var merged=a.okIds;Object.keys(b2.okIds).forEach(function(k){merged[k]=1});
         return {ok:a.ok+b2.ok,failed:a.failed+b2.failed,okIds:merged};
       }
-      errors.push(label+" ("+rows.length+"건) 실패: "+msg);
+      errors.push(label+" "+rows.length+"건을 저장하지 못했어요.");
       return {ok:0,failed:rows.length,okIds:{}};
     }
     var CHUNK=500;
     for(var start=0;start<entriesIn.length;start+=CHUNK){
       var chunk=entriesIn.slice(start,start+CHUNK),toInsert=[],chunkBoardOf=[],chunkAction=[];
-      chunk.forEach(function(e){
+      chunk.forEach(function(e,ci){
         var bid3=e&&e.board_id?String(e.board_id):"";
         var stat=perBoard[bid3||"(게시판 없음)"];
         if(!bid3||!knownBoards[bid3]){stat.failed++;totals.failed++;return}
+        var planned=matchPlan[start+ci];
+        if(planned&&planned.action==="skip"){stat.skipped++;totals.skipped++;return}
         var d=(e.data&&typeof e.data==="object")?e.data:{};
-        var key2=importKey(bid3,d.source,d.sourceId,e.title);
-        if(fileSeen[key2]){stat.skipped++;totals.skipped++;return}
-        fileSeen[key2]=1;
         sortCounters[bid3]=(sortCounters[bid3]||0)+1;
-        var existing=existingByKey[key2];
-        var rowId=existing?existing.id
-          :(e.id&&!existingIds[String(e.id)]?String(e.id):sbUuid());
+        var isUpdate=!!(planned&&planned.action==="update");
+        var rowId=isUpdate?planned.existingId
+          :(e.id&&!existingIds[String(e.id)]&&!usedRowIds[String(e.id)]
+            ?String(e.id):sbUuid());
+        usedRowIds[String(rowId)]=1;
         toInsert.push({id:rowId,board_id:bid3,
           title:String(e.title||""),body:String(e.body||""),data:d,
           sort_order:(typeof e.sort_order==="number"?e.sort_order
-            :(existing&&typeof existing.sort_order==="number"?existing.sort_order:sortCounters[bid3]))});
+            :(isUpdate&&typeof planned.existingSort==="number"
+              ?planned.existingSort:sortCounters[bid3]))});
         chunkBoardOf.push(bid3);
-        chunkAction.push(existing?"updated":"inserted");
+        chunkAction.push(isUpdate?"updated":"inserted");
       });
       if(toInsert.length){
         var label=(start+1)+"~"+(start+chunk.length)+"번째 항목";
         var before=errors.length;
         var outcome=await insertRows(toInsert,label);
         if(outcome.failed&&outcome.ok)
-          errors.splice(before,0,label+": "+outcome.ok+"건 성공, "+outcome.failed+"건 실패");
+          errors.splice(before,0,label+" 중 "+outcome.ok+"건은 저장됐고 "+outcome.failed+"건은 저장하지 못했어요.");
         toInsert.forEach(function(r,ri){
           if(outcome.okIds[r.id]){
             perBoard[chunkBoardOf[ri]][chunkAction[ri]]++;
@@ -6444,7 +6756,7 @@ async function runDataImport(file){
   }catch(err){
     var emsg=err&&err.message?err.message:String(err);
     errors.push(emsg);
-    setStatus("가져오기가 중단됐습니다: "+emsg+" — 이미 넣은 항목은 그대로 있고, 같은 파일을 다시 실행하면 기존 항목은 업데이트되고 나머지가 이어서 반영됩니다.");
+    setStatus("가져오기를 멈췄어요. "+emsg+" 이미 넣은 항목은 그대로 있고, 같은 파일을 다시 실행하면 기존 항목은 업데이트되고 나머지가 이어서 반영됩니다.");
   }finally{
     sbImporting=false;
     if(btn)btn.disabled=false;
@@ -6452,7 +6764,7 @@ async function runDataImport(file){
     if(summaryEl){
       var lines=Object.keys(perBoard).map(function(id){
         var s=perBoard[id];
-        return "<li><b>"+esc(boardNames[id]||id)+"</b> ("+esc(id)+"): 전체 "+s.total.toLocaleString()
+        return "<li><b>"+esc(boardNames[id]||"게시판")+"</b>: 전체 "+s.total.toLocaleString()
           +"건 · 넣음 "+s.inserted.toLocaleString()+" · 업데이트 "+s.updated.toLocaleString()
           +" · 건너뜀 "+s.skipped.toLocaleString()
           +" · 실패 "+s.failed.toLocaleString()+"</li>";
@@ -6466,11 +6778,11 @@ async function runDataImport(file){
           +errors.slice(0,20).map(function(e){return esc(e)}).join("<br>")
           +(errors.length>20?"<br>… 외 "+(errors.length-20)+"건":"")+"</div>":"")
         +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
-        +'<button class="btn brass" type="button" id="importReload">Supabase에서 다시 불러와 확인</button>'
+        +'<button class="btn brass" type="button" id="importReload">다시 불러와 확인</button>'
         +'<button class="btn" type="button" id="importClose">닫기</button></div>'
-        +'<p style="margin-top:8px">다시 불러오면 가져온 게시판이 게임 게시판 탭에 나타납니다'
+        +'<p style="margin-top:8px">다시 불러오면 가져온 게시판이 게임 게시판에 나타납니다'
         +(visParts.length?" ("+visParts.join(", ")+")":"")
-        +'. 목록은 게시판을 열 때 50건씩 서버에서 불러옵니다.</p>';
+        +'.</p>';
       var rl=$("importReload");
       if(rl)rl.onclick=function(){
         rl.disabled=true;rl.textContent="불러오는 중…";
@@ -6549,7 +6861,8 @@ function buildPayload(){
   });
   return {games:gamesRows,boards:boardsRows,entries:entriesRows,photos:photosRows,banners:bannersRows,
     settings:[{key:"banner_meta",value:bannerMeta,visibility:"public",allowed_emails:[]},
-      {key:"ro_meta",value:{deleted:!!(roTombstone||roDeleted)},visibility:"public",allowed_emails:[]}]};
+      {key:"ro_meta",value:{deleted:!!(roTombstone||roDeleted),
+        deletedBoards:roDeletedBoards.slice()},visibility:"public",allowed_emails:[]}]};
 }
 /* 행 단위 부분 실패를 허용하는 upsert. 한 행이 실패해도 나머지는 저장하고,
    실패한 행만 {id,message}로 모아 돌려줍니다. */
@@ -6686,7 +6999,9 @@ function sbConfig(row){
 }
 var SB_LABEL_KEYS={"퀘스트":"quest","발견물":"discovery","침몰선":"wreck","지도":"chart","보물지도":"chart","직업":"job",
   "장비":"equipment","장비품":"equipment","교역품":"trade","소비품":"consumable","레시피":"recipe","선박":"ship","스킬":"skill",
-  "NPC":"npc","도시":"city","해역":"sea","선박빌더":"shipbuilder","위키":"wiki"};
+  "NPC":"npc","도시":"city","해역":"sea","선박빌더":"shipbuilder","위키":"wiki",
+  "공지·이벤트":"ro-notice","아이템 DB":"ro-item","몬스터 DB":"ro-monster","맵 DB":"ro-map",
+  "퀘스트·공략":"ro-quest","직업·스킬·레벨링":"ro-job","내 캐릭터·체크리스트":"ro-char"};
 function scalarText(v){
   if(v==null)return "";
   if(typeof v==="string"){
@@ -6717,8 +7032,11 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       bannerMetaValue=s.value;
       bannerMeta=s.value.items||{};
     }
-    if(s.key==="ro_meta"&&s.value&&typeof s.value==="object")
+    if(s.key==="ro_meta"&&s.value&&typeof s.value==="object"){
       roTombstone=!!s.value.deleted;
+      roDeletedBoards=Array.isArray(s.value.deletedBoards)
+        ?s.value.deletedBoards.filter(isRoBoardKey):[];
+    }
   });
   deletedDefaultBanners=cleanDefaultBannerKeys(bannerMetaValue.deletedDefaults);
   hiddenDefaultBanners=cleanDefaultBannerKeys(bannerMetaValue.hiddenDefaults);
@@ -6779,13 +7097,25 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     /* DB 게시판 */
     var origName=String(br.name||"").trim();
     var rawName=origName.replace(/\s*·\s*(비공개 백업|공개)\s*$/,"").trim();
-    var baseKey=cfg.key||cfg.localId||cfg.sourcePath||SB_LABEL_KEYS[rawName]||("board-"+String(br.id).slice(0,8));
+    var baseKey=cfg.key||cfg.localId||cfg.sourcePath
+      ||(isRoBoardKey(String(br.id))?String(br.id):null)
+      ||SB_LABEL_KEYS[rawName]||("board-"+String(br.id).slice(0,8));
     baseKey=String(baseKey).replace(/^uwo-(public-)?/,"");
     var tplPrefix=baseKey.match(/^([a-z]+)-[0-9a-f]{8,}/);
     if(tplPrefix&&BOARD_TEMPLATES[tplPrefix[1]])baseKey=tplPrefix[1];
     baseKey=JOY_KEY_ALIAS[baseKey]||baseKey;
     var key=baseKey;
-    var g=gameByLocal[cfg.gameLocalId]||gameBySb[cfg.gameId]||newGames[0];
+    var g=gameByLocal[cfg.gameLocalId]||gameBySb[cfg.gameId];
+    if(!g&&isRoBoardKey(baseKey)){
+      /* 게임 연결 정보가 없는 라그 게시판은 대항해시대 쪽에 붙지 않게
+         라그나로크온라인 게임 아래로 모읍니다 */
+      g=newGames.filter(isRoGame)[0];
+      if(!g&&!roTombstone){
+        g=makeRoGame();g.boards={};g.order=[];g.data={};
+        newGames.push(g);gameByLocal[g.id]=g;
+      }
+    }
+    if(!g)g=newGames[0];
     var hasFields=(entriesByBoard[br.id]||[]).some(function(e){
       return e.data&&typeof e.data==="object"&&(e.data.fields||e.data.source)});
     var isImported=!!cfg.imported||!!cfg.source||!!cfg.sourcePath||cat.indexOf("game:")===0
@@ -6847,6 +7177,12 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     def.sbId=br.id;
     if(isRoGame(g)||isRoBoardKey(baseKey)||isRoBoardKey(key)){
       stripBoardStatus(def);ensureRoCheckCol(def,baseKey);ensureRoCheckCol(def,key);
+      if(isRoBoardKey(baseKey)){
+        /* 이름이 '기록 DB'로 저장돼 있거나 대분류가 비어 있어도
+           실제 게시판 이름·탭으로 보여줍니다 */
+        if(!def.label||String(def.label).trim()==="기록 DB")def.label=RO_BOARDS[baseKey].label;
+        if(!def.group)def.group=RO_BOARDS[baseKey].group;
+      }
     }
     if(isImported){
       /* 항목 전체를 내려받지 않고 개수만 둡니다. 목록은 열 때 50건씩 서버에서 가져옵니다. */
@@ -6906,14 +7242,18 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
         return ((g.boards[a]&&g.boards[a].imported)?1:0)-((g.boards[b]&&g.boards[b].imported)?1:0);
       });
     }
+    /* 라그나로크온라인은 원격 게시판이 일부만 있어도 기본 구조를 병합합니다.
+       병합된 게시판은 다음 동기화 때 원격에도 저장돼, 이후에는 원격
+       데이터만으로도 같은 구조가 보입니다. */
+    ensureRoBoards(g);
     if(!g.order.length){
       var k="board"+(++uid);
       g.boards[k]=genericBoardDef("기록 DB");g.order=[k];g.data[k]=[];
     }
   });
   /* 라그나로크온라인이 아직 Supabase에 없으면 빈 구조로 채워 보여줍니다.
-     관리자가 편집하면 그때 게임·게시판이 Supabase에 저장되고, 이후에는
-     저장된 구성(공개 범위·삭제 포함)을 그대로 따릅니다. */
+     관리자가 편집하면 그때 게임·게시판이 Supabase에 저장됩니다.
+     게임을 삭제한 기록(roTombstone)이 있으면 다시 만들지 않습니다. */
   if(!roTombstone&&!newGames.some(isRoGame))newGames.push(makeRoGame());
   games=newGames;
   noticeBoards=newNotice.length?newNotice:[{id:"notice",type:"notice",label:"NOTICE",desc:"홈페이지 공지와 알림",visibility:"public",allowedUsers:[],posts:[]}];
