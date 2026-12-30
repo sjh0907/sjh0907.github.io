@@ -2457,7 +2457,7 @@ function openManager(){
     +'<h4>데이터 가져오기 (한꺼번에)</h4>'
     +'<div class="import-box">'
     +'<p>JSON 파일 하나를 고르면 게시판(<code>boards</code>)을 먼저 만들고, 항목(<code>entries</code>)을 <b>500건씩 나눠</b> Supabase에 넣습니다. 약 32MB · 20,951건 파일도 진행률을 보면서 넣을 수 있습니다. 이미 있는 항목(같은 게시판 + <code>data.source</code> + <code>data.sourceId</code>)은 건너뛰므로, 중간에 끊겨도 같은 파일을 다시 실행하면 이어서 채워집니다. 가져온 게시판은 <b>비공개</b>로 유지됩니다. 완료될 때까지 이 창을 닫지 마세요.</p>'
-    +'<div class="import-row"><input type="file" id="importFile" accept="application/json,.json" aria-label="가져올 JSON 파일"><button class="btn brass" type="button" id="importStart">한꺼번에 가져오기</button></div>'
+    +'<div class="import-row"><input type="file" id="bulkImportFile" accept="application/json,.json" aria-label="가져올 JSON 파일"><button class="btn brass" type="button" id="importStart">한꺼번에 가져오기</button></div>'
     +'<div class="import-status" id="importStatus" role="status"></div>'
     +'<div class="bar" id="importBarWrap" hidden style="margin-top:8px"><i id="importBar" style="width:0%"></i></div>'
     +'<div class="import-summary" id="importSummary"></div>'
@@ -2653,18 +2653,33 @@ function importKey(boardId,source,sourceId,title){
   if(sourceId!=null&&String(sourceId)!=="")return boardId+"|"+String(source||"")+"|"+String(sourceId);
   return boardId+"|title|"+String(title||"");
 }
+var pendingImportFile=null;
+function importFileLabel(file){
+  var mb=file.size/1048576;
+  return file.name+" ("+(mb>=0.1?mb.toFixed(1)+"MB":Math.max(1,Math.round(file.size/1024))+"KB")+")";
+}
 function bindDataImport(){
-  var btn=$("importStart");if(!btn)return;
+  var btn=$("importStart"),input=$("bulkImportFile"),statusEl=$("importStatus");
+  if(!btn||!input)return;
+  if(pendingImportFile&&statusEl)
+    statusEl.textContent="선택된 파일: "+importFileLabel(pendingImportFile)+" — 오른쪽 ‘한꺼번에 가져오기’를 누르세요.";
+  input.onchange=function(){
+    pendingImportFile=(input.files&&input.files[0])||null;
+    if(statusEl)statusEl.textContent=pendingImportFile
+      ?"선택된 파일: "+importFileLabel(pendingImportFile)+" — 오른쪽 ‘한꺼번에 가져오기’를 누르세요."
+      :"";
+  };
   btn.onclick=function(){
-    var input=$("importFile"),file=input&&input.files&&input.files[0];
+    var file=pendingImportFile||(input.files&&input.files[0]);
     if(!file){toast("가져올 JSON 파일을 먼저 골라주세요");return}
+    pendingImportFile=file;
     runDataImport(file);
   };
 }
 async function runDataImport(file){
   if(sbImporting)return;
   var statusEl=$("importStatus"),barWrap=$("importBarWrap"),barEl=$("importBar"),
-      summaryEl=$("importSummary"),btn=$("importStart"),input=$("importFile");
+      summaryEl=$("importSummary"),btn=$("importStart"),input=$("bulkImportFile");
   function setStatus(text,pct){
     if(statusEl)statusEl.textContent=text;
     if(barWrap&&barEl&&pct!=null){barWrap.hidden=false;barEl.style.width=Math.max(0,Math.min(100,pct))+"%"}
