@@ -351,7 +351,7 @@ span.st{display:inline-block}
 }
 
 /* ===== 사진 게시판 요약·메타 ===== */
-.photo-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.photo-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
 .photo-stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
 .photo-stat b{font-size:22px;display:block;line-height:1.15}
 .photo-stat span{color:var(--muted);font-size:12.5px;font-weight:700}
@@ -361,6 +361,21 @@ span.st{display:inline-block}
 .pcard .pm{display:grid;gap:3px}
 .pcard .pm span b{display:inline-block;min-width:36px;color:var(--brass2);font-weight:800}
 .home-photo-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.travel-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.travel-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 16px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.travel-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.travel-tabs button .cnt{font-size:12px;opacity:.75;margin-left:5px}
+.photo-more{display:flex;justify-content:center;margin:22px 0 6px}
+.compress-info{grid-column:1/-1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--muted);display:none}
+.compress-info.show{display:block}
+.compress-info b{color:var(--ink)}
+.usage-warn{background:#fdf0f0;border:1px solid #efc4c4;color:#8c2b2b;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:700;margin:10px 0}
+@media(prefers-color-scheme:dark){.usage-warn{background:#3a1d1d;border-color:#6b3434;color:#f0b3b3}}
+.r2-guide{font-size:13px;color:var(--muted);margin-top:10px}
+.r2-guide summary{cursor:pointer;font-weight:800;color:var(--ink);padding:6px 0}
+.r2-guide ol{margin:6px 0;padding-left:20px}
+.r2-guide li{margin:5px 0}
+.pcard .ph img{background:var(--chip)}
 @media(max-width:640px){.photo-summary{grid-template-columns:1fr 1fr}}
 
 /* ===== 게임 퀵링크 배너 (우측 세로 레일) ===== */
@@ -611,7 +626,7 @@ table.joy-kind tbody tr:hover{background:none}
     <nav aria-label="상단 메뉴">
       <button data-view="notice">NOTICE</button>
       <button data-view="general">일반</button>
-      <button data-view="travel">여행</button>
+      <button data-view="travel" style="display:none">여행</button>
       <button data-view="game">게임</button>
       <button class="mgr-open" id="mgrNav">🔒 로그인</button>
       <button id="ownerLock" class="owner-only" title="로그아웃">로그아웃</button>
@@ -637,7 +652,7 @@ table.joy-kind tbody tr:hover{background:none}
       <div class="rule"></div>
       <div class="jlist" id="homeNotice"></div>
     </section>
-    <section aria-labelledby="home-photo-h">
+    <section aria-labelledby="home-photo-h" id="homePhotoSection" style="display:none">
       <div class="sec-head"><h2 id="home-photo-h">사진 게시판</h2><p>연도·날짜·장소·사건별로 정리된 여행 사진입니다.</p>
         <span style="flex:1"></span><button class="btn" data-view="travel">사진 전체 보기</button></div>
       <div class="rule"></div>
@@ -685,11 +700,12 @@ table.joy-kind tbody tr:hover{background:none}
       <button data-view="home">홈</button><span aria-hidden="true">›</span><span class="cur">여행 · 사진 게시판</span>
     </nav>
     <div class="view-head">
-      <div><h1>여행 사진 게시판 <span id="travelVis"></span></h1><p><b>연도 · 날짜 · 장소 · 사건</b>별로 정리된 여행 사진입니다. 아래 필터와 검색으로 원하는 사진을 찾아보세요.</p></div>
+      <div><h1><span id="travelTitle">여행 사진 게시판</span> <span id="travelVis"></span></h1><p><b>연도 · 날짜 · 장소 · 사건</b>별로 정리된 여행 사진입니다. 아래 필터와 검색으로 원하는 사진을 찾아보세요.</p></div>
       <span class="sp"></span>
       <button class="btn brass owner-only" id="addPhoto">＋ 사진 등록</button>
     </div>
     <section style="padding-top:16px" aria-labelledby="photo-h">
+      <div class="travel-tabs" id="travelTabs" role="tablist" aria-label="여행 게시판 목록"></div>
       <div class="sec-head"><h2 id="photo-h" style="font-size:20px">사진 자동 정리</h2><p>기준을 고르면 그 기준으로 다시 묶어서 보여줍니다.</p></div>
       <div class="rule"></div>
       <div class="photo-summary" id="photoSummary"></div>
@@ -847,7 +863,7 @@ table.joy-kind tbody tr:hover{background:none}
           <li><b>게시판 추가·이름 변경·삭제</b> — 상단 <code>게시판관리</code>에서 게임 안의 DB 게시판과 일반 게시판을 원하는 구성으로 맞춥니다.</li>
           <li><b>라그나로크온라인 게시판</b> — 게임 목록에서 <code>라그나로크온라인</code>으로 들어가면 공지·이벤트, 아이템 DB, 몬스터 DB, 맵 DB, 퀘스트·공략, 직업·스킬·레벨링, 내 캐릭터·체크리스트 게시판이 있습니다. 목록은 페이지당 50건씩 보여주고 검색·분류 필터·정렬을 쓸 수 있으며, 항목을 누르면 상세 라벨-값 표가 열립니다. 드롭 아이템·출현 몬스터처럼 다른 게시판 항목 이름을 쉼표로 구분해 적으면 상세에서 내부 링크로 연결됩니다. 퀘스트·공략과 내 캐릭터·체크리스트는 비공개가 기본이고, 나머지는 전체공개가 기본입니다. 공식 홈페이지·라그나로크 인벤·라그마야 퀵링크 배너도 우측 배너에 함께 있고, 배너 이미지 안에 공식 홈페이지·공략·커뮤니티·거래 도구 같은 종류 문구가 크게 표시됩니다. 데이터 파일(JSON·CSV)은 각 게시판 위쪽 끌어다 놓기 영역이나 게시판관리 데이터 가져오기에서 미리보기 확인 후 가져올 수 있으며, 같은 제목·식별자 항목은 중복 생성 대신 업데이트됩니다.</li>
           <li><b>공개 범위 3단계</b> — 게시판관리에서 게시판마다 <code>전체공개</code>(누구나) · <code>권한자공개</code>(허용 사용자 목록에 있는 사람만) · <code>비공개</code>(관리자만)를 설정합니다. NOTICE·일반·여행 사진·게임·게임 안 DB 게시판 모두 적용되고, 권한 없는 방문자에게는 목록에서 숨기거나 잠금으로 표시됩니다. Supabase RLS가 로그인한 사용자의 이메일과 허용 목록을 검사하므로, 권한 없는 방문자는 데이터 자체를 받아올 수 없습니다.</li>
-          <li><b>항목·글·사진</b> — 각 게시판에서 등록·수정·삭제 버튼으로 바로 편집합니다. 공지는 NOTICE, 여행 사진은 여행 사진 게시판에서 연도·날짜·장소·사건을 기록해 편집하면 기준별로 자동 정리됩니다.</li>
+          <li><b>항목·글·사진</b> — 각 게시판에서 등록·수정·삭제 버튼으로 바로 편집합니다. 공지는 NOTICE, 여행 사진은 여행 사진 게시판에서 연도·날짜·장소·사건을 기록해 편집하면 기준별로 자동 정리됩니다. <b>여행 게시판은 모두 사진 게시판</b>이며 새로 만드는 여행 게시판도 사진 게시판·권한자공개가 기본입니다. 사진은 올릴 때 브라우저에서 긴 변 1920px·품질 82%로 자동 압축되고 목록용 썸네일(480px)이 따로 만들어지며, 목록에서는 화면에 보이는 사진만 불러옵니다. 사진 저장소는 게시판관리에서 Cloudflare R2 Worker 주소를 넣으면 R2 비공개 버킷으로 바뀌고(넣기 전에는 기존 Supabase 저장), 기존 Supabase 사진도 계속 보입니다. 사용 용량은 게시판관리와 여행 게시판에 표시되고 9GB에 가까워지면 경고·업로드 차단이 됩니다.</li>
           <li><b>게임 퀵링크 배너</b> — 게임 화면과 게임 게시판 우측의 세로 배너입니다. 배너 관리는 상단 <code>게시판관리</code>(관리자 메뉴) 안의 퀵링크 배너 메뉴에서 합니다: 배너 추가·수정·삭제·순서 변경, 제목, 이미지(URL 또는 파일 업로드), 연결 방식(내 게임 게시판으로 이동 / 공식 홈페이지·인벤 같은 외부 사이트로 새 탭 이동)을 설정할 수 있습니다. 공식 홈페이지·인벤 기본 배너도 순서 변경·공개 범위 설정·삭제가 가능하고, 그 설정은 다음 접속에도 유지됩니다. 방문자는 배너를 눌러 이동만 할 수 있고, 모바일에서는 상단 가로 스크롤 배너로 접힙니다.</li>
           <li><b>내보내기 (2종)</b> — <code>공개용 JSON 내보내기</code>는 전체공개 게시판만 담고, 비공개·권한자공개 게시판의 내용과 허용 사용자 목록은 제외합니다. <code>관리자 백업 JSON</code>은 비공개 내용까지 전부 담으니 <b>공개 저장소에 올리지 말고</b> 개인적으로만 보관하세요. 평소 편집 내용은 Supabase에 자동 저장되므로 내보내기는 백업용입니다.</li>
           <li><b>저장소에 올리기</b> — GitHub 저장소 <code>sjh0907.github.io</code>에는 <b>공개용 JSON만</b> 커밋하세요. 관리자 백업 JSON을 커밋하면 비공개 내용이 그대로 공개됩니다.</li>
@@ -873,7 +889,7 @@ table.joy-kind tbody tr:hover{background:none}
     <span style="margin-left:auto">
       <button data-view="notice">NOTICE</button> ·
       <button data-view="general">일반</button> ·
-      <button data-view="travel">여행</button> ·
+      <button data-view="travel" style="display:none">여행</button> ·
       <button data-view="game">게임</button>
     </span>
   </div>
@@ -2202,11 +2218,16 @@ var Store={
       }),
       notice:full?noticeBoards:pubBoards(noticeBoards),
       general:full?generalBoards:pubBoards(generalBoards),
-      travel:full?ensureVis(travelBoard)
-        :(normalizeVisibility(travelBoard.visibility)==="public"
-          ?{id:travelBoard.id,type:"photo",label:travelBoard.label,desc:travelBoard.desc,visibility:"public",allowedUsers:[]}
-          :{id:travelBoard.id,type:"photo",label:"여행 사진 게시판",desc:"",visibility:"public",allowedUsers:[]}),
-      photos:(full||normalizeVisibility(travelBoard.visibility)==="public")?photos:[]};
+      travel:full?ensureVis(curTravelBoard())
+        :(normalizeVisibility(curTravelBoard().visibility)==="public"
+          ?{id:curTravelBoard().id,type:"photo",label:curTravelBoard().label,desc:curTravelBoard().desc,visibility:"public",allowedUsers:[],travelVisMigrated:true}
+          :{id:curTravelBoard().id,type:"photo",label:"여행 사진 게시판",desc:"",visibility:"members",allowedUsers:[],travelVisMigrated:true}),
+      travelBoards:(full?travelBoards:travelBoards.filter(function(b){return normalizeVisibility(b.visibility)==="public"}))
+        .map(function(b){ensureVis(b);return {id:b.id,type:"photo",label:b.label,desc:b.desc||"",
+          visibility:b.visibility,allowedUsers:full?b.allowedUsers:[],travelVisMigrated:true}}),
+      travelStorage:{r2WorkerUrl:r2WorkerUrl||""},
+      photos:full?photos:photos.filter(function(x){
+        var b=travelBoardOf(x);return b&&normalizeVisibility(b.visibility)==="public"})};
   }
 };
 var noticeBoards=[
@@ -2223,17 +2244,67 @@ var generalBoards=[
 ];
 noticeBoards.forEach(ensureVis);
 generalBoards.forEach(ensureVis);
-/* 여행 사진 게시판 자체의 공개 범위 설정 */
-var travelBoard={id:"travel-photos",type:"photo",label:"여행 사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",visibility:"public",allowedUsers:[]};
+/* 여행 게시판은 모두 사진 게시판이며 기본 공개 범위는 권한자공개입니다.
+   기존 게시판도 처음 불러올 때 한 번 권한자공개로 바꾸고(travelVisMigrated),
+   그 뒤에는 게시판관리에서 관리자가 바꾼 공개 범위를 그대로 존중합니다. */
+var travelBoard={id:"travel-photos",type:"photo",label:"여행 사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",visibility:"members",allowedUsers:[],travelVisMigrated:true};
+var travelBoards=[travelBoard];
+var currentTravelBoardId=travelBoard.id;
+var r2WorkerUrl=""; /* Cloudflare R2 Worker 주소(비밀 아님). 비어 있으면 기존 Supabase 저장 */
+var r2UsageBytes=null; /* Worker가 알려준 R2 버킷 실제 사용량 */
+var sbTravelMigrationPending=false;
+function ensureTravelBoard(b){
+  if(!b||typeof b!=="object")return b;
+  b.type="photo";
+  if(!b.travelVisMigrated){b.visibility="members";b.travelVisMigrated=true;sbTravelMigrationPending=true}
+  ensureVis(b);
+  return b;
+}
+function curTravelBoard(){
+  return travelBoards.filter(function(b){return b.id===currentTravelBoardId})[0]
+    ||travelBoards.filter(canViewBoard)[0]||travelBoards[0]||travelBoard;
+}
+function travelBoardOf(x){
+  var id=x&&(x.boardId||"");
+  return travelBoards.filter(function(b){return b.id===id})[0]||travelBoards[0]||travelBoard;
+}
+function boardPhotos(b){
+  b=b||curTravelBoard();
+  return photos.filter(function(x){return travelBoardOf(x).id===b.id});
+}
+function viewableTravelBoards(){return travelBoards.filter(canViewBoard)}
+/* 사진 용량: 압축해 올린 사진은 실제 바이트 수가 기록되고,
+   예전 사진은 기록이 없어 '기록된 용량'으로만 셉니다. */
+var PHOTO_USAGE_LIMIT=9*1024*1024*1024; /* R2 무료 10GB 중 9GB에서 차단 */
+var PHOTO_USAGE_WARN=8*1024*1024*1024;
+function formatBytes(n){
+  n=Number(n)||0;
+  if(n<1024)return n+" B";
+  if(n<1024*1024)return (n/1024).toFixed(1)+" KB";
+  if(n<1024*1024*1024)return (n/1024/1024).toFixed(2)+" MB";
+  return (n/1024/1024/1024).toFixed(2)+" GB";
+}
+function photoKnownBytes(list){
+  return (list||photos).reduce(function(sum,x){
+    return sum+(Number(x.size_bytes)||0)+(Number(x.thumb_size_bytes)||0)},0);
+}
+function photoUsageText(list){
+  list=list||photos;
+  var known=list.filter(function(x){return Number(x.size_bytes)>0}).length;
+  var base="사진 "+list.length+"장 · 기록된 용량 약 "+formatBytes(photoKnownBytes(list));
+  if(known<list.length)base+=" (용량 기록 있는 "+known+"장 기준, 예전 사진 "+(list.length-known)+"장은 미포함)";
+  if(r2UsageBytes!=null)base+=" · R2 버킷 실제 사용량 "+formatBytes(r2UsageBytes)+" / 무료 10GB";
+  return base;
+}
 var photos=[
-  {id:"ph1",title:"해안 마을의 아침",year:"2026",date:"2026-03-14",place:"해안 마을",event:"봄 여행",src:"assets/scenery-coast.webp",pos:"50% 55%",memo:"예시 사진입니다.",ex:1},
-  {id:"ph2",title:"호숫가 산책",year:"2026",date:"2026-06-02",place:"산정 호수",event:"여름 여행",src:"assets/scenery-lake.webp",pos:"50% 50%",memo:"예시 사진입니다.",ex:1},
-  {id:"ph3",title:"등대가 보이는 항구",year:"2025",date:"2025-09-21",place:"해안 마을",event:"가을 여행",src:"assets/scenery-coast.webp",pos:"78% 45%",memo:"예시 사진입니다.",ex:1},
-  {id:"ph4",title:"구름 낀 봉우리",year:"2025",date:"2025-05-10",place:"산정 호수",event:"봄 여행",src:"assets/scenery-lake.webp",pos:"30% 35%",memo:"예시 사진입니다.",ex:1},
-  {id:"ph5",title:"잔잔한 바다",year:"2024",date:"2024-11-03",place:"남쪽 해안",event:"겨울 여행",src:"assets/scenery-coast.webp",pos:"18% 62%",memo:"예시 사진입니다.",ex:1},
-  {id:"ph6",title:"호수에 비친 산",year:"2024",date:"2024-08-18",place:"산정 호수",event:"여름 여행",src:"assets/scenery-lake.webp",pos:"70% 60%",memo:"예시 사진입니다.",ex:1}
+  {boardId:"travel-photos",id:"ph1",title:"해안 마을의 아침",year:"2026",date:"2026-03-14",place:"해안 마을",event:"봄 여행",src:"assets/scenery-coast.webp",pos:"50% 55%",memo:"예시 사진입니다.",ex:1},
+  {boardId:"travel-photos",id:"ph2",title:"호숫가 산책",year:"2026",date:"2026-06-02",place:"산정 호수",event:"여름 여행",src:"assets/scenery-lake.webp",pos:"50% 50%",memo:"예시 사진입니다.",ex:1},
+  {boardId:"travel-photos",id:"ph3",title:"등대가 보이는 항구",year:"2025",date:"2025-09-21",place:"해안 마을",event:"가을 여행",src:"assets/scenery-coast.webp",pos:"78% 45%",memo:"예시 사진입니다.",ex:1},
+  {boardId:"travel-photos",id:"ph4",title:"구름 낀 봉우리",year:"2025",date:"2025-05-10",place:"산정 호수",event:"봄 여행",src:"assets/scenery-lake.webp",pos:"30% 35%",memo:"예시 사진입니다.",ex:1},
+  {boardId:"travel-photos",id:"ph5",title:"잔잔한 바다",year:"2024",date:"2024-11-03",place:"남쪽 해안",event:"겨울 여행",src:"assets/scenery-coast.webp",pos:"18% 62%",memo:"예시 사진입니다.",ex:1},
+  {boardId:"travel-photos",id:"ph6",title:"호수에 비친 산",year:"2024",date:"2024-08-18",place:"산정 호수",event:"여름 여행",src:"assets/scenery-lake.webp",pos:"70% 60%",memo:"예시 사진입니다.",ex:1}
 ];
-var photoState={group:"year",q:"",year:"",place:"",event:""};
+var photoState={group:"year",q:"",year:"",place:"",event:"",limit:24};
 var generalQ={};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -3654,9 +3725,15 @@ function renderHomeNotice(){
     el.onclick=function(){showView("notice")};
   });
 }
-function uniqVals(key){var seen={},out=[];photos.forEach(function(x){if(x[key]&&!seen[x[key]]){seen[x[key]]=1;out.push(x[key])}});return out.sort()}
+function uniqVals(key,list){var seen={},out=[];(list||photos).forEach(function(x){if(x[key]&&!seen[x[key]]){seen[x[key]]=1;out.push(x[key])}});return out.sort()}
+var PHOTO_PLACEHOLDER="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="100%" height="100%" fill="#d8e2ea"/><text x="50%" y="52%" font-size="22" fill="#5b7186" text-anchor="middle" font-family="sans-serif">사진 불러오는 중</text></svg>');
+function photoStoredPrivate(x){return !!(x&&(x.storage_provider==="r2"||x.r2_key||x.storage_path))}
 function photoCard(x,attr){
-  return '<button class="pcard" '+attr+'="'+esc(x.id)+'"><span class="ph"><img src="'+esc(imgSrc(x.src))+'" alt="'+esc(x.title)+'" style="object-position:'+esc(x.pos||"50% 50%")+'" loading="lazy"></span>'
+  var hasImg=!!(x.src||x.thumb_src||x.r2_key||x.storage_path);
+  var imgHtml=hasImg
+    ? '<span class="ph"><img data-photo-img="'+esc(x.id)+'" data-photo-kind="thumb" src="'+esc(photoStoredPrivate(x)?PHOTO_PLACEHOLDER:imgSrc(x.thumb_src||x.src))+'" alt="'+esc(x.title)+'" style="object-position:'+esc(x.pos||"50% 50%")+'" loading="lazy" decoding="async" fetchpriority="low"></span>'
+    : '<span class="ph" style="display:grid;place-items:center;color:var(--muted);font-weight:700">글 기록</span>';
+  return '<button class="pcard" '+attr+'="'+esc(x.id)+'">'+imgHtml
     +'<span class="pb"><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h4>'
     +'<span class="pm">'
     +'<span><b>연도</b>'+esc(x.year?x.year+"년":"미기록")+'</span>'
@@ -3665,41 +3742,141 @@ function photoCard(x,attr){
     +'<span><b>사건</b>'+esc(x.event||"미기록")+'</span>'
     +'</span></span></button>';
 }
+/* 비공개 저장 사진은 화면에 보일 때만 주소를 받아옵니다(지연 로딩).
+   R2는 Worker가 권한을 확인한 뒤 전송하고, Supabase는 서명 주소를 씁니다.
+   서명 주소 발급이 안 되면 기존 저장 주소(예전 사진)로 대체해
+   설정 변경 전에도 기존 사진이 깨지지 않습니다. */
+var photoUrlCache={};
+function sbAccessToken(){
+  if(!sbClient)return Promise.resolve("");
+  return sbClient.auth.getSession().then(function(res){
+    return (res.data&&res.data.session&&res.data.session.access_token)||""}).catch(function(){return ""});
+}
+function resolvePhotoUrl(x,kind){
+  var thumb=kind==="thumb";
+  var fallback=thumb?(x.thumb_src||x.src||""):(x.src||"");
+  if(x.storage_provider==="r2"||x.r2_key){
+    var key=thumb?(x.thumb_r2_key||x.r2_key):x.r2_key;
+    if(!key||!r2WorkerUrl)return Promise.resolve(fallback);
+    var ck="r2|"+key;
+    if(photoUrlCache[ck])return Promise.resolve(photoUrlCache[ck]);
+    return sbAccessToken().then(function(token){
+      var headers={};if(token)headers.Authorization="Bearer "+token;
+      return fetch(r2WorkerUrl.replace(/\/+$/,"")+"/photo?key="+encodeURIComponent(key)
+        +"&boardId="+encodeURIComponent(travelBoardOf(x).id),{headers:headers});
+    }).then(function(res){
+      if(!res.ok)throw new Error("R2 사진 열람 실패 ("+res.status+")");
+      return res.blob();
+    }).then(function(blob){
+      var url=URL.createObjectURL(blob);photoUrlCache[ck]=url;return url;
+    }).catch(function(){return fallback});
+  }
+  var path=thumb?(x.thumb_storage_path||x.storage_path):x.storage_path;
+  if(path&&sbClient){
+    var sk="sb|"+path;
+    if(photoUrlCache[sk]&&photoUrlCache[sk].exp>Date.now())return Promise.resolve(photoUrlCache[sk].url);
+    return sbClient.storage.from("photos").createSignedUrl(path,3600).then(function(res){
+      if(res.error||!res.data||!res.data.signedUrl)throw new Error("서명 주소 발급 실패");
+      photoUrlCache[sk]={url:res.data.signedUrl,exp:Date.now()+3300*1000};
+      return res.data.signedUrl;
+    }).catch(function(){return fallback});
+  }
+  return Promise.resolve(fallback);
+}
+var photoImgObserver=null;
+function hydratePhotoImages(root){
+  if(!root)return;
+  var imgs=Array.prototype.slice.call(root.querySelectorAll("img[data-photo-img]"));
+  function load(img){
+    var x=photos.filter(function(v){return v.id===img.getAttribute("data-photo-img")})[0];
+    if(!x)return;
+    resolvePhotoUrl(x,img.getAttribute("data-photo-kind")||"thumb").then(function(url){
+      if(url)img.src=imgSrc(url);
+    });
+  }
+  if(!("IntersectionObserver" in window)){imgs.forEach(load);return}
+  if(!photoImgObserver){
+    photoImgObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){photoImgObserver.unobserve(en.target);load(en.target)}
+      });
+    },{rootMargin:"300px"});
+  }
+  imgs.forEach(function(img){photoImgObserver.observe(img)});
+}
 function renderHomePhotos(){
-  if(!canViewBoard(travelBoard)){
-    $("homePhotos").innerHTML=lockedHtml(travelBoard,"여행 사진 게시판");
+  var section=$("homePhotoSection");
+  var viewable=viewableTravelBoards();
+  if(!viewable.length){
+    /* 권한 없는 방문자에게는 홈 미리보기 자체를 보여주지 않습니다 */
+    if(section)section.style.display="none";
+    $("homePhotos").innerHTML="";
     return;
   }
-  var latest=photos.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,4);
+  if(section)section.style.display="";
+  var ids={};viewable.forEach(function(b){ids[b.id]=1});
+  var latest=photos.filter(function(x){return ids[travelBoardOf(x).id]})
+    .sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,4);
   $("homePhotos").innerHTML=latest.length
     ? '<div class="pgrid">'+latest.map(function(x){return photoCard(x,"data-home-photo")}).join("")+'</div>'
     : '<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>아직 등록된 사진이 없습니다</b>'+(isOwner?"여행 사진 게시판에서 첫 사진을 등록해보세요.":"사진이 올라오면 이곳에서 볼 수 있어요.")+'</div>';
   Array.prototype.forEach.call($("homePhotos").querySelectorAll("[data-home-photo]"),function(el){
-    el.onclick=function(){showView("travel")};
+    el.onclick=function(){
+      var x=photos.filter(function(v){return v.id===el.getAttribute("data-home-photo")})[0];
+      if(x)currentTravelBoardId=travelBoardOf(x).id;
+      showView("travel");renderPhotos();
+    };
   });
+  hydratePhotoImages($("homePhotos"));
 }
 function renderPhotos(){
+  var viewable=viewableTravelBoards();
+  if(!canViewBoard(curTravelBoard())&&viewable.length)currentTravelBoardId=viewable[0].id;
+  travelBoard=curTravelBoard();
+  /* 권한 없는 방문자에게는 여행 메뉴 자체를 숨깁니다 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-view="travel"]'),function(el){
+    el.style.display=viewable.length?"":"none";
+  });
   renderHomePhotos();
+  var title=$("travelTitle");if(title)title.textContent=travelBoard.label||"여행 사진 게시판";
   var tv=$("travelVis");if(tv)tv.innerHTML=visBadge(travelBoard);
+  var tabs=$("travelTabs");
+  if(tabs){
+    tabs.innerHTML=viewable.length>1?viewable.map(function(b){
+      return '<button type="button" role="tab" data-travel-board="'+esc(b.id)+'" class="'+(b.id===travelBoard.id?"on":"")+'">'
+        +esc(b.label)+visBadge(b)+'<span class="cnt">'+boardPhotos(b).length+'장</span></button>';
+    }).join(""):"";
+    Array.prototype.forEach.call(tabs.querySelectorAll("[data-travel-board]"),function(el){
+      el.onclick=function(){
+        currentTravelBoardId=el.getAttribute("data-travel-board");
+        photoState.limit=24;photoState.q="";photoState.year="";photoState.place="";photoState.event="";
+        var pq=$("pq");if(pq)pq.value="";
+        renderPhotos();
+      };
+    });
+  }
   if(!canViewBoard(travelBoard)){
     ["pyear","pplace","pevent"].forEach(function(id){var el=$(id);if(el)el.innerHTML='<option value="">전체</option>'});
     $("photoTools").style.display="none";
     $("photoSummary").innerHTML="";
     $("photoResult").innerHTML="";
-    $("photoWrap").innerHTML=lockedHtml(travelBoard,"여행 사진 게시판");
+    $("photoWrap").innerHTML=lockedHtml(travelBoard,travelBoard.label||"여행 사진 게시판");
     return;
   }
   $("photoTools").style.display="";
+  var mine=boardPhotos(travelBoard);
   [["pyear","year","연도"],["pplace","place","장소"],["pevent","event","사건"]].forEach(function(cfg){
     var sel=$(cfg[0]),cur=photoState[cfg[1]];
-    sel.innerHTML='<option value="">'+cfg[2]+' 전체</option>'+uniqVals(cfg[1]).map(function(v){return '<option'+(v===cur?" selected":"")+'>'+esc(v)+'</option>'}).join("");
+    sel.innerHTML='<option value="">'+cfg[2]+' 전체</option>'+uniqVals(cfg[1],mine).map(function(v){return '<option'+(v===cur?" selected":"")+'>'+esc(v)+'</option>'}).join("");
   });
+  var usageWarn=photoKnownBytes(photos)>=PHOTO_USAGE_WARN||(r2UsageBytes!=null&&r2UsageBytes>=PHOTO_USAGE_WARN);
   $("photoSummary").innerHTML=
-    '<div class="photo-stat"><b>'+photos.length+'장</b><span>전체 사진</span></div>'
-    +'<div class="photo-stat"><b>'+uniqVals("year").length+'개 연도</b><span>연도별 자동 분류</span></div>'
-    +'<div class="photo-stat"><b>'+uniqVals("place").length+'곳</b><span>장소별 자동 분류</span></div>'
-    +'<div class="photo-stat"><b>'+uniqVals("event").length+'개 사건</b><span>사건별 자동 분류</span></div>';
-  var list=photos.filter(function(x){
+    '<div class="photo-stat"><b>'+mine.length+'장</b><span>이 게시판 사진</span></div>'
+    +'<div class="photo-stat"><b>'+uniqVals("year",mine).length+'개 연도</b><span>연도별 자동 분류</span></div>'
+    +'<div class="photo-stat"><b>'+uniqVals("place",mine).length+'곳</b><span>장소별 자동 분류</span></div>'
+    +'<div class="photo-stat"><b>'+uniqVals("event",mine).length+'개 사건</b><span>사건별 자동 분류</span></div>'
+    +'<div class="photo-stat"><b>약 '+formatBytes(photoKnownBytes(mine))+'</b><span>기록된 사진 용량'+(usageWarn?" · 9GB 한도에 가까워요":"")+'</span></div>';
+  var listAll=mine.filter(function(x){
     if(photoState.year&&x.year!==photoState.year)return false;
     if(photoState.place&&x.place!==photoState.place)return false;
     if(photoState.event&&x.event!==photoState.event)return false;
@@ -3707,13 +3884,16 @@ function renderPhotos(){
       if((x.title+" "+x.place+" "+x.event+" "+x.year+" "+x.date+" "+x.memo).toLowerCase().indexOf(q)<0)return false}
     return true;
   }).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+  /* 한 번에 24장까지만 그리고, 더 보기를 눌러야 다음 사진을 불러옵니다 */
+  var list=listAll.slice(0,photoState.limit||24);
   var groupLabel={year:"연도별",place:"장소별",event:"사건별",date:"날짜순"}[photoState.group]||"연도별";
   var active=[];
   if(photoState.year)active.push("연도 <b>"+esc(photoState.year)+"년</b>");
   if(photoState.place)active.push("장소 <b>"+esc(photoState.place)+"</b>");
   if(photoState.event)active.push("사건 <b>"+esc(photoState.event)+"</b>");
   if(photoState.q)active.push("“"+esc(photoState.q)+"” 검색");
-  $("photoResult").innerHTML="<b>"+groupLabel+"</b> 자동 정리 · 전체 "+photos.length+"장 중 <b>"+list.length+"장</b> 표시"
+  $("photoResult").innerHTML="<b>"+groupLabel+"</b> 자동 정리 · 전체 "+mine.length+"장 중 <b>"+list.length+"장</b> 표시"
+    +(listAll.length!==mine.length?" (조건에 맞는 사진 "+listAll.length+"장)":"")
     +(active.length?" · "+active.join(" · "):"");
   if(!list.length){var photoSearching=!!(photoState.q||photoState.year||photoState.place||photoState.event);
     $("photoWrap").innerHTML='<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>'+(photoSearching?"검색 결과가 없어요":"아직 등록된 사진이 없습니다")+'</b>'+(photoSearching?"다른 이름으로 검색하거나 필터를 바꿔보세요.":isOwner?"새 사진을 등록해보세요.":"사진이 올라오면 이곳에서 볼 수 있어요.")+'</div>';return}
@@ -3728,8 +3908,14 @@ function renderPhotos(){
       return '<div class="group-head"><h3>'+esc(g)+(key==="year"?"년":"")+'</h3><span>'+groupLabel+' 그룹 · '+groups[g].length+'장</span></div><div class="pgrid">'+groups[g].map(function(x){return photoCard(x,"data-photo")}).join("")+'</div>';
     }).join("");
   }
+  if(listAll.length>list.length){
+    html+='<div class="photo-more"><button class="btn" type="button" id="photoMore">사진 더 보기 ('+(listAll.length-list.length)+'장 남음)</button></div>';
+  }
   $("photoWrap").innerHTML=html;
   Array.prototype.forEach.call($("photoWrap").querySelectorAll("[data-photo]"),function(el){el.onclick=function(){openPhotoDetail(el.getAttribute("data-photo"))}});
+  var more=$("photoMore");
+  if(more)more.onclick=function(){photoState.limit=(photoState.limit||24)+24;renderPhotos()};
+  hydratePhotoImages($("photoWrap"));
 }
 function render(){
   if(sbGate()!=="ok"){
@@ -3750,6 +3936,9 @@ function render(){
     $("noticeBoards").innerHTML=sbGateHtml();
     $("generalBoards").innerHTML=sbGateHtml();
     $("homeNotice").innerHTML="";
+    $("homePhotos").innerHTML="";
+    var hps=$("homePhotoSection");if(hps)hps.style.display="none";
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view="travel"]'),function(el){el.style.display="none"});
     $("photoWrap").innerHTML=sbGateHtml();
     bindSbGateRetry();
     return;
@@ -5177,7 +5366,8 @@ function cleanRows(boardDef,rows,key){
 }
 function cleanPostBoards(list,fallbackLabel){
   return list.filter(function(b){return b&&typeof b==="object"&&Array.isArray(b.posts)}).map(function(b){
-    return {id:"g"+(++uid),type:b.type==="etc"?"etc":(b.type==="notice"?"notice":"general"),
+    return {id:(typeof b.id==="string"&&b.id)?b.id:"g"+(++uid),
+      type:b.type==="etc"?"etc":(b.type==="notice"?"notice":((b.type==="photo"||b.type==="travel")?"photo":"general")),
       label:typeof b.label==="string"&&b.label?b.label.slice(0,40):fallbackLabel,
       desc:typeof b.desc==="string"?b.desc.slice(0,120):"",
       visibility:normalizeVisibility(b.visibility),
@@ -5249,22 +5439,65 @@ $("importFile").onchange=function(){
         var nb=cleanPostBoards(parsed.notice,"NOTICE");
         if(nb.length){noticeBoards=nb;ok=true}
       }
+      var importedTravel=[];
       if(Array.isArray(parsed.general)){
         var gb=cleanPostBoards(parsed.general,"게시판");
-        if(gb.length){generalBoards=gb;ok=true}
+        /* 이름에 '여행'이 들어간 일반 게시판도 사진 게시판으로 옮기고 글은 기록으로 유지합니다 */
+        generalBoards=gb.filter(function(b){
+          if(b.type==="photo"||String(b.label).indexOf("여행")>-1){importedTravel.push(b);return false}
+          return true;
+        });
+        if(gb.length)ok=true;
       }
-      if(parsed.travel&&typeof parsed.travel==="object"){
-        travelBoard.visibility=normalizeVisibility(parsed.travel.visibility);
-        travelBoard.allowedUsers=normalizeAllowedUsers(parsed.travel.allowedUsers);
+      var travelSrc=Array.isArray(parsed.travelBoards)&&parsed.travelBoards.length?parsed.travelBoards
+        :(parsed.travel&&typeof parsed.travel==="object"?[parsed.travel]:[]);
+      travelSrc.forEach(function(b){
+        if(b&&typeof b==="object")importedTravel.push({id:b.id,label:b.label,desc:b.desc,
+          visibility:b.visibility,allowedUsers:b.allowedUsers,travelVisMigrated:b.travelVisMigrated,posts:[]});
+      });
+      if(importedTravel.length){
+        var convertedPosts=[];
+        travelBoards=importedTravel.map(function(b,i){
+          var nb=ensureTravelBoard({id:(typeof b.id==="string"&&b.id)?b.id:"travel-"+(++uid),
+            type:"photo",label:typeof b.label==="string"&&b.label?b.label.slice(0,40):"여행 사진 게시판",
+            desc:typeof b.desc==="string"?b.desc.slice(0,120):"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
+            visibility:b.travelVisMigrated?normalizeVisibility(b.visibility):"members",
+            allowedUsers:normalizeAllowedUsers(b.allowedUsers),travelVisMigrated:true});
+          (b.posts||[]).forEach(function(p){
+            convertedPosts.push({id:"ph"+(++uid),boardId:nb.id,title:p.title||"(제목 없음)",
+              year:/^\d{4}/.test(p.date||"")?String(p.date).slice(0,4):"",date:p.date||"",
+              place:"",event:"",src:"",pos:"50% 50%",memo:p.body||""});
+          });
+          return nb;
+        });
+        currentTravelBoardId=travelBoards[0].id;travelBoard=travelBoards[0];
+        if(convertedPosts.length&&!Array.isArray(parsed.photos))photos=convertedPosts;
+        else if(convertedPosts.length)parsed._convertedTravelPosts=convertedPosts;
         ok=true;
       }
+      if(parsed.travelStorage&&typeof parsed.travelStorage.r2WorkerUrl==="string"
+        &&/^https:\/\//.test(parsed.travelStorage.r2WorkerUrl)){
+        r2WorkerUrl=parsed.travelStorage.r2WorkerUrl.replace(/\/+$/,"");ok=true;
+      }
       if(Array.isArray(parsed.photos)){
-        photos=parsed.photos.filter(function(x){return x&&typeof x==="object"&&validSrc(x.src)}).map(function(x){
-          return {id:"ph"+(++uid),title:typeof x.title==="string"?x.title:"(제목 없음)",
-            year:typeof x.year==="string"&&x.year?x.year:(typeof x.date==="string"?x.date.slice(0,4):""),date:typeof x.date==="string"?x.date:"",
+        photos=parsed.photos.filter(function(x){
+          return x&&typeof x==="object"&&(validSrc(x.src)||x.r2_key||x.storage_path||x.title)
+        }).map(function(x){
+          return {id:"ph"+(++uid),boardId:typeof x.boardId==="string"?x.boardId:travelBoards[0].id,
+            title:typeof x.title==="string"?x.title:"(제목 없음)",
+            year:typeof x.year==="string"&&x.year?x.year:(typeof x.date==="string"?x.date.slice(0,4):""),
+            date:typeof x.date==="string"?x.date:"",
             place:typeof x.place==="string"?x.place:"",event:typeof x.event==="string"?x.event:"",
-            src:x.src,pos:"50% 50%",memo:typeof x.memo==="string"?x.memo:""};
-        });
+            src:validSrc(x.src)?x.src:"",thumb_src:validSrc(x.thumb_src)?x.thumb_src:"",
+            storage_provider:typeof x.storage_provider==="string"?x.storage_provider:"",
+            storage_path:typeof x.storage_path==="string"?x.storage_path:"",
+            thumb_storage_path:typeof x.thumb_storage_path==="string"?x.thumb_storage_path:"",
+            r2_key:typeof x.r2_key==="string"?x.r2_key:"",
+            thumb_r2_key:typeof x.thumb_r2_key==="string"?x.thumb_r2_key:"",
+            size_bytes:Number(x.size_bytes)||0,thumb_size_bytes:Number(x.thumb_size_bytes)||0,
+            width:Number(x.width)||0,height:Number(x.height)||0,
+            pos:"50% 50%",memo:typeof x.memo==="string"?x.memo:""};
+        }).concat(parsed._convertedTravelPosts||[]);
         ok=true;
       }
       if(Array.isArray(parsed.deletedDefaultBanners))
@@ -5434,74 +5667,262 @@ function openPostForm(boardId,postId){
 }
 
 /* ===== 여행 사진 ===== */
+/* ===== 사진 자동 압축·업로드 (용량 대책) =====
+   원본을 그대로 올리지 않고 브라우저에서 긴 변 1920px·품질 82%로 줄인
+   본 사진과 긴 변 480px 썸네일을 만들어 올립니다. */
+var PHOTO_MAX_EDGE=1920,PHOTO_QUALITY=0.82,THUMB_MAX_EDGE=480,THUMB_QUALITY=0.75;
+function canvasToBlob(canvas,type,quality){
+  return new Promise(function(resolve){
+    if(canvas.toBlob)canvas.toBlob(function(b){resolve(b)},type,quality);
+    else resolve(null);
+  });
+}
+function loadImageBitmap(file){
+  if(window.createImageBitmap){
+    return createImageBitmap(file,{imageOrientation:"from-image"}).catch(function(){return createImageBitmap(file)});
+  }
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){URL.revokeObjectURL(url);resolve(img)};
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("사진을 읽지 못했어요"))};
+    img.src=url;
+  });
+}
+function encodeScaled(bitmap,maxEdge,quality){
+  var w=bitmap.width,h=bitmap.height,scale=Math.min(1,maxEdge/Math.max(w,h));
+  var cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+  var canvas=document.createElement("canvas");canvas.width=cw;canvas.height=ch;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cw,ch);
+  ctx.drawImage(bitmap,0,0,cw,ch);
+  return canvasToBlob(canvas,"image/webp",quality).then(function(blob){
+    if(blob&&blob.type==="image/webp")return {blob:blob,ext:"webp",width:cw,height:ch};
+    return canvasToBlob(canvas,"image/jpeg",quality).then(function(jb){
+      if(!jb)throw new Error("사진 압축에 실패했어요");
+      return {blob:jb,ext:"jpg",width:cw,height:ch};
+    });
+  });
+}
+function compressImageFile(file){
+  if(!file||!/^image\//.test(file.type||""))return Promise.reject(new Error("사진 파일만 올릴 수 있어요"));
+  if(/svg/.test(file.type))return Promise.reject(new Error("SVG 파일은 올릴 수 없어요 — JPG나 PNG로 바꿔주세요"));
+  return loadImageBitmap(file).then(function(bitmap){
+    return encodeScaled(bitmap,PHOTO_MAX_EDGE,PHOTO_QUALITY).then(function(main){
+      /* 이미 작은 사진은 품질을 한 번 더 낮춰 원본보다 커지지 않게 합니다 */
+      var mainJob=(main.blob.size>file.size&&file.size<2*1024*1024)
+        ? encodeScaled(bitmap,PHOTO_MAX_EDGE,0.65).then(function(m2){return m2.blob.size<main.blob.size?m2:main})
+        : Promise.resolve(main);
+      return mainJob.then(function(main2){
+        return encodeScaled(bitmap,THUMB_MAX_EDGE,THUMB_QUALITY).then(function(thumb){
+          if(bitmap.close)bitmap.close();
+          return {mainBlob:main2.blob,mainExt:main2.ext,width:main2.width,height:main2.height,
+            thumbBlob:thumb.blob,thumbExt:thumb.ext,thumbWidth:thumb.width,thumbHeight:thumb.height,
+            originalSize:file.size,mainSize:main2.blob.size,thumbSize:thumb.blob.size};
+        });
+      });
+    });
+  }).catch(function(err){
+    throw new Error("사진을 압축하지 못했어요 — HEIC 사진이면 JPG로 바꿔서 올려주세요 ("+(err&&err.message?err.message:err)+")");
+  });
+}
+function compressInfoText(prep){
+  var pct=prep.originalSize?Math.max(0,Math.round((1-prep.mainSize/prep.originalSize)*100)):0;
+  return "원본 <b>"+formatBytes(prep.originalSize)+"</b> → 압축 후 <b>"+formatBytes(prep.mainSize)+"</b>"
+    +" ("+prep.width+"×"+prep.height+", "+pct+"% 절감) · 목록 썸네일 "+formatBytes(prep.thumbSize)
+    +"<br>원본은 올리지 않고 압축본과 썸네일만 저장합니다.";
+}
+function uploadBlobSupabase(blob,path){
+  return sbClient.storage.from("photos").upload(path,blob,{upsert:false,contentType:blob.type}).then(function(res){
+    if(res.error)throw new Error(res.error.message||"Storage 업로드 실패");
+    var pub=sbClient.storage.from("photos").getPublicUrl(path);
+    return {path:path,url:pub.data.publicUrl};
+  });
+}
+/* R2 Worker 주소가 설정돼 있으면 R2 비공개 버킷으로, 아니면 기존 Supabase로 올립니다 */
+function uploadPhotoPrepared(prep,boardId){
+  if(r2WorkerUrl){
+    return sbAccessToken().then(function(token){
+      if(!token)throw new Error("관리자 로그인 후 업로드할 수 있습니다");
+      var fd=new FormData();
+      fd.append("file",prep.mainBlob,"photo."+prep.mainExt);
+      fd.append("thumb",prep.thumbBlob,"thumb."+prep.thumbExt);
+      fd.append("boardId",boardId||"travel-photos");
+      return fetch(r2WorkerUrl.replace(/\/+$/,"")+"/upload",{
+        method:"POST",headers:{Authorization:"Bearer "+token},body:fd});
+    }).then(function(res){
+      return res.json().catch(function(){return {}}).then(function(data){
+        if(!res.ok)throw new Error(data.error||("R2 업로드 실패 ("+res.status+") — 게시판관리에서 Worker 주소를 확인해주세요"));
+        return {storage_provider:"r2",src:"",thumb_src:"",storage_path:"",thumb_storage_path:"",
+          r2_key:data.key||"",thumb_r2_key:data.thumbKey||"",
+          size_bytes:data.size||prep.mainSize,thumb_size_bytes:data.thumbSize||prep.thumbSize,
+          width:prep.width,height:prep.height,original_size_bytes:prep.originalSize};
+      });
+    });
+  }
+  if(!sbClient||!isOwner)return Promise.reject(new Error("관리자 로그인 후 업로드할 수 있습니다"));
+  var base="photos/"+(boardId||"travel-photos")+"/"+Date.now()+"-"+sbUuid();
+  return uploadBlobSupabase(prep.mainBlob,base+"."+prep.mainExt).then(function(main){
+    return uploadBlobSupabase(prep.thumbBlob,base+"-thumb."+prep.thumbExt).then(function(thumb){
+      return {storage_provider:"supabase",src:"",thumb_src:"",
+        storage_path:main.path,thumb_storage_path:thumb.path,r2_key:"",thumb_r2_key:"",
+        size_bytes:prep.mainSize,thumb_size_bytes:prep.thumbSize,
+        width:prep.width,height:prep.height,original_size_bytes:prep.originalSize};
+    }).catch(function(err){
+      sbClient.storage.from("photos").remove([main.path]).then(function(){},function(){});
+      throw err;
+    });
+  });
+}
+function deletePhotoStorage(x){
+  if(!x)return;
+  if((x.storage_provider==="r2"||x.r2_key)&&r2WorkerUrl){
+    sbAccessToken().then(function(token){
+      if(!token)return;
+      fetch(r2WorkerUrl.replace(/\/+$/,"")+"/photo?key="+encodeURIComponent(x.r2_key||"")
+        +"&thumbKey="+encodeURIComponent(x.thumb_r2_key||""),
+        {method:"DELETE",headers:{Authorization:"Bearer "+token}}).catch(function(){});
+    });
+    return;
+  }
+  if(sbClient&&(x.storage_path||x.thumb_storage_path)){
+    var paths=[x.storage_path,x.thumb_storage_path].filter(Boolean);
+    sbClient.storage.from("photos").remove(paths).then(function(){},function(){});
+  }
+}
+
 function openPhotoDetail(id){
-  if(!canViewBoard(travelBoard)){toast("이 게시판은 볼 수 없어요");return}
   var x=photos.filter(function(v){return v.id===id})[0];if(!x)return;
+  if(!canViewBoard(travelBoardOf(x))){toast("이 게시판은 볼 수 없어요");return}
+  var hasImg=!!(x.src||x.r2_key||x.storage_path);
   openModal('<div class="mhead"><h3>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-    +'<img src="'+esc(imgSrc(x.src))+'" alt="'+esc(x.title)+'" style="width:100%;border-radius:12px;max-height:46dvh;object-fit:cover;object-position:'+esc(x.pos||"50% 50%")+'">'
-    +'<dl class="dgrid"><dt>연도</dt><dd>'+esc(x.year||"—")+'</dd><dt>날짜</dt><dd>'+esc(x.date||"—")+'</dd><dt>장소</dt><dd>'+esc(x.place||"—")+'</dd><dt>사건</dt><dd>'+esc(x.event||"—")+'</dd><dt>메모</dt><dd>'+esc(x.memo||"—")+'</dd></dl>'
+    +(hasImg?'<img data-photo-img="'+esc(x.id)+'" data-photo-kind="main" src="'+esc(photoStoredPrivate(x)?PHOTO_PLACEHOLDER:imgSrc(x.src))+'" alt="'+esc(x.title)+'" style="width:100%;border-radius:12px;max-height:46dvh;object-fit:cover;object-position:'+esc(x.pos||"50% 50%")+'">':"")
+    +'<dl class="dgrid"><dt>게시판</dt><dd>'+esc(travelBoardOf(x).label)+'</dd><dt>연도</dt><dd>'+esc(x.year||"—")+'</dd><dt>날짜</dt><dd>'+esc(x.date||"—")+'</dd><dt>장소</dt><dd>'+esc(x.place||"—")+'</dd><dt>사건</dt><dd>'+esc(x.event||"—")+'</dd><dt>메모</dt><dd>'+esc(x.memo||"—")+'</dd>'
+    +(Number(x.size_bytes)?'<dt>사진 용량</dt><dd>'+formatBytes(x.size_bytes)+(x.width?" ("+x.width+"×"+x.height+")":"")+'</dd>':"")
+    +'</dl>'
     +'<div class="mfoot"><button class="btn primary owner-only" id="phEdit">수정</button><button class="btn danger owner-only" id="phDel">삭제</button><button class="btn" data-act="close">닫기</button></div>');
   bindModalActs("");
+  hydratePhotoImages($("modal"));
   $("phEdit").onclick=function(){openPhotoForm(id)};
-  $("phDel").onclick=function(){if(!isOwner){openOwnerGate();return}var del=photos.filter(function(v){return v.id===id})[0];photos=photos.filter(function(v){return v.id!==id});if(del&&del.storage_path&&sbClient)sbClient.storage.from("photos").remove([del.storage_path]).then(function(){},function(){});closeModal();render();toast("사진을 삭제했어요")};
+  $("phDel").onclick=function(){if(!isOwner){openOwnerGate();return}
+    var del=photos.filter(function(v){return v.id===id})[0];
+    photos=photos.filter(function(v){return v.id!==id});
+    deletePhotoStorage(del);
+    closeModal();render();toast("사진을 삭제했어요")};
 }
 function openPhotoForm(id){
   if(!requireOwner(function(){openPhotoForm(id)}))return;
   var x=id?photos.filter(function(v){return v.id===id})[0]:null;
+  var curBoard=x?travelBoardOf(x):curTravelBoard();
   openModal('<div class="mhead"><h3>'+(x?"사진 수정":"사진 등록")+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
     +'<form id="photoForm"><div class="fgrid">'
     +'<label class="full">제목<input name="title" required value="'+esc(x?x.title:"")+'" placeholder="사진 제목"></label>'
-    +'<label>연도 (날짜에서 자동)<input name="year" inputmode="numeric" placeholder="날짜를 고르면 자동 입력" value="'+esc(x?x.year:"")+'"></label>'
+    +'<label>여행 게시판<select name="boardId">'
+    +travelBoards.map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===curBoard.id?" selected":"")+'>'+esc(b.label)+' (사진 게시판 · '+VISIBILITY[normalizeVisibility(b.visibility)].label+')</option>'}).join("")
+    +'</select></label>'
     +'<label>날짜<input name="date" type="date" required value="'+esc(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:"")+'"></label>'
+    +'<label>연도 (날짜에서 자동)<input name="year" inputmode="numeric" placeholder="날짜를 고르면 자동 입력" value="'+esc(x?x.year:"")+'"></label>'
     +'<label>장소<input name="place" required placeholder="예: 해안 마을" value="'+esc(x?x.place:"")+'"></label>'
     +'<label>사건<input name="event" required placeholder="예: 봄 여행" value="'+esc(x?x.event:"")+'"></label>'
-    +'<label class="full">사진 파일<input name="file" type="file" accept="image/*"></label>'
-    +'<label class="full">또는 이미지 URL<input name="url" placeholder="https://…" value="'+esc(x&&/^https:/.test(x.src)?x.src:"")+'"></label>'
+    +'<label class="full">사진 파일 (자동 압축)<input name="file" type="file" accept="image/*"></label>'
+    +'<div class="compress-info" id="photoCompressInfo" role="status"></div>'
+    +'<label class="full">또는 이미지 URL<input name="url" placeholder="https://…" value="'+esc(x&&/^https:/.test(x.src)&&!photoStoredPrivate(x)?x.src:"")+'"></label>'
     +'<label class="full">메모<textarea name="memo" rows="2">'+esc(x?x.memo:"")+'</textarea></label>'
-    +'</div><p style="color:var(--muted);font-size:12.5px">연도·날짜·장소·사건을 기록하면 사진 게시판에서 연도별·장소별·사건별·날짜순으로 자동 정리됩니다. 연도는 날짜에서 자동으로 채우고, 파일 사진은 Supabase Storage 버킷(photos)에 올라갑니다.</p>'
-    +'<div class="mfoot"><button class="btn brass" type="submit">'+(x?"수정 저장":"등록")+'</button><button class="btn" type="button" data-act="close">취소</button></div></form>');
+    +'</div><p style="color:var(--muted);font-size:12.5px">파일 사진은 올리기 전에 브라우저에서 긴 변 1920px·품질 82%로 자동 압축하고 목록용 썸네일(480px)을 따로 만듭니다. 원본은 저장하지 않습니다. '
+    +(r2WorkerUrl?"저장소는 Cloudflare R2 비공개 버킷이며, 권한이 있는 사람만 Worker를 통해 볼 수 있습니다."
+      :"저장소는 지금 Supabase입니다. 게시판관리에서 R2 Worker 주소를 넣으면 새 사진부터 Cloudflare R2 비공개 버킷에 저장됩니다.")
+    +' 이미지 URL로 넣은 사진은 압축되지 않고, 링크를 아는 사람이 볼 수 있으니 개인 사진은 파일로 올려주세요.</p>'
+    +'<div class="mfoot"><button class="btn brass" type="submit" id="photoSubmit">'+(x?"수정 저장":"등록")+'</button><button class="btn" type="button" data-act="close">취소</button></div></form>');
   bindModalActs("");
   var phDate=document.querySelector('#photoForm [name="date"]'),phYear=document.querySelector('#photoForm [name="year"]');
   if(phDate&&phYear)phDate.onchange=function(){if(phDate.value)phYear.value=phDate.value.slice(0,4)};
+  var fileInput=document.querySelector('#photoForm [name="file"]');
+  var info=$("photoCompressInfo"),prepared=null,preparedFile=null,compressJob=null;
+  function startCompress(file){
+    prepared=null;preparedFile=file;
+    info.className="compress-info show";
+    info.innerHTML="사진을 압축하는 중… 원본 <b>"+formatBytes(file.size)+"</b>";
+    compressJob=compressImageFile(file).then(function(prep){
+      if(preparedFile!==file)return prep;
+      prepared=prep;info.innerHTML=compressInfoText(prep);
+      return prep;
+    }).catch(function(err){
+      info.innerHTML="<b>압축 실패:</b> "+esc(err&&err.message?err.message:err);
+      throw err;
+    });
+    return compressJob;
+  }
+  if(fileInput)fileInput.onchange=function(){
+    var f=fileInput.files&&fileInput.files[0];
+    if(!f){prepared=null;preparedFile=null;info.className="compress-info";info.innerHTML="";return}
+    if(f.size>50*1024*1024){toast("사진이 50MB를 넘어요 — 더 작은 파일로 올려주세요");fileInput.value="";return}
+    startCompress(f).catch(function(){});
+  };
   $("photoForm").onsubmit=function(e){
     e.preventDefault();
     var fd=new FormData(this);
     var rec={title:String(fd.get("title")||"").trim(),year:String(fd.get("year")||"").trim(),
       date:String(fd.get("date")||""),place:String(fd.get("place")||"").trim(),
       event:String(fd.get("event")||"").trim(),memo:String(fd.get("memo")||"").trim(),
-      storage_path:x?(x.storage_path||""):""};
+      boardId:String(fd.get("boardId")||curBoard.id)};
     if(!rec.title)return;
     if(!rec.date||!rec.place||!rec.event){toast("날짜·장소·사건을 모두 기록해주세요 — 자동 정리의 기준입니다");return}
     if(rec.date)rec.year=rec.date.slice(0,4);
     var url=String(fd.get("url")||"").trim(),file=fd.get("file");
-    function save(src){
-      if(x){Object.assign(x,rec);if(src)x.src=src;delete x.ex;toast("사진을 수정했어요")}
-      else{rec.id="ph"+(++uid);rec.src=src||"assets/scenery-coast.webp";rec.pos="50% 50%";photos.unshift(rec);toast("사진을 등록했어요 — "+(rec.year||"")+"년 · "+rec.place+" · "+rec.event+" 그룹에 자동 정리됐어요")}
+    var submitBtn=$("photoSubmit");
+    function save(fields,prep){
+      if(fields)Object.keys(fields).forEach(function(k){rec[k]=fields[k]});
+      if(x){var old=Object.assign({},x);Object.assign(x,rec);delete x.ex;
+        if(fields&&(old.storage_path||old.r2_key))deletePhotoStorage(old);
+        toast("사진을 수정했어요"+(prep?" — "+formatBytes(prep.originalSize)+" → "+formatBytes(prep.mainSize):""))}
+      else{rec.id="ph"+(++uid);rec.pos="50% 50%";
+        if(!rec.src&&!rec.r2_key&&!rec.storage_path)rec.src="assets/scenery-coast.webp";
+        photos.unshift(rec);
+        toast("사진을 등록했어요"+(prep?" — "+formatBytes(prep.originalSize)+" → "+formatBytes(prep.mainSize)+"로 압축해 저장했어요":""))}
+      currentTravelBoardId=rec.boardId;
       closeModal();render();
     }
     if(file&&file.size){
-      if(file.size>20*1024*1024){toast("사진이 20MB를 넘어요 — 더 작은 파일로 올려주세요");return}
-      toast("사진을 Supabase Storage에 올리는 중…");
-      uploadImage(file,"photos").then(function(up){rec.storage_path=up.path;save(up.url)})
-        .catch(function(err){toast("사진 업로드 실패: "+(err&&err.message?err.message:err))});
+      if(file.size>50*1024*1024){toast("사진이 50MB를 넘어요 — 더 작은 파일로 올려주세요");return}
+      submitBtn.disabled=true;submitBtn.textContent="압축·업로드 중…";
+      var job=(prepared&&preparedFile===file)?Promise.resolve(prepared):startCompress(file);
+      job.then(function(prep){
+        var used=photoKnownBytes(photos)-(x?(Number(x.size_bytes)||0)+(Number(x.thumb_size_bytes)||0):0);
+        var incoming=prep.mainSize+prep.thumbSize;
+        if(used+incoming>PHOTO_USAGE_LIMIT||(r2UsageBytes!=null&&r2UsageBytes+incoming>PHOTO_USAGE_LIMIT)){
+          throw new Error("사진 용량이 9GB 한도에 닿아 업로드를 막았어요 — 게시판관리에서 사용량을 확인하고 오래된 사진을 정리해주세요");
+        }
+        if(used+incoming>PHOTO_USAGE_WARN)toast("사진 용량이 9GB 한도에 가까워요 — 게시판관리에서 사용량을 확인해주세요");
+        return uploadPhotoPrepared(prep,rec.boardId).then(function(fields){save(fields,prep)});
+      }).catch(function(err){
+        submitBtn.disabled=false;submitBtn.textContent=x?"수정 저장":"등록";
+        toast("사진 업로드 실패: "+(err&&err.message?err.message:err));
+      });
     }else if(url){
       if(!validSrc(url)){toast("이미지 URL은 https 주소만 쓸 수 있어요");return}
-      rec.storage_path="";
-      save(url);
-    }else save(x?x.src:"");
+      save({src:url,thumb_src:"",storage_provider:"url",storage_path:"",thumb_storage_path:"",
+        r2_key:"",thumb_r2_key:"",size_bytes:0,thumb_size_bytes:0});
+    }else if(x){
+      /* 파일·URL을 바꾸지 않으면 기존 저장 정보를 그대로 유지합니다 */
+      save({src:x.src||"",thumb_src:x.thumb_src||"",storage_provider:x.storage_provider||"",
+        storage_path:x.storage_path||"",thumb_storage_path:x.thumb_storage_path||"",
+        r2_key:x.r2_key||"",thumb_r2_key:x.thumb_r2_key||"",
+        size_bytes:Number(x.size_bytes)||0,thumb_size_bytes:Number(x.thumb_size_bytes)||0,
+        width:x.width||0,height:x.height||0,original_size_bytes:Number(x.original_size_bytes)||0});
+    }else save(null);
   };
 }
+
 $("addPhoto").onclick=function(){openPhotoForm()};
 Array.prototype.forEach.call(document.querySelectorAll("#groupSeg button"),function(el){
   el.onclick=function(){
     Array.prototype.forEach.call(document.querySelectorAll("#groupSeg button"),function(b){b.classList.remove("on")});
-    el.classList.add("on");photoState.group=el.getAttribute("data-group");renderPhotos();
+    el.classList.add("on");photoState.group=el.getAttribute("data-group");photoState.limit=24;renderPhotos();
   };
 });
-$("pq").addEventListener("input",function(){photoState.q=this.value.trim();renderPhotos()});
-$("pyear").onchange=function(){photoState.year=this.value;renderPhotos()};
-$("pplace").onchange=function(){photoState.place=this.value;renderPhotos()};
-$("pevent").onchange=function(){photoState.event=this.value;renderPhotos()};
+$("pq").addEventListener("input",function(){photoState.q=this.value.trim();photoState.limit=24;renderPhotos()});
+$("pyear").onchange=function(){photoState.year=this.value;photoState.limit=24;renderPhotos()};
+$("pplace").onchange=function(){photoState.place=this.value;photoState.limit=24;renderPhotos()};
+$("pevent").onchange=function(){photoState.event=this.value;photoState.limit=24;renderPhotos()};
 
 /* ===== 공개 범위 설정 UI (관리자 전용) ===== */
 function visOptions(cur){
@@ -5510,8 +5931,8 @@ function visOptions(cur){
   }).join("");
 }
 /* 폼 안 공개 범위 필드 (게임 추가·수정, 새 게시판 추가) */
-function visFormFields(obj){
-  var v=normalizeVisibility(obj&&obj.visibility);
+function visFormFields(obj,defaultVis){
+  var v=normalizeVisibility(obj?obj.visibility:(defaultVis||"public"));
   return '<label>공개 범위<select name="visibility" data-vis-form>'+visOptions(v)+'</select></label>'
     +'<label data-allowed-wrap'+(v==="members"?"":' style="display:none"')+'>허용 사용자 (권한자공개일 때)'
     +'<input name="allowedUsers" placeholder="이메일, 쉼표로 구분" value="'+esc(obj?normalizeAllowedUsers(obj.allowedUsers).join(", "):"")+'"></label>'
@@ -5531,7 +5952,7 @@ function visControls(spec,obj){
 }
 function visTarget(spec){
   var a=String(spec).split("|");
-  if(a[0]==="travel")return travelBoard;
+  if(a[0]==="travel")return travelBoards.filter(function(b){return b.id===a[1]})[0]||travelBoards[0];
   if(a[0]==="notice")return noticeBoards.filter(function(b){return b.id===a[1]})[0];
   if(a[0]==="general")return generalBoards.filter(function(b){return b.id===a[1]})[0];
   if(a[0]==="game")return games.filter(function(g){return g.id===a[1]})[0];
@@ -5997,8 +6418,39 @@ function openManager(){
     return '<div class="mgr-row"><span class="tag">고정</span><span style="flex:1;min-width:140px"><b>'+esc(b.label)+'</b> <span style="color:var(--muted);font-size:12.5px">'+b.posts.length+'개 글</span></span>'
       +visControls("notice|"+b.id,b)+'</div>';
   }).join("")
-  +'<div class="mgr-row"><span class="tag">고정</span><span style="flex:1;min-width:140px"><b>여행 사진 게시판</b> <span style="color:var(--muted);font-size:12.5px">'+photos.length+'장</span></span>'
-  +visControls("travel|travel",travelBoard)+'</div>';
+  +travelBoards.map(function(b){
+    var mine=boardPhotos(b);
+    return '<div class="mgr-row"><span class="tag gen">여행·사진</span>'
+      +'<input data-mgr-travel-name="'+esc(b.id)+'" value="'+esc(b.label)+'" aria-label="여행 게시판 이름">'
+      +'<span style="color:var(--muted);font-size:12.5px">사진 게시판 · '+mine.length+'장 · 약 '+formatBytes(photoKnownBytes(mine))+'</span>'
+      +visControls("travel|"+b.id,b)
+      +(travelBoards.length>1?'<button class="btn sm danger" data-mgr-travel-del="'+esc(b.id)+'">삭제</button>':"")
+      +'</div>';
+  }).join("")
+  +'<p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">여행 게시판은 모두 사진 게시판이고 기본 공개 범위는 <b>권한자공개</b>입니다. 권한자공개를 고르면 허용 이메일 입력칸이 나타납니다. 그 목록에 있는 로그인 사용자와 관리자만 목록·검색·홈 미리보기에서 사진을 볼 수 있습니다.</p>'
+  +'<div style="margin-top:10px"><button class="btn brass" type="button" id="mgrAddTravel">＋ 여행 게시판 추가 (사진·권한자공개)</button></div>';
+  var usageBytes=Math.max(photoKnownBytes(photos),r2UsageBytes||0);
+  var r2Section='<h4>여행 사진 저장소 (Cloudflare R2)</h4>'
+    +'<div class="vis-note" style="margin-top:0"><b>지금 저장소:</b> '
+    +(r2WorkerUrl?"Cloudflare R2 비공개 버킷 (새 사진은 R2로, 기존 Supabase 사진도 계속 보입니다)"
+      :"Supabase (R2 Worker 주소를 넣으면 새 사진부터 R2 비공개 버킷으로 저장됩니다)")
+    +'<br><b>사진 사용량:</b> '+esc(photoUsageText(photos))+' · 9GB 한도'
+    +'<br>사진은 올릴 때 긴 변 1920px·품질 82%로 자동 압축되고 썸네일이 따로 저장됩니다. 8GB를 넘으면 경고하고, 9GB에 닿으면 업로드를 막습니다.</div>'
+    +(usageBytes>=PHOTO_USAGE_WARN
+      ?'<div class="usage-warn">⚠ 사진 용량이 '+(usageBytes>=PHOTO_USAGE_LIMIT?"9GB 한도에 닿아 새 사진 업로드가 막혀 있습니다":"9GB 한도에 가까워지고 있습니다")+' — 오래된 사진을 정리해주세요.</div>':"")
+    +'<div class="import-row" style="margin-top:10px"><input type="url" id="r2WorkerUrlInput" placeholder="https://…workers.dev (R2 Worker 주소)" value="'+esc(r2WorkerUrl)+'" aria-label="R2 Worker 주소" style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--panel);font-size:13.5px">'
+    +'<button class="btn brass" type="button" id="r2Save">저장</button>'
+    +'<button class="btn" type="button" id="r2Test">연결 테스트</button>'
+    +'<button class="btn" type="button" id="r2Usage">R2 사용량 확인</button></div>'
+    +'<p id="r2Status" role="status" style="color:var(--muted);font-size:13px;margin:8px 0 0"></p>'
+    +'<details class="r2-guide"><summary>R2 설정 방법 (처음 한 번만, 쉬운 순서)</summary><ol>'
+    +'<li>같이 드린 <b>cloudflare-r2-설정안내.md</b> 파일을 열어 순서대로 따라 하세요. Worker 코드는 <b>cloudflare-r2-worker.js</b> 파일에 있습니다.</li>'
+    +'<li>Cloudflare에서 <b>R2 버킷</b>을 만들고(공개 액세스는 끈 상태로), <b>Worker</b>를 만들어 코드를 붙여넣습니다.</li>'
+    +'<li>Worker 설정에 버킷 연결(PHOTOS_BUCKET)과 Supabase 주소·키를 넣습니다. 비밀 키는 Worker에만 넣고 홈페이지나 GitHub에는 넣지 마세요.</li>'
+    +'<li>Worker 주소(…workers.dev)를 위 칸에 붙여넣고 <b>저장 → 연결 테스트</b>를 누르세요.</li>'
+    +'<li>여행 게시판에서 사진 한 장을 올려보고, 권한 없는 계정으로는 안 보이는지 확인하세요. 기존 Supabase 사진은 그대로 보입니다.</li>'
+    +'<li>기존 Supabase 사진까지 링크로 못 보게 하려면, 안내 파일의 순서대로 Supabase <b>Storage → photos 버킷</b>에 읽기 정책을 먼저 넣고 그다음 버킷을 비공개로 바꾸세요. 순서를 바꾸면 사진이 잠시 안 보일 수 있습니다.</li>'
+    +'</ol></details>';
   var dbRows=games.map(function(g){
     return '<p class="mgr-subhead">“'+esc(g.label)+'” 안의 DB 게시판'+(g.id===curGame.id?" (지금 열려 있는 게임)":"")+'</p>'
       +g.order.map(function(k){
@@ -6026,11 +6478,11 @@ function openManager(){
       +'<button class="btn sm danger" data-mgr-del="g|'+esc(b.id)+'">삭제</button></div>';
   }).join("");
   openModal('<div class="mhead"><h3>게시판관리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-    +'<p style="color:var(--muted);font-size:13.5px;margin:0 0 6px">관리자만 설정할 수 있는 화면입니다. 게임과 게시판 이름은 칸에서 바꾸면 바로 반영되고, 게임·게시판 추가와 삭제도 여기서 합니다. 우측 퀵링크 배너(내 게임·공식 홈페이지·인벤 등 외부 사이트 연결)도 여기서 추가·수정·삭제·순서 변경을 하며, 공식 홈페이지·인벤 기본 배너의 공개 범위와 삭제 설정도 저장됩니다. NOTICE와 여행 사진 게시판은 고정 게시판이며, 그 안의 글과 사진은 각 화면에서 등록·수정·삭제합니다.</p>'
+    +'<p style="color:var(--muted);font-size:13.5px;margin:0 0 6px">관리자만 설정할 수 있는 화면입니다. 게임과 게시판 이름은 칸에서 바꾸면 바로 반영되고, 게임·게시판 추가와 삭제도 여기서 합니다. 우측 퀵링크 배너(내 게임·공식 홈페이지·인벤 등 외부 사이트 연결)도 여기서 추가·수정·삭제·순서 변경을 하며, 공식 홈페이지·인벤 기본 배너의 공개 범위와 삭제 설정도 저장됩니다. NOTICE는 고정 게시판이고 여행 게시판은 모두 사진 게시판(기본 권한자공개)이며, 그 안의 글과 사진은 각 화면에서 등록·수정·삭제합니다.</p>'
     +'<h4>공개 범위 (게시판별 3단계)</h4>'
     +'<p style="color:var(--muted);font-size:12.5px;margin:0">아래 각 게시판 행의 선택 칸에서 공개 범위를 정합니다. 권한자공개를 고르면 허용 사용자 입력칸이 나타납니다.</p>'
     +visLegendHtml()
-    +'<h4>고정 게시판</h4>'+fixedRows
+    +'<h4>고정·여행 게시판</h4>'+fixedRows+r2Section
     +'<h4>게임</h4>'+gameRows
     +'<div style="margin-top:12px"><button class="btn brass" id="mgrAddGame">＋ 게임 추가</button></div>'
     +'<h4>퀵링크 배너 (게임 게시판 우측)</h4>'
@@ -6062,16 +6514,87 @@ function openManager(){
     +'<h4>새 게시판 추가</h4>'
     +'<form id="mgrForm"><div class="fgrid">'
     +'<label>게시판 이름<input name="label" required placeholder="예: 아이템 DB"></label>'
-    +'<label>종류<select name="type"><option value="db">데이터베이스형 (지금 게임 안)</option><option value="general">일반형</option><option value="etc">기타형</option></select></label>'
+    +'<label>종류<select name="type" id="mgrBoardType"><option value="db">데이터베이스형 (지금 게임 안)</option><option value="photo">여행 사진 게시판 (권한자공개 기본)</option><option value="general">일반형</option><option value="etc">기타형</option></select></label>'
     +'<label class="full">분류 (DB형만, 쉼표로 구분)<input name="cats" placeholder="예: 무기, 방어구, 소비품"></label>'
     +visFormFields(null)
     +'</div><div class="mfoot"><button class="btn brass" type="submit">게시판 추가</button><button class="btn" type="button" data-act="close">닫기</button></div></form>');
   bindModalActs("");
   bindVisFormFields();
+  var mgrType=$("mgrBoardType");
+  if(mgrType)mgrType.onchange=function(){
+    if(mgrType.value!=="photo")return;
+    var visSel=document.querySelector("#modal [data-vis-form]");
+    if(visSel){visSel.value="members";visSel.onchange&&visSel.onchange()}
+    toast("여행 게시판은 사진 게시판·권한자공개가 기본입니다");
+  };
+  var addTravel=$("mgrAddTravel");
+  if(addTravel)addTravel.onclick=function(){
+    var nb=ensureTravelBoard({id:"travel-"+(++uid),type:"photo",label:"새 여행 사진 게시판",
+      desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
+      visibility:"members",allowedUsers:[],travelVisMigrated:true});
+    travelBoards.push(nb);currentTravelBoardId=nb.id;
+    render();openManager();
+    toast("여행 사진 게시판을 만들었어요 — 이름과 허용 이메일을 정해주세요");
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mgr-travel-name]"),function(el){
+    el.onchange=function(){
+      var b=travelBoards.filter(function(x){return x.id===el.getAttribute("data-mgr-travel-name")})[0];
+      var name=el.value.trim();if(!b||!name)return;
+      b.label=name;render();toast("게시판 이름을 “"+name+"”(으)로 바꿨어요");
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mgr-travel-del]"),function(el){
+    el.onclick=function(){
+      var id=el.getAttribute("data-mgr-travel-del");
+      if(travelBoards.length<=1){toast("여행 게시판은 최소 1개가 필요해요");return}
+      boardPhotos({id:id}).forEach(deletePhotoStorage);
+      photos=photos.filter(function(x){return travelBoardOf(x).id!==id});
+      travelBoards=travelBoards.filter(function(b){return b.id!==id});
+      if(currentTravelBoardId===id)currentTravelBoardId=travelBoards[0].id;
+      render();openManager();toast("여행 게시판과 그 사진을 삭제했어요");
+    };
+  });
+  function r2Status(msg){var el=$("r2Status");if(el)el.textContent=msg}
+  var r2Save=$("r2Save");
+  if(r2Save)r2Save.onclick=function(){
+    var v=$("r2WorkerUrlInput").value.trim().replace(/\/+$/,"");
+    if(v&&!/^https:\/\//.test(v)&&!/^http:\/\/(localhost|127\.0\.0\.1)/.test(v)){
+      r2Status("Worker 주소는 https:// 로 시작해야 합니다.");return;
+    }
+    r2WorkerUrl=v;render();
+    r2Status(v?"저장했어요. 이제 새 사진은 R2 비공개 버킷에 저장됩니다. 연결 테스트를 눌러 확인하세요."
+      :"R2 설정을 지웠어요. 새 사진은 다시 Supabase에 저장되고, 이미 R2에 올린 사진은 주소를 다시 넣어야 보입니다.");
+    toast(v?"R2 Worker 주소를 저장했어요":"R2 설정을 지웠어요");
+  };
+  var r2Test=$("r2Test");
+  if(r2Test)r2Test.onclick=function(){
+    var v=$("r2WorkerUrlInput").value.trim().replace(/\/+$/,"");
+    if(!v){r2Status("먼저 Worker 주소를 입력해주세요.");return}
+    r2Status("연결을 확인하는 중…");
+    fetch(v+"/health").then(function(res){return res.json()}).then(function(d){
+      r2Status(d&&d.ok?"연결됐어요. 저장한 뒤 사진을 한 장 올려서 확인하세요.":"응답은 왔지만 Worker가 아닌 것 같아요. 주소를 확인해주세요.");
+    }).catch(function(){r2Status("연결하지 못했어요. Worker 주소와 배포 상태를 확인해주세요.")});
+  };
+  var r2UsageBtn=$("r2Usage");
+  if(r2UsageBtn)r2UsageBtn.onclick=function(){
+    if(!r2WorkerUrl){r2Status("먼저 Worker 주소를 저장해주세요.");return}
+    r2Status("R2 사용량을 확인하는 중…");
+    sbAccessToken().then(function(token){
+      return fetch(r2WorkerUrl.replace(/\/+$/,"")+"/usage",{headers:{Authorization:"Bearer "+token}});
+    }).then(function(res){
+      return res.json().then(function(d){
+        if(!res.ok)throw new Error(d.error||("확인 실패 ("+res.status+")"));
+        r2UsageBytes=Number(d.bytes)||0;
+        r2Status("R2 버킷 실제 사용량: "+formatBytes(r2UsageBytes)+" · 파일 "+(d.objects||0)+"개 · 무료 10GB 중 9GB에서 업로드 차단");
+        renderPhotos();
+      });
+    }).catch(function(err){r2Status("사용량을 확인하지 못했어요: "+(err&&err.message?err.message:err))});
+  };
   Array.prototype.forEach.call(document.querySelectorAll("#modal [data-vis]"),function(sel){
     sel.onchange=function(){
       var obj=visTarget(sel.getAttribute("data-vis"));if(!obj)return;
       obj.visibility=normalizeVisibility(sel.value);ensureVis(obj);
+      if(String(sel.getAttribute("data-vis")).indexOf("travel|")===0)obj.travelVisMigrated=true;
       var inp=document.querySelector('#modal [data-allowed="'+sel.getAttribute("data-vis")+'"]');
       if(inp)inp.style.display=obj.visibility==="members"?"":"none";
       render();
@@ -6157,6 +6680,16 @@ function openManager(){
     e.preventDefault();
     var fd=new FormData(this),label=String(fd.get("label")||"").trim(),type=fd.get("type");
     if(!label)return;
+    if(type==="photo"){
+      var nb=ensureTravelBoard({id:"travel-"+(++uid),type:"photo",label:label,
+        desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
+        visibility:normalizeVisibility(fd.get("visibility")||"members"),
+        allowedUsers:normalizeAllowedUsers(fd.get("allowedUsers")),travelVisMigrated:true});
+      travelBoards.push(nb);currentTravelBoardId=nb.id;
+      closeModal();render();
+      toast("“"+label+"” 여행 사진 게시판을 추가했어요 — 공개 범위: "+VISIBILITY[nb.visibility].label);
+      showView("travel");return;
+    }
     if(type==="db"){
       var id="board"+(++uid);makeCustomBoard(id);
       BOARDS[id].label=label;BOARDS[id].desc=label+" 데이터베이스";
@@ -6834,17 +7367,26 @@ function buildPayload(){
   }
   postBoardRows(noticeBoards);
   postBoardRows(generalBoards);
-  ensureVis(travelBoard);
-  boardsRows.push({id:ensureSbId(travelBoard),name:travelBoard.label,category:"photo",
-    visibility:dbVisibility(travelBoard.visibility),allowed_emails:travelBoard.allowedUsers,sort_order:0,
-    config:{localId:travelBoard.id,type:"photo",desc:travelBoard.desc||"",vis:normalizeVisibility(travelBoard.visibility)}});
+  travelBoards.forEach(function(b,bi){
+    ensureTravelBoard(b);
+    boardsRows.push({id:ensureSbId(b),name:b.label,category:"photo",
+      visibility:dbVisibility(b.visibility),allowed_emails:b.allowedUsers,sort_order:bi,
+      config:{localId:b.id,type:"photo",desc:b.desc||"",vis:normalizeVisibility(b.visibility),travelVisMigrated:true}});
+  });
   photos.forEach(function(x,xi){
+    var b=travelBoardOf(x);ensureTravelBoard(b);
     photosRows.push({id:ensureSbId(x),title:x.title||"",year:x.year||"",
       taken_on:/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:null,
       place:x.place||"",event:x.event||"",image_url:x.src||"",
       storage_path:x.storage_path||null,
-      visibility:dbVisibility(travelBoard.visibility),allowed_emails:travelBoard.allowedUsers,
-      data:{localId:x.id,memo:x.memo||"",pos:x.pos||"50% 50%",ex:x.ex?1:0,src:x.src||"",date:x.date||"",year:x.year||"",sort_order:xi,vis:normalizeVisibility(travelBoard.visibility)}});
+      visibility:dbVisibility(b.visibility),allowed_emails:b.allowedUsers,
+      data:{localId:x.id,boardId:b.id,memo:x.memo||"",pos:x.pos||"50% 50%",ex:x.ex?1:0,
+        src:x.src||"",thumb_src:x.thumb_src||"",date:x.date||"",year:x.year||"",sort_order:xi,
+        vis:normalizeVisibility(b.visibility),storage_provider:x.storage_provider||"",
+        thumb_storage_path:x.thumb_storage_path||"",r2_key:x.r2_key||"",thumb_r2_key:x.thumb_r2_key||"",
+        size_bytes:Number(x.size_bytes)||0,thumb_size_bytes:Number(x.thumb_size_bytes)||0,
+        width:Number(x.width)||0,height:Number(x.height)||0,
+        original_size_bytes:Number(x.original_size_bytes)||0}});
   });
   var bannerMeta={items:{},deletedDefaults:deletedDefaultBanners.slice(),
     hiddenDefaults:currentHiddenDefaultBanners()};
@@ -6861,6 +7403,7 @@ function buildPayload(){
   });
   return {games:gamesRows,boards:boardsRows,entries:entriesRows,photos:photosRows,banners:bannersRows,
     settings:[{key:"banner_meta",value:bannerMeta,visibility:"public",allowed_emails:[]},
+      {key:"travel_storage",value:{r2WorkerUrl:r2WorkerUrl||""},visibility:"public",allowed_emails:[]},
       {key:"ro_meta",value:{deleted:!!(roTombstone||roDeleted),
         deletedBoards:roDeletedBoards.slice()},visibility:"public",allowed_emails:[]}]};
 }
@@ -7032,6 +7575,10 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       bannerMetaValue=s.value;
       bannerMeta=s.value.items||{};
     }
+    if(s.key==="travel_storage"&&s.value&&typeof s.value==="object"){
+      r2WorkerUrl=typeof s.value.r2WorkerUrl==="string"&&/^https:\/\//.test(s.value.r2WorkerUrl)
+        ?s.value.r2WorkerUrl.replace(/\/+$/,""):"";
+    }
     if(s.key==="ro_meta"&&s.value&&typeof s.value==="object"){
       roTombstone=!!s.value.deleted;
       roDeletedBoards=Array.isArray(s.value.deletedBoards)
@@ -7059,7 +7606,7 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       visibility:"public",allowedUsers:[],boards:{},order:[],data:{}};
     newGames.push(dg);gameByLocal[dg.id]=dg;
   }
-  var newNotice=[],newGeneral=[],newTravel=null;
+  var newNotice=[],newGeneral=[],newTravelBoards=[],convertedTravelPhotos=[];
   boardsRows.slice().sort(function(a,b){
     function rank(r){
       var c=sbConfig(r);
@@ -7083,15 +7630,29 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
         desc:cfg.desc||"",visibility:visFromDb(br,cfg.vis),allowedUsers:sbAllowed(br),posts:posts});
       return;
     }
+    var isTravelBoard=cat==="photo"||cat==="travel"||cfg.type==="photo"||cfg.type==="travel"
+      ||((cat==="general"||cat==="etc")&&String(br.name||"").indexOf("여행")>-1);
+    if(isTravelBoard){
+      /* 여행 게시판은 모두 사진 게시판으로, 기존 글은 사진 기록으로 옮겨 유지합니다.
+         공개 범위를 아직 정한 적 없으면 권한자공개로 바꿉니다(관리자 로그인 시 DB에도 저장). */
+      var tb={id:cfg.localId||(newTravelBoards.length?"travel-"+String(br.id).slice(0,8):"travel-photos"),
+        sbId:br.id,type:"photo",label:br.name||"여행 사진 게시판",
+        desc:cfg.desc||"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
+        visibility:cfg.travelVisMigrated?visFromDb(br,cfg.vis):"members",
+        allowedUsers:sbAllowed(br),travelVisMigrated:!!cfg.travelVisMigrated};
+      if(cat!=="photo"||!cfg.travelVisMigrated)sbTravelMigrationPending=true;
+      ensureTravelBoard(tb);
+      newTravelBoards.push(tb);
+      posts.forEach(function(p){
+        convertedTravelPhotos.push({id:p.id,sbId:p.sbId,boardId:tb.id,title:p.title,
+          year:/^\d{4}/.test(p.date||"")?String(p.date).slice(0,4):"",date:p.date||"",
+          place:"",event:"",src:"",pos:"50% 50%",memo:p.body||"",ex:p.ex?1:0});
+      });
+      return;
+    }
     if(cat==="general"||cat==="etc"){
       newGeneral.push({id:cfg.localId||String(br.id),sbId:br.id,type:cat,label:br.name||"게시판",
         desc:cfg.desc||"",visibility:visFromDb(br,cfg.vis),allowedUsers:sbAllowed(br),posts:posts});
-      return;
-    }
-    if(cat==="photo"||cat==="travel"){
-      newTravel={id:cfg.localId||"travel-photos",sbId:br.id,type:"photo",label:br.name||"여행 사진 게시판",
-        desc:cfg.desc||"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
-        visibility:visFromDb(br,cfg.vis),allowedUsers:sbAllowed(br)};
       return;
     }
     /* DB 게시판 */
@@ -7258,18 +7819,29 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
   games=newGames;
   noticeBoards=newNotice.length?newNotice:[{id:"notice",type:"notice",label:"NOTICE",desc:"홈페이지 공지와 알림",visibility:"public",allowedUsers:[],posts:[]}];
   generalBoards=newGeneral;
-  travelBoard=newTravel||{id:"travel-photos",type:"photo",label:"여행 사진 게시판",
-    desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",visibility:"public",allowedUsers:[]};
+  travelBoards=newTravelBoards.length?newTravelBoards:[ensureTravelBoard({id:"travel-photos",type:"photo",
+    label:"여행 사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
+    visibility:"members",allowedUsers:[],travelVisMigrated:true})];
+  if(!travelBoards.some(function(b){return b.id===currentTravelBoardId}))
+    currentTravelBoardId=(travelBoards.filter(canViewBoard)[0]||travelBoards[0]).id;
+  travelBoard=curTravelBoard();
   photos=photosRows.map(function(pr){
     var d=(pr.data&&typeof pr.data==="object")?pr.data:{};
     var date=pr.taken_on?String(pr.taken_on).slice(0,10):(d.date||"");
-    return {id:d.localId||String(pr.id),sbId:pr.id,title:pr.title||"(제목 없음)",
+    return {id:d.localId||String(pr.id),sbId:pr.id,boardId:d.boardId||travelBoards[0].id,
+      title:pr.title||"(제목 없음)",
       year:pr.year!=null&&pr.year!==""?String(pr.year):(d.year||(date?date.slice(0,4):"")),
       date:date,place:pr.place||"",event:pr.event||"",
-      src:pr.image_url||d.src||"assets/scenery-coast.webp",
-      storage_path:pr.storage_path||"",pos:d.pos||"50% 50%",memo:d.memo||"",ex:d.ex?1:0,
+      src:pr.image_url||d.src||"",
+      thumb_src:d.thumb_src||"",storage_provider:d.storage_provider||(pr.storage_path?"supabase":""),
+      storage_path:pr.storage_path||"",thumb_storage_path:d.thumb_storage_path||"",
+      r2_key:d.r2_key||"",thumb_r2_key:d.thumb_r2_key||"",
+      size_bytes:Number(d.size_bytes)||0,thumb_size_bytes:Number(d.thumb_size_bytes)||0,
+      width:Number(d.width)||0,height:Number(d.height)||0,
+      original_size_bytes:Number(d.original_size_bytes)||0,
+      pos:d.pos||"50% 50%",memo:d.memo||"",ex:d.ex?1:0,
       visibility:visFromDb(pr,d.vis),allowedUsers:sbAllowed(pr)};
-  });
+  }).concat(convertedTravelPhotos);
   var remoteBanners=bannersRows.slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0)}).map(function(br){
     var meta=bannerMeta[br.id]||{};
     var target=String(br.link_target||"");
@@ -7363,6 +7935,11 @@ function loadRemote(){
         updateOwnerUI();
       }finally{sbApplying=false}
       updateSbNotice();
+      /* 여행 게시판 권한자공개 전환을 관리자 로그인 상태에서 DB에도 저장합니다 */
+      if(sbTravelMigrationPending&&isOwner&&sbSeeded){
+        sbTravelMigrationPending=false;
+        setTimeout(function(){pushAll(true,true)},300);
+      }
       return true;
     })
     .catch(function(err){
@@ -7423,13 +8000,11 @@ function initSupabase(retry){
 }
 function uploadImage(file,folder){
   if(!sbClient||!isOwner)return Promise.reject(new Error("관리자 로그인 후 업로드할 수 있습니다"));
-  var ext=(String(file.name||"").split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-  if(ext.length>5)ext="jpg";
-  var path=folder+"/"+Date.now()+"-"+sbUuid()+"."+ext;
-  return sbClient.storage.from("photos").upload(path,file,{upsert:false}).then(function(res){
-    if(res.error)throw new Error(res.error.message||"Storage 업로드 실패");
-    var pub=sbClient.storage.from("photos").getPublicUrl(path);
-    return {url:pub.data.publicUrl,path:path};
+  return compressImageFile(file).then(function(prep){
+    var path=folder+"/"+Date.now()+"-"+sbUuid()+"."+prep.mainExt;
+    return uploadBlobSupabase(prep.mainBlob,path).then(function(up){
+      return {url:up.url,path:up.path,size:prep.mainSize,originalSize:prep.originalSize};
+    });
   });
 }
 function requireOwner(after){
