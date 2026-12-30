@@ -1245,7 +1245,7 @@ var JOY_VIEW={
     body:[["description","설명","para"]],
     searchExtra:["preferred_skills"]},
   equipment:{catKey:"part",catLabel:"부위",
-    cols:[["name","장비품명","name"],["part","부위","pill"],["classification","분류"],["attack_power","공격력","num"],["defense_power","방어력","num"],["durability","내구도","num"]],
+    cols:[["name","장비품명","name"],["part","부위","pill"],["skills","부스팅 스킬"],["attack_power","공격력","num"],["defense_power","방어력","num"],["durability","내구도","num"]],
     filters:[["part","부위"],["classification","분류"]],
     detail:[["classification","분류"],["attack_power","공격력"],["defense_power","방어력"],["durability","내구도"],["attire","복장"],["disguise","변장"],["skills","부스팅 스킬"],["use_effect","사용 효과"],["equipped_effect","장비 효과"],["requirements","착용 조건"]],
     body:[["description","설명","para"]],
@@ -1271,7 +1271,7 @@ var JOY_VIEW={
   ship:{catKey:"purpose",catLabel:"용도",
     cols:[["name","선박명","name"],["shipClass","분류","pill"],["shipLevels","필요 레벨"],["shipDurability","내구","num"],["shipCargo","적재","num"]],
     filters:[["purpose","용도"],["size","크기"],["propulsion","추진"]],
-    detail:[["shipClass","분류"],["required_levels","필요 레벨"],["base_material","기본 재료"],["upgrade_count","강화 횟수"],["build_info","건조 기간"],["base_performance","기본 성능"],["capacity","수용 능력"],["improvement_limit","개조 한계"],["ship_parts","선박 부품"],["ship_skills","선박 스킬"],["ship_deco","선박 장식"],["special_build_cities","특별 건조 도시"],["standard_build_cities","일반 건조 도시"]],
+    detail:[["shipClass","분류"],["extraname","추가 이름"],["required_levels","필요 레벨"],["base_material","기본 재료"],["upgrade_count","강화 횟수"],["build_info","건조 기간"],["base_performance","기본 성능"],["capacity","수용 능력"],["improvement_limit","개조 한계"],["ship_parts","선박 부품"],["ship_skills","선박 스킬"],["ship_deco","선박 장식"],["special_build_cities","특별 건조 도시"],["standard_build_cities","일반 건조 도시"]],
     body:[["description","설명","para"]],
     searchExtra:["ship_skills"]},
   skill:{catKey:"type",catLabel:"종류",
@@ -1283,7 +1283,7 @@ var JOY_VIEW={
   city:{catKey:"region",catLabel:"지역",
     cols:[["name","도시명","name"],["region","지역","pill"],["sea_area","해역"],["category","분류"],["culture","문화권","ctr"],["language","언어","ctr"]],
     filters:[["region","지역"],["category","분류"],["sea_area","해역"]],
-    detail:[["region","지역"],["sea_area","해역"],["culture","문화권"],["language","언어"],["category","분류"],["port_enter_permission","입항 허가"],["entry_point","진입 지점"],["facility","시설"],["flag_quest_id","깃발 퀘스트"],["investment_amount","투자 금액"],["investment_reward","투자 보상"],["transaction_amount","거래 금액"],["transaction_reward","거래 보상"],["fishing","낚시"]],
+    detail:[["region","지역"],["sea_area","해역"],["culture","문화권"],["language","언어"],["category","분류"],["port_enter_permission","입항 허가"],["entry_point","진입 지점"],["facility","시설"],["city_coordinates","좌표"],["flag_quest_id","깃발 퀘스트"],["investment_amount","투자 금액"],["investment_reward","투자 보상"],["transaction_amount","거래 금액"],["transaction_reward","거래 보상"],["fishing","낚시"]],
     body:[["description","설명","para"]],
     searchExtra:["facility"]},
   wiki:{catKey:"cat",catLabel:"분류",
@@ -1314,7 +1314,7 @@ var joyPrepared=(typeof WeakSet!=="undefined")?new WeakSet():null;
 var joyIndexCache=null;
 function joyBaseKey(b){
   if(!b)return "";
-  var k=b.baseKey||"";
+  var k=String(b.baseKey||"").replace(/^uwo-/,"");
   if(JOY_KEY_ALIAS[k])return JOY_KEY_ALIAS[k];
   if(JOY_VIEW[k])return k;
   var label=String(b.label||"").replace(/\s*·\s*비공개 백업\s*$/,"").trim();
@@ -1323,12 +1323,63 @@ function joyBaseKey(b){
     "스킬":"skill","도시":"city","위키":"wiki"};
   return byLabel[label]||k;
 }
-function joySpecFor(b){return (b&&b.imported)?(JOY_VIEW[joyBaseKey(b)]||null):null}
+function joySpecFor(b){
+  if(!b)return null;
+  if(b._joySpec)return b._joySpec;
+  var spec=JOY_VIEW[joyBaseKey(b)]||null;
+  if(!spec)return null;
+  /* 가져온 게시판 표시(imported)가 빠져 있어도, 항목에 원본 fields가
+     들어 있으면 조이식 표·상세로 보여줍니다. 그래야 영문 키와 JSON
+     문자열이 화면에 새지 않습니다. */
+  var isBackup=!!b.imported||/비공개 백업/.test(String(b.label||""));
+  if(!isBackup&&typeof curGame!=="undefined"&&curGame&&curGame.boards){
+    var keys=Object.keys(curGame.boards);
+    for(var i=0;i<keys.length;i++){
+      if(curGame.boards[keys[i]]===b){
+        isBackup=(curGame.data[keys[i]]||[]).some(function(r){return r&&r.fields&&typeof r.fields==="object"});
+        break;
+      }
+    }
+  }
+  if(!isBackup)return null;
+  b._joySpec=spec;
+  return spec;
+}
+function joyRepairJson(s){
+  /* 원본 자료에는 따옴표·쉼표가 깨진 JSON 문자열이 섞여 있습니다.
+     그대로 화면에 내보내지 않도록 고쳐서 파싱합니다. */
+  var t=String(s);
+  t=t.replace(/\]\s*\[/g,",");
+  t=t.replace(/"name"\s*:\s*"([^"]*?),\s*"value"/g,'"name":"$1","value"');
+  t=t.replace(/"(\d+)"\s*,\s*(\d+)(?=\s*[}\]])/g,'"$1":$2');
+  t=t.replace(/:\s*"(\d+)(?=\s*[,}\]])/g,":$1");
+  t=t.replace(/:\s*(\d+)"(?=\s*[,}\]])/g,":$1");
+  t=t.replace(/:\s*(\d{1,3}(?:,\d{3})+)(?=\s*[}\]])/g,function(m,n){return ":"+n.replace(/,/g,"")});
+  t=t.replace(/"value"\s*:\s*(\d+)\s*,\s*(\d+)(?=\s*[}\]])/g,'"value":"$1, $2"');
+  t=t.replace(/"value"\s*:\s*([^,}\]]+?)(?=\s*[,}\]])/g,function(m,token){
+    token=token.trim();
+    if(/^-?\d+(\.\d+)?$/.test(token)||token.charAt(0)==='"')return m;
+    return '"value":'+JSON.stringify(token.replace(/"$/,""));
+  });
+  t=t.replace(/"value"\s*:\s*"([^"]*)"\s*,\s*([^",}\]]+)"\s*}/g,function(m,a,b){
+    return '"value":'+JSON.stringify(a+", "+b.trim())+"}";
+  });
+  var openB=(t.match(/\{/g)||[]).length,closeB=(t.match(/\}/g)||[]).length;
+  if(openB>closeB){
+    var add="";for(var i=0;i<openB-closeB;i++)add+="}";
+    t=/\]\s*$/.test(t)?t.replace(/\](\s*)$/,add+"]$1"):t+add;
+  }
+  var openA=(t.match(/\[/g)||[]).length,closeA=(t.match(/\]/g)||[]).length;
+  if(openA>closeA){for(var j=0;j<openA-closeA;j++)t+="]"}
+  return t;
+}
 function joyParse(v){
   if(typeof v!=="string")return v;
   var s=v.trim();
   if((s.charAt(0)==="{"&&s.charAt(s.length-1)==="}")||(s.charAt(0)==="["&&s.charAt(s.length-1)==="]")){
-    try{return JSON.parse(s)}catch(e){return v}
+    try{return JSON.parse(s)}catch(e){
+      try{return JSON.parse(joyRepairJson(s))}catch(e2){return v}
+    }
   }
   return v;
 }
@@ -1404,6 +1455,11 @@ function joyFormat(baseKey,row,field){
     var c=joyParse(row&&row.fields?row.fields.category:null);
     if(c&&typeof c==="object")return joyTextPart([c.purpose,c.size,c.propulsion].filter(Boolean).join(" · "));
     return joyTextPart(c||"");
+  }
+  if(field==="city_coordinates"){
+    var cx=row&&row.fields?row.fields.city_coord_x:null,cy=row&&row.fields?row.fields.city_coord_y:null;
+    return (cx!=null&&cx!==""&&cy!=null&&cy!=="")
+      ?joyTextPart("("+joyNumText(cx)+", "+joyNumText(cy)+")"):{text:"",html:""};
   }
   if(field==="chartDest"){
     var dest=joyFormat(baseKey,row,"destination");
@@ -1497,6 +1553,8 @@ function joyFormat(baseKey,row,field){
   /* 분류 칸에 다른 정보가 섞인 소수 항목은 기타로 정리 */
   if(field==="classification"&&baseKey==="equipment"&&typeof v==="string"&&(v.length>20||v.indexOf("|")>-1))
     return joyTextPart("기타");
+  if(field==="classification"&&typeof v==="string")
+    return joyTextPart(v.replace(/\s*>\s*/g," › "));
   /* {아이템ID: 개수} / {스킬ID: 랭크} */
   var isCountDict=(field==="required_items"||field==="reward_items"||field==="reward_item");
   var isRankDict=(field==="skills"&&baseKey==="quest")||field==="additional_skills";
@@ -1529,7 +1587,7 @@ function joyFormat(baseKey,row,field){
       }
       if((field==="success"||field==="greatsuccess"||field==="failure")&&Number(val)===0)return null;
       var suffix="";
-      if(val!=null&&val!==""){
+      if(val!=null&&val!==""&&val!=="?"){
         if(field==="required_Skill")suffix=" 랭크 "+joyNumText(val);
         else if(field==="skills"&&baseKey==="equipment")suffix=" +"+joyNumText(val);
         else if(field==="ingredients"||field==="success"||field==="greatsuccess"||field==="failure")
@@ -1571,6 +1629,17 @@ function joyFormat(baseKey,row,field){
   }
   var s=String(v).trim();
   if(s==="None"||s==="null")return {text:"",html:""};
+  /* 끝내 파싱되지 않은 JSON 문자열은 원문 그대로 내보내지 않습니다.
+     이름만 건져 보여주고, 건질 게 없으면 칸 자체를 숨깁니다. */
+  if(/^[\[{]/.test(s)&&/"\w+"\s*:/.test(s)){
+    var names=[],nm,re=/"name"\s*:\s*"([^"]+)"/g;
+    while((nm=re.exec(s))!==null)names.push(nm[1]);
+    if(names.length)return joyJoinParts(names.map(function(n){return joyTextPart(n)}));
+    var kvs=[],kv,kre=/"([가-힣][^"]*)"\s*:\s*"?([\d,]+)"?/g;
+    while((kv=kre.exec(s))!==null)kvs.push(kv[1]+" "+joyNumText(kv[2]));
+    if(kvs.length)return joyJoinParts(kvs.map(function(n){return joyTextPart(n)}));
+    return {text:"",html:""};
+  }
   if(JOY_MONEY[field]&&/^[\d,]+$/.test(s))s=joyNumText(s)+"두캇";
   return {text:s,html:esc(s).replace(/\n/g,"<br>")};
 }
@@ -2462,11 +2531,22 @@ function detailBodyHtml(text,mode){
 function openDetail(id){
   if(!canViewBoard(curGame)||!canViewBoard(BOARDS[state.board])){toast("🔒 잠긴 게시판이에요");return}
   var b=BOARDS[state.board];
-  var spec=joyPrepareBoard(b);
   var r=data[state.board].filter(function(x){return x.id===id})[0];if(!r)return;
+  var spec=joyPrepareBoard(b);
+  var base=joyBaseKey(b);
+  if(!spec&&r.fields&&typeof r.fields==="object"){
+    /* 게시판 표시가 어긋나 있어도 항목 자체의 출처로 분류를 알아내
+       조이식 상세로 보여줍니다. 원본 자료·영문 키·JSON은 내보내지 않습니다. */
+    var byType={"퀘스트":"quest","발견물":"discovery","침몰선":"wreck","보물지도":"chart",
+      "직업":"job","장비품":"equipment","교역품":"trade","소비품":"consumable",
+      "레시피":"recipe","선박":"ship","스킬":"skill","도시":"city"};
+    var derived=JOY_KEY_ALIAS[r.sourceCategory]||r.sourceCategory
+      ||byType[r.fields.type]||base;
+    if(JOY_VIEW[derived]){base=derived;spec=JOY_VIEW[derived]}
+  }
+  var isBackup=!!b.imported||!!spec;
   var dl="",extra="";
   if(spec){
-    var base=joyBaseKey(b);
     dl=spec.detail.map(function(pair){
       var field=pair[0],label=pair[1];
       var formatted=(field==="shipClass")
@@ -2488,9 +2568,10 @@ function openDetail(id){
   }else{
     dl=b.fields.filter(function(f){
       return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"
-        &&(f[0]==="status"||String(r[f[0]]||"").trim()!=="");
+        &&/[가-힣]/.test(String(f[1]||""))
+        &&(f[0]==="status"||scalarText(r[f[0]]).trim()!=="");
     }).map(function(f){
-      var v=r[f[0]]||"";
+      var v=f[0]==="status"?(r[f[0]]||""):scalarText(r[f[0]]);
       if(f[0]==="status")v='<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>";
       else if(f[0]==="cond"||f[0]==="preDisc"||f[0]==="related")v=linkedValue(v);
       else v=esc(v);
@@ -2516,19 +2597,17 @@ function openDetail(id){
   if(r.sourceUrl&&/^https:\/\//.test(r.sourceUrl)){
     orig='<div class="orig-box"><span>댓글은 이곳에 두지 않습니다. 원문에서 확인하세요.</span><span class="sp"></span>'
       +'<a class="btn primary" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer">원문에서 댓글 보기 ↗</a></div>';
-  }else if(isOwner&&!b.imported){
+  }else if(isOwner&&!isBackup){
     orig='<div class="orig-box"><span>원문 링크가 아직 없습니다. 수정에서 원문 URL을 넣으면 “원문에서 댓글 보기” 링크가 생깁니다.</span></div>';
   }
   var list=filtered(),idx=list.map(function(x){return x.id}).indexOf(r.id);
   var prev=idx>0?list[idx-1]:null,next=(idx>-1&&idx<list.length-1)?list[idx+1]:null;
-  var catText=spec?rowValue(b,r,spec.catKey):(r.cat||"");
+  var catText=spec?joyValueByKey(base,r,spec.catKey):(r.cat||"");
   var pills='<span class="tag db">'+esc((b.group?b.group+" · ":"")+b.label.replace(/\s*·\s*비공개 백업\s*$/,""))+"</span>"
     +(catText?' <span class="cat-pill">'+esc(catText)+"</span>":"")
-    +(spec&&r.fields&&r.fields.difficulty!=null&&String(r.fields.difficulty)!=="0"
-      ?' <span class="cat-pill">난이도 '+esc(r.fields.difficulty)+"</span>":"")
     +(!spec&&r.feature?' <span class="cat-pill">'+esc(r.feature)+"</span>":"")
     +(!spec&&r.boost?' <span class="cat-pill">'+esc(r.boost)+(r.boostVal?" "+esc(r.boostVal):"")+" 부스팅</span>":"")
-    +(b.imported?' <span class="vis-badge private">🔒 비공개 백업</span>':"");
+    +(isBackup?' <span class="vis-badge private">🔒 비공개 백업</span>':"");
   openModal('<p class="detail-crumb">'+esc(b.group?b.group+" › ":"")+'<b>'+esc(b.label)+"</b>"
       +(catText?" › "+esc(catText):"")+"</p>"
     +'<div class="mhead"><h3 class="detail-title">'+esc(r.name)
@@ -2540,7 +2619,7 @@ function openDetail(id){
     +'<div class="mfoot">'
     +(prev?'<button class="btn" data-nav-id="'+esc(prev.id)+'">‹ 이전</button>':"")
     +(next?'<button class="btn" data-nav-id="'+esc(next.id)+'">다음 ›</button>':"")
-    +(b.imported?'<span style="color:var(--muted);font-size:12.5px;align-self:center">비공개 백업 항목이라 여기서 수정·삭제하지 않습니다.</span>'
+    +(isBackup?'<span style="color:var(--muted);font-size:12.5px;align-self:center">비공개 백업 항목이라 여기서 수정·삭제하지 않습니다.</span>'
       :'<button class="btn brass owner-only" data-act="toggle-done">'+(r.status==="완료"?"완료 취소":"완료로 체크")+'</button>'
       +'<button class="btn primary owner-only" data-act="edit">수정</button>'
       +'<button class="btn owner-only" data-act="dup">복제</button>'
@@ -3688,8 +3767,22 @@ var SB_LABEL_KEYS={"퀘스트":"quest","발견물":"discovery","침몰선":"wrec
   "NPC":"npc","도시":"city","해역":"sea","선박빌더":"shipbuilder","위키":"wiki"};
 function scalarText(v){
   if(v==null)return "";
+  if(typeof v==="string"){
+    var parsed=joyParse(v);
+    if(parsed!==v)return scalarText(parsed);
+    if(/^\s*[\[{]/.test(v)&&/"\w+"\s*:/.test(v))return "";
+    return v;
+  }
   if(Array.isArray(v))return v.map(scalarText).filter(Boolean).join(", ");
-  if(typeof v==="object")return Object.keys(v).map(function(k){return k+": "+scalarText(v[k])}).join(" · ");
+  if(typeof v==="object"){
+    if(v.name!=null)return String(v.name)+(v.value!=null&&v.value!==""&&v.value!=="?"?" "+v.value:"");
+    if(v.type!=null&&v.content!=null)return String(v.type)+" "+v.content;
+    return Object.keys(v).filter(function(k){return /[가-힣]/.test(k)||JOY_DICT_LABELS[k]})
+      .map(function(k){
+        var val=scalarText(v[k]);
+        return val?(JOY_DICT_LABELS[k]||k)+" "+val:"";
+      }).filter(Boolean).join(", ");
+  }
   return String(v);
 }
 function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRows,settingsRows){
@@ -3742,11 +3835,16 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       return;
     }
     /* DB 게시판 */
-    var baseKey=cfg.key||cfg.localId||SB_LABEL_KEYS[br.name]||("board-"+String(br.id).slice(0,8));
+    var rawName=String(br.name||"").replace(/\s*·\s*비공개 백업\s*$/,"").trim();
+    var baseKey=cfg.key||cfg.localId||cfg.sourcePath||SB_LABEL_KEYS[rawName]||("board-"+String(br.id).slice(0,8));
+    baseKey=String(baseKey).replace(/^uwo-/,"");
     baseKey=JOY_KEY_ALIAS[baseKey]||baseKey;
     var key=baseKey;
     var g=gameByLocal[cfg.gameLocalId]||gameBySb[cfg.gameId]||newGames[0];
-    var isImported=!!cfg.imported||cat.indexOf("game:")===0||String(br.id).indexOf("uwo-")===0;
+    var hasFields=(entriesByBoard[br.id]||[]).some(function(e){
+      return e.data&&typeof e.data==="object"&&(e.data.fields||e.data.source)});
+    var isImported=!!cfg.imported||!!cfg.source||!!cfg.sourcePath||cat.indexOf("game:")===0
+      ||String(br.id).indexOf("uwo-")===0||/비공개 백업/.test(String(br.name||""))||hasFields;
     var isDup=!!g.boards[key];
     if(isDup)key=key+"-"+String(br.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,12);
     var def=BOARD_TEMPLATES[baseKey]?clone(BOARD_TEMPLATES[baseKey]):genericBoardDef(br.name||"기록 DB");
@@ -3772,12 +3870,12 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       if(Array.isArray(cfg.schema)&&cfg.schema.length)def.schema=cfg.schema;
     }
     if(isImported){
-      def.label=(br.name||def.label)+(isDup?" · 비공개 백업":"");
+      def.label=(rawName||def.label)+(isDup?" · 비공개 백업":"");
       def.desc=cfg.desc||"비공개 개인 백업 게시판입니다. 댓글은 각 항목의 원문 링크에서 확인하세요.";
       if(cfg.group)def.group=cfg.group;
       else if(!def.group&&IMPORT_GROUPS[baseKey])def.group=IMPORT_GROUPS[baseKey];
       if(Array.isArray(cfg.cats)&&cfg.cats.length)def.cats=cfg.cats.filter(function(c){return typeof c==="string"});
-      var pairOk=function(a){return Array.isArray(a)&&a.length&&a.every(function(p){return Array.isArray(p)&&typeof p[0]==="string"&&typeof p[1]==="string"})};
+      var pairOk=function(a){return Array.isArray(a)&&a.length&&a.every(function(p){return Array.isArray(p)&&typeof p[0]==="string"&&typeof p[1]==="string"&&/[가-힣]/.test(p[1])})};
       if(pairOk(cfg.filters))def.filters=cfg.filters;
       if(pairOk(cfg.cols))def.cols=cfg.cols;
       if(pairOk(cfg.fields))def.fields=cfg.fields;
