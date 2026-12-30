@@ -609,8 +609,8 @@ table.joy-kind tbody tr:hover{background:none}
       <button data-view="general">일반</button>
       <button data-view="travel">여행</button>
       <button data-view="game">게임</button>
-      <button class="mgr-open" id="mgrNav">🔒 게시판관리</button>
-      <button id="ownerLock" class="owner-only" title="Supabase 로그아웃">로그아웃</button>
+      <button class="mgr-open" id="mgrNav">🔒 로그인</button>
+      <button id="ownerLock" class="owner-only" title="로그아웃">로그아웃</button>
     </nav>
   </div>
 </header>
@@ -634,7 +634,7 @@ table.joy-kind tbody tr:hover{background:none}
       <div class="jlist" id="homeNotice"></div>
     </section>
     <section aria-labelledby="home-photo-h">
-      <div class="sec-head"><h2 id="home-photo-h">사진 게시판</h2><p>여행 사진을 연도·날짜·장소·사건으로 기록하고 자동으로 정리합니다.</p>
+      <div class="sec-head"><h2 id="home-photo-h">사진 게시판</h2><p>연도·날짜·장소·사건별로 정리된 여행 사진입니다.</p>
         <span style="flex:1"></span><button class="btn" data-view="travel">사진 전체 보기</button></div>
       <div class="rule"></div>
       <div id="homePhotos"></div>
@@ -666,7 +666,7 @@ table.joy-kind tbody tr:hover{background:none}
       <button data-view="home">홈</button><span aria-hidden="true">›</span><span class="cur">일반</span>
     </nav>
     <div class="view-head">
-      <div><h1>일반</h1><p>일상 기록과 메모를 글 게시판으로 운영합니다. 글쓰기와 게시판 설정은 관리자만 할 수 있습니다.</p></div>
+      <div><h1>일반</h1><p>일상 기록과 메모를 모아 보는 게시판입니다. 제목·본문으로 검색할 수 있어요.</p></div>
     </div>
     <section style="padding-top:16px" aria-label="일반 게시판 목록">
       <div id="generalBoards"></div>
@@ -681,7 +681,7 @@ table.joy-kind tbody tr:hover{background:none}
       <button data-view="home">홈</button><span aria-hidden="true">›</span><span class="cur">여행 · 사진 게시판</span>
     </nav>
     <div class="view-head">
-      <div><h1>여행 사진 게시판 <span id="travelVis"></span></h1><p>사진마다 <b>연도 · 날짜 · 장소 · 사건</b>을 기록하는 게시판입니다. 등록하면 연도별 · 장소별 · 사건별 · 날짜순으로 자동으로 묶어서 정리하고, 아래 필터로 바로 걸러볼 수 있습니다.</p></div>
+      <div><h1>여행 사진 게시판 <span id="travelVis"></span></h1><p><b>연도 · 날짜 · 장소 · 사건</b>별로 정리된 여행 사진입니다. 아래 필터와 검색으로 원하는 사진을 찾아보세요.</p></div>
       <span class="sp"></span>
       <button class="btn brass owner-only" id="addPhoto">＋ 사진 등록</button>
     </div>
@@ -715,14 +715,14 @@ table.joy-kind tbody tr:hover{background:none}
       <button data-view="home">홈</button><span aria-hidden="true">›</span><span class="cur">게임</span>
     </nav>
     <div class="view-head">
-      <div><h1>게임</h1><p>게임별 게시판 목록입니다. 게임을 눌러 들어가면 그 게임의 데이터베이스 게시판을 볼 수 있습니다. 새 게임 추가와 수정은 관리자만 할 수 있습니다.</p></div>
+      <div><h1>게임</h1><p>게임별 게시판 목록입니다. 게임을 눌러 들어가면 그 게임의 데이터베이스 게시판을 볼 수 있습니다.</p></div>
       <span class="sp"></span>
       <button class="btn brass owner-only" id="addGame">＋ 게임 추가</button>
     </div>
     <section style="padding-top:16px" aria-label="게임 게시판 목록">
       <div class="game-layout">
         <div class="banner-rail-wrap">
-          <div class="rail-head"><h2>게임 퀵링크</h2><p>우측 배너를 누르면 해당 게임 게시판이나 각 게임의 공식 홈페이지·인벤 같은 관련 사이트로 바로 이동합니다. 배너 추가·수정은 게시판관리에서 합니다.</p></div>
+          <div class="rail-head"><h2>게임 퀵링크</h2><p>우측 배너를 누르면 해당 게임 게시판이나 각 게임의 공식 홈페이지·인벤 같은 관련 사이트로 바로 이동합니다.</p></div>
           <div class="banner-rail" data-banner-rail></div>
           <button class="banner-add owner-only" data-banner-add>＋ 배너 추가</button>
         </div>
@@ -831,7 +831,7 @@ table.joy-kind tbody tr:hover{background:none}
     </div>
   </section>
 
-  <section aria-labelledby="how-h">
+  <section class="owner-only" aria-labelledby="how-h">
     <div class="sec-head"><h2 id="how-h">수동 편집과 데이터 관리</h2><p>이 홈페이지의 모든 항목은 직접 편집할 수 있습니다.</p></div>
     <div class="rule"></div>
     <div class="two">
@@ -1481,15 +1481,30 @@ function canViewBoard(obj){
   return false;
 }
 function visBadge(obj,always){
+  if(!isOwner&&!always)return ""; /* 공개 범위 표시는 관리자 화면에서만 */
   var v=normalizeVisibility(obj&&obj.visibility);
   if(v==="public"&&!always)return "";
   return '<span class="vis-badge '+v+'">'+VISIBILITY[v].icon+" "+VISIBILITY[v].label+"</span>";
 }
+/* 방문자에게는 관리자·기술 안내 문장을 빼고 보여줍니다.
+   저장된 게시판·게임 설명에 예전 안내가 남아 있어도 여기서 걸러집니다. */
+function visitorText(t){
+  t=String(t||"");
+  if(isOwner)return t;
+  var parts=t.match(/[^.!?]+[.!?]?/g)||[];
+  return parts.map(function(x){return x.trim()}).filter(function(x){
+    return x&&!/관리자|게시판관리|Supabase|동기화|가져오기|공개 범위|공개용|비공개|권한자|전체공개|업로드|백업|등록하면|등록해|수정·삭제|편집|읽기만/.test(x);
+  }).join(" ");
+}
+function visitorLabel(t){
+  t=String(t||"");
+  return isOwner?t:t.replace(/\s*·\s*(비공개 백업|공개)\s*$/,"").trim();
+}
 function lockedHtml(obj,title){
   var v=normalizeVisibility(obj&&obj.visibility);
   var msg=v==="private"
-    ?"관리자만 볼 수 있는 비공개 게시판입니다."
-    :"권한이 있는 사람들만 볼 수 있는 게시판입니다. 관리자에게 권한을 요청해주세요.";
+    ?"이 게시판은 공개되지 않았어요. 다른 게시판을 둘러보세요."
+    :"이 게시판은 볼 수 있는 분들만 열 수 있어요. 로그인 후 다시 확인해보세요.";
   return '<div class="locked-box"><span class="lock-ic">🔒</span><b>'+esc(title||"잠긴 게시판")+'</b><p>'+msg+'</p></div>';
 }
 function visibleBoardKeys(g){
@@ -1559,7 +1574,7 @@ var RO_BOARDS={
     schema:[["name","맵 이름"],["cat","구분: 마을/필드/던전/기타"],["region","지역: 소속 지역·인근 마을"],["levelRange","권장 레벨대: 예) 80~100"],["monsters","출현 몬스터: 몬스터 이름을 쉼표로 구분하면 몬스터 DB로 연결"],["warp","이동 방법·워프: 카프라 워프·이동 경로"]],
     refs:["monsters"],rows:[]},
   "ro-quest":{label:"퀘스트·공략",icon:"🧭",group:"공략·육성",baseKey:"ro-quest",visibility:"private",allowedUsers:[],
-    desc:"선행 퀘스트·필요 아이템·보상·진행 단계를 정리하는 공략 게시판입니다. 기본값은 비공개이며 게시판관리에서 공개 범위를 바꿀 수 있습니다.",
+    desc:"선행 퀘스트·필요 아이템·보상·진행 단계를 정리하는 공략 게시판입니다.",
     cats:["스토리","일반","전직","일일·주간","이벤트","기타"],
     filters:[["cat","분류"],["place","시작 장소"],["level","권장 레벨"]],
     cols:[["name","퀘스트명"],["cat","분류","pill"],["place","시작 장소"],["level","권장 레벨","ctr"]],
@@ -1581,7 +1596,7 @@ var RO_BOARDS={
     schema:[["name","제목: 직업·스킬·레벨링 제목"],["cat","분류: 직업/스킬/레벨링/빌드"],["jobLine","직업 계열"],["tree","직업 트리·전직 경로"],["skills","주요 스킬"],["levelRange","레벨대: 예) 100~130"],["hunt","사냥터: 맵·몬스터 이름을 쉼표로 구분하면 내부 링크로 연결"],["build","빌드 메모: 스탯·장비 빌드"]],
     refs:["hunt"],rows:[]},
   "ro-char":{label:"내 캐릭터·체크리스트",icon:"👤",group:"내 기록",baseKey:"ro-char",visibility:"private",allowedUsers:[],
-    desc:"내 캐릭터와 오늘·주간 할 일을 관리하는 게시판입니다. 기본값은 비공개이며 게시판관리에서 공개 범위를 바꿀 수 있습니다.",
+    desc:"내 캐릭터와 오늘·주간 할 일을 모아 보는 게시판입니다.",
     cats:["캐릭터","오늘 할 일","주간 할 일","목표"],
     filters:[["cat","분류"],["job","직업"],["server","서버"]],
     cols:[["name","이름·할 일"],["cat","분류","pill"],["job","직업"],["level","레벨","ctr"],["__check","체크","ctr"]],
@@ -1599,7 +1614,7 @@ function makeRoGame(){
   var boards={},gdata={};
   RO_ORDER.forEach(function(k){boards[k]=clone(RO_BOARDS[k]);delete boards[k].rows;gdata[k]=[]});
   return {id:"ro",label:"라그나로크온라인",
-    desc:"공지·이벤트, 아이템·몬스터·맵 데이터베이스, 퀘스트 공략, 직업·스킬·레벨링, 내 캐릭터·체크리스트를 한곳에서 관리합니다. 항목을 누르면 상세 라벨-값 표가 열리고, 드롭 아이템·출현 몬스터 같은 관련 항목은 이름 링크로 이어집니다.",
+    desc:"공지·이벤트, 아이템·몬스터·맵 데이터베이스, 퀘스트 공략, 직업·스킬·레벨링을 한곳에서 볼 수 있습니다. 항목을 누르면 자세한 내용이 열리고, 드롭 아이템·출현 몬스터 같은 관련 항목은 이름 링크로 이어집니다.",
     img:"assets/scenery-lake.webp",visibility:"public",allowedUsers:[],
     boards:boards,order:RO_ORDER.slice(),data:gdata};
 }
@@ -1632,7 +1647,7 @@ function ensureRoCheckCol(def,key){
    BOARDS/ORDER/data는 지금 열려 있는 게임의 묶음을 가리킵니다. */
 var games=[
   {id:"uwo",label:"대항해시대온라인",
-   desc:"위키·발견물·아이템·선박·캐릭터·NPC·세계 대분류 탭 아래에서 발견물·퀘스트·장비품·선박·직업 같은 하위 게시판을 표로 보고, 다중 필터와 검색으로 찾고, 완료 여부를 체크해 저장할 수 있습니다. 자유게시판과 선박빌더(예측기)는 사용하지 않습니다.",
+   desc:"위키·발견물·아이템·선박·캐릭터·NPC·세계 대분류 탭 아래에서 발견물·퀘스트·장비품·선박·직업 같은 하위 게시판을 표로 보고, 필터와 검색으로 원하는 항목을 찾을 수 있습니다.",
    img:"assets/hero.webp",visibility:"public",allowedUsers:[],boards:BOARDS,order:ORDER,data:data},
   makeRoGame()
 ];
@@ -2122,13 +2137,13 @@ var Store={
 };
 var noticeBoards=[
   {id:"notice",type:"notice",label:"NOTICE",desc:"홈페이지 공지와 알림",posts:[
-    {id:"n1",date:"2026-12-30",title:"홈페이지를 열었습니다",body:"상단 메뉴는 NOTICE · 일반 · 여행 · 게임 · 게시판관리로 구성했습니다. 공지는 이곳에 남깁니다.",ex:1},
-    {id:"n2",date:"2026-12-30",title:"모든 항목은 직접 편집할 수 있습니다",body:"게시판 설정과 글·항목·사진 편집은 관리자만 할 수 있습니다. 상단 게시판관리에서 Supabase 관리자 계정으로 로그인하면 편집 기능이 열리고, 방문자는 읽기만 가능합니다. 이 공지는 예시이니 지우고 새 공지를 써보세요.",ex:1}]}
+    {id:"n1",date:"2026-12-30",title:"홈페이지를 열었습니다",body:"공지와 새 소식을 이곳에서 확인할 수 있습니다.",ex:1},
+    {id:"n2",date:"2026-12-30",title:"게시판 둘러보기",body:"NOTICE·일반·여행·게임 메뉴에서 공지, 글, 사진, 게임 정보를 찾아볼 수 있습니다. 게임 게시판에서는 검색과 필터로 원하는 항목을 골라보세요.",ex:1}]}
 ];
 var generalBoards=[
   {id:"journal",type:"general",label:"일반 게시판",desc:"날짜순으로 쌓는 일반 글 게시판",posts:[
-    {id:"p1",date:"2026-12-30",title:"홈페이지 구조 잡기",body:"몇 개 게시판만 DB형으로 꾸미고, 나머지는 일반·여행·기타 게시판으로 나누기로 했다.",ex:1},
-    {id:"p2",date:"예시",title:"첫 기록을 남겨보세요",body:"이 글은 예시입니다. 글쓰기 버튼으로 오늘의 기록을 추가할 수 있습니다.",ex:1}]},
+    {id:"p1",date:"2026-12-30",title:"홈페이지 구조 잡기",body:"게시판마다 주제를 나눠 기록을 모아두고 있습니다.",ex:1},
+    {id:"p2",date:"예시",title:"예시 글",body:"일상 기록과 메모를 모아 보는 게시판입니다.",ex:1}]},
   {id:"etc",type:"etc",label:"기타 게시판",desc:"분류에 안 맞는 글·메모·링크 모음",posts:[
     {id:"p3",date:"예시",title:"기타 메모 예시",body:"링크, 아이디어, 잡다한 메모를 모아두는 게시판입니다.",ex:1}]}
 ];
@@ -2810,11 +2825,11 @@ function sbGate(){
 }
 function sbGateHtml(){
   if(sbGate()==="offline")
-    return '<div class="empty"><b>⚠ Supabase에 연결하지 못했습니다</b><br>'
-      +'데이터를 불러오지 못해 예시 데이터로 대신 보여주지 않습니다. 네트워크를 확인한 뒤 다시 연결해주세요.<br><br>'
+    return '<div class="empty"><b>⚠ 게시판을 불러오지 못했습니다</b><br>'
+      +(isOwner?"Supabase에 연결하지 못해 예시 데이터로 대신 보여주지 않습니다. 네트워크와 Supabase 프로젝트 상태를 확인한 뒤 다시 연결해주세요."
+        :"인터넷 연결을 확인한 뒤 다시 연결해주세요.")+'<br><br>'
       +'<button class="btn brass" data-sb-retry="1">다시 연결</button></div>';
-  return '<div class="empty"><b>Supabase에서 게시판을 불러오는 중입니다…</b><br>'
-    +'게시판 목록과 항목 개수를 먼저 가져오고 있습니다.</div>';
+  return '<div class="empty"><b>게시판을 불러오는 중입니다…</b><br>잠시만 기다려주세요.</div>';
 }
 function bindSbGateRetry(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-sb-retry]"),function(el){
@@ -3054,7 +3069,7 @@ function renderStats(){
     +(isRoGame(curGame)?"":"<div><b>"+c.done+"</b><span>완료 체크</span></div>")
     +"<div><b>"+c.boards+"</b><span>하위 게시판</span></div>";
   $("gbTitle").textContent=curGame.label;
-  $("gbDesc").textContent=curGame.desc||"데이터베이스 게시판으로 항목을 관리하는 게임 게시판입니다.";
+  $("gbDesc").textContent=visitorText(curGame.desc)||"데이터베이스 게시판에서 항목을 찾아볼 수 있습니다.";
   $("gbCrumb").textContent=curGame.label;
   $("gbAddr").textContent=curGame.id==="uwo"?"게임 · 데이터베이스":"게임 · 데이터베이스 게시판";
   $("boardsDesc").textContent=curGame.id==="uwo"
@@ -3092,7 +3107,7 @@ function renderBanners(){
     return '<div class="banner-card'+(wide?" wide":"")+(on?" on":"")+'">'+main
       +'<span class="banner-acts owner-only"><button data-banner-edit="'+esc(b.id)+'">수정</button>'
       +'<button data-banner-del="'+esc(b.id)+'">삭제</button></span></div>';
-  }).join(""):'<div class="banner-empty">등록된 퀵링크 배너가 없습니다.'+(isOwner?"<br>게시판관리에서 배너를 추가해보세요.":"")+'</div>';
+  }).join(""):'<div class="banner-empty">'+(isOwner?"등록된 퀵링크 배너가 없습니다.<br>게시판관리에서 배너를 추가해보세요.":"아직 연결된 링크가 없어요.")+'</div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-banner-rail]"),function(rail){rail.innerHTML=html});
   Array.prototype.forEach.call(document.querySelectorAll("[data-banner-open]"),function(el){
     el.onclick=function(){
@@ -3119,20 +3134,20 @@ function moveBanner(id,dir){
 function renderGames(){
   var visibleGames=games.filter(canViewBoard);
   if(!visibleGames.length){
-    $("gameList").innerHTML='<div class="locked-box"><span class="lock-ic">🔒</span><b>공개된 게임 게시판이 없습니다</b><p>권한이 있는 사람들만 볼 수 있거나 비공개인 게시판만 있습니다.</p></div>';
+    $("gameList").innerHTML='<div class="locked-box"><b>아직 볼 수 있는 게임 게시판이 없어요</b><p>다른 메뉴에서 공지와 사진을 둘러보세요.</p></div>';
     return;
   }
   $("gameList").innerHTML=visibleGames.map(function(g){
     var c=gameCounts(g);
     var boardKeys=visibleBoardKeys(g);
-    var chips=boardKeys.slice(0,6).map(function(k){return '<span class="cat-pill">'+esc(g.boards[k].label)+(normalizeVisibility(g.boards[k].visibility)!=="public"?" 🔒":"")+"</span>"}).join("")
+    var chips=boardKeys.slice(0,6).map(function(k){return '<span class="cat-pill">'+esc(visitorLabel(g.boards[k].label))+(normalizeVisibility(g.boards[k].visibility)!=="public"?" 🔒":"")+"</span>"}).join("")
       +(boardKeys.length>6?'<span class="cat-pill">+'+(boardKeys.length-6)+'개</span>':"");
     return '<div class="game-entry">'
       +'<button class="ge-img" data-game-open="'+esc(g.id)+'" aria-label="'+esc(g.label)+' 게시판 들어가기"><img src="'+esc(imgSrc(g.img))+'" alt=""></button>'
       +'<span class="ge-body">'
       +'<span class="tag db">데이터베이스 게시판</span> '+visBadge(g)
       +'<span class="ge-title">'+esc(g.label)+'</span>'
-      +'<span class="ge-desc">'+esc(g.desc||"하위 게시판을 만들어 항목을 데이터베이스처럼 관리합니다.")+'</span>'
+      +'<span class="ge-desc">'+esc(visitorText(g.desc)||"하위 게시판에서 항목을 찾아볼 수 있습니다.")+'</span>'
       +'<span class="ge-chips">'+chips+'</span>'
       +'<span class="ge-meta">하위 게시판 '+c.boards+'개 · 항목 '+c.total+'개'+(isRoGame(g)?"":' · 완료 체크 '+c.done+'개')+'</span>'
       +'<span class="ge-acts"><button class="enter" data-game-open="'+esc(g.id)+'">게시판 들어가기 →</button>'
@@ -3261,7 +3276,7 @@ function renderFilters(){
 function renderCards(){
   function card(k){var b=BOARDS[k];
     var done=data[k].filter(function(r){return r.status==="완료"}).length;
-    return '<button class="card" data-board="'+esc(k)+'"><span class="ic">'+esc(b.icon)+'</span><h3>'+esc(b.label)+' '+visBadge(b)+'</h3><p>'+esc(b.desc)+'</p><span class="meta"><span class="tag db">'+esc(b.group||"데이터베이스형")+'</span><span>'+boardRowCount(curGame,k).toLocaleString("ko-KR")+'개 항목'+((isServerBoard(b)||!boardUsesStatus(b))?"":" · 완료 "+done)+'</span></span></button>';
+    return '<button class="card" data-board="'+esc(k)+'"><span class="ic">'+esc(b.icon)+'</span><h3>'+esc(visitorLabel(b.label))+' '+visBadge(b)+'</h3><p>'+esc(visitorText(b.desc))+'</p><span class="meta"><span class="tag db">'+esc(b.group||"데이터베이스형")+'</span><span>'+boardRowCount(curGame,k).toLocaleString("ko-KR")+'개 항목'+((isServerBoard(b)||!boardUsesStatus(b))?"":" · 완료 "+done)+'</span></span></button>';
   }
   var hasGroup=visibleBoardKeys().some(function(k){return BOARDS[k].group});
   var html;
@@ -3278,7 +3293,7 @@ function renderCards(){
   }else{
     html='<div class="cards">'+visibleBoardKeys().map(card).join("")+'</div>';
   }
-  html+='<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"><button class="card" data-mgr="1"><span class="ic">⚙</span><h3>게시판관리</h3><p>관리자 전용입니다. 게임과 하위 게시판 추가·이름 변경·삭제를 여기서 설정합니다.</p><span class="meta"><span class="tag">관리</span><span>'+(isOwner?"열기":"🔒 관리자 전용")+'</span></span></button></div>';
+  if(isOwner)html+='<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"><button class="card" data-mgr="1"><span class="ic">⚙</span><h3>게시판관리</h3><p>관리자 전용입니다. 게임과 하위 게시판 추가·이름 변경·삭제를 여기서 설정합니다.</p><span class="meta"><span class="tag">관리</span><span>'+(isOwner?"열기":"🔒 관리자 전용")+'</span></span></button></div>';
   $("cards").innerHTML=html;
   $("cards").className=hasGroup?"":"";
   var bs=$("boardsSection");if(bs)bs.style.display=hasGroup?"none":"";
@@ -3288,8 +3303,8 @@ function renderCards(){
 function renderSide(){
   var keys=canViewBoard(curGame)?visibleBoardKeys():[];
   $("sideBoards").innerHTML=keys.length?keys.map(function(k){
-    return '<button class="side-btn'+(state.board===k?" on":"")+'" data-side="'+k+'"><span>'+BOARDS[k].icon+'</span>'+esc(BOARDS[k].label)+(normalizeVisibility(BOARDS[k].visibility)!=="public"?'<span class="vis-ic">🔒</span>':"")+'<span class="cnt">'+boardRowCount(curGame,k).toLocaleString("ko-KR")+'</span></button>';
-  }).join(""):'<p style="padding:4px 16px 12px;color:var(--muted);font-size:13px">🔒 볼 수 있는 게시판이 없습니다.</p>';
+    return '<button class="side-btn'+(state.board===k?" on":"")+'" data-side="'+k+'"><span>'+BOARDS[k].icon+'</span>'+esc(visitorLabel(BOARDS[k].label))+(normalizeVisibility(BOARDS[k].visibility)!=="public"?'<span class="vis-ic">🔒</span>':"")+'<span class="cnt">'+boardRowCount(curGame,k).toLocaleString("ko-KR")+'</span></button>';
+  }).join(""):'<p style="padding:4px 16px 12px;color:var(--muted);font-size:13px">볼 수 있는 게시판이 없습니다.</p>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(el){el.onclick=function(){setBoard(el.getAttribute("data-side"))}});
   var b=BOARDS[state.board];
   if(!keys.length||!canViewBoard(b)){
@@ -3327,13 +3342,13 @@ function renderTable(){
   if(roDropEl&&!roDropEl.hidden&&$("roDropTitle"))
     $("roDropTitle").textContent="📥 "+b.label+" 데이터 끌어다 놓기";
   if(!canViewBoard(curGame)||!canViewBoard(b)){
-    $("boardTitle").textContent="🔒 잠긴 게시판";
+    $("boardTitle").textContent="볼 수 없는 게시판";
     $("boardDesc").textContent=normalizeVisibility((canViewBoard(curGame)?b:curGame).visibility)==="private"
-      ?"관리자만 볼 수 있는 비공개 게시판입니다.":"권한이 있는 사람들만 볼 수 있는 게시판입니다.";
+      ?"이 게시판은 공개되지 않았어요.":"이 게시판은 볼 수 있는 분들만 열 수 있어요.";
     $("resultLine").innerHTML="";
     $("pager").innerHTML="";
     $("exNote").style.display="none";
-    $("tableWrap").innerHTML=lockedHtml(canViewBoard(curGame)?b:curGame,"이 게시판은 잠겨 있습니다");
+    $("tableWrap").innerHTML=lockedHtml(canViewBoard(curGame)?b:curGame,"이 게시판은 볼 수 없어요");
     $("dbToolbar").style.display="none";
     return;
   }
@@ -3345,25 +3360,25 @@ function renderTable(){
     var srv=b._srv||{};
     if(srv.error&&srv.loadedSig!==srvQuerySig(state.board)){
       $("dbToolbar").style.display="";
-      $("boardTitle").innerHTML=esc(b.label)+" "+visBadge(b);
-      $("boardDesc").textContent=b.desc;
+      $("boardTitle").innerHTML=esc(visitorLabel(b.label))+" "+visBadge(b);
+      $("boardDesc").textContent=visitorText(b.desc);
       $("resultLine").innerHTML="";
       $("pager").innerHTML="";
       $("exNote").style.display="none";
       $("tableWrap").innerHTML='<div class="empty"><b>⚠ 항목을 불러오지 못했습니다</b><br>'
-        +esc(srv.error)+'<br><br><button class="btn brass" id="srvRetry">다시 불러오기</button></div>';
+        +esc(isOwner?srv.error:"잠시 후 다시 불러와 주세요.")+'<br><br><button class="btn brass" id="srvRetry">다시 불러오기</button></div>';
       $("srvRetry").onclick=function(){srv.error="";srv.loadedSig="";renderTable()};
       return;
     }
     if(srv.loading||srv.loadedSig!==srvQuerySig(state.board)){
       $("dbToolbar").style.display="";
-      $("boardTitle").innerHTML=esc(b.label)+" "+visBadge(b);
-      $("boardDesc").textContent=b.desc;
-      $("resultLine").innerHTML="서버에서 항목을 불러오는 중입니다…";
+      $("boardTitle").innerHTML=esc(visitorLabel(b.label))+" "+visBadge(b);
+      $("boardDesc").textContent=visitorText(b.desc);
+      $("resultLine").innerHTML="항목을 불러오는 중입니다…";
       $("pager").innerHTML="";
       $("exNote").style.display="none";
       $("tableWrap").innerHTML='<div class="empty"><b>불러오는 중입니다…</b><br>'
-        +'이 게시판의 항목을 페이지당 '+state.perPage+'건씩 가져오고 있습니다.</div>';
+        +'잠시만 기다려주세요.</div>';
       return;
     }
   }
@@ -3379,8 +3394,8 @@ function renderTable(){
     $("statusFilter").parentNode.style.display=useStatus?"":"none";
   if($("sortSel")&&$("sortSel").options[3])
     $("sortSel").options[3].hidden=!useStatus;
-  $("boardTitle").innerHTML=esc(b.label)+" "+visBadge(b);
-  $("boardDesc").textContent=b.desc;
+  $("boardTitle").innerHTML=esc(visitorLabel(b.label))+" "+visBadge(b);
+  $("boardDesc").textContent=visitorText(b.desc);
   var active=(b.filters||[]).filter(function(f){return state.filters[f[0]]})
     .map(function(f){return f[1]+" <b>"+esc(state.filters[f[0]])+"</b>"}).join(" · ");
   if(state.filters.cat&&!(b.filters||[]).some(function(f){return f[0]==="cat"}))
@@ -3400,10 +3415,10 @@ function renderTable(){
   if(!rows.length){
     $("pager").innerHTML="";
     var boardEmpty=!srvMode&&!(data[state.board]||[]).length;
-    $("tableWrap").innerHTML='<div class="empty"><b>'+(boardEmpty?"아직 등록된 항목이 없습니다":"항목이 없습니다")+'</b>'
+    $("tableWrap").innerHTML='<div class="empty"><b>'+(boardEmpty?"아직 등록된 항목이 없습니다":"검색 결과가 없어요")+'</b>'
       +(boardEmpty
-        ?((isOwner&&!b.imported)?"첫 항목을 등록하면 여기에 표로 표시됩니다.<br><br><button class=\"btn brass\" data-add=\"1\">＋ 새 항목 등록</button>":"관리자가 항목을 등록하면 여기에 표시됩니다.")
-        :((isOwner&&!b.imported)?"검색 조건을 바꾸거나 새 항목을 등록해보세요.<br><br><button class=\"btn brass\" data-add=\"1\">＋ 새 항목 등록</button>":"검색 조건을 바꿔보세요."))+'</div>';
+        ?((isOwner&&!b.imported)?"첫 항목을 등록하면 여기에 표로 표시됩니다.<br><br><button class=\"btn brass\" data-add=\"1\">＋ 새 항목 등록</button>":"다른 게시판에서 찾아보세요.")
+        :((isOwner&&!b.imported)?"다른 이름으로 검색하거나 새 항목을 등록해보세요.<br><br><button class=\"btn brass\" data-add=\"1\">＋ 새 항목 등록</button>":"다른 이름으로 검색하거나 필터를 바꿔보세요."))+'</div>';
     var addEl=document.querySelector("[data-add]");if(addEl)addEl.onclick=function(){openForm()};
     return;
   }
@@ -3504,11 +3519,11 @@ function renderSchema(){
   var b=BOARDS[state.board];
   if(!canViewBoard(curGame)||!canViewBoard(b)){
     $("schemaTitle").textContent="목록 열 안내";
-    $("schemaBody").innerHTML='<tr><td colspan="2">🔒 잠긴 게시판의 내용은 표시하지 않습니다.</td></tr>';
+    $("schemaBody").innerHTML='<tr><td colspan="2">이 게시판의 내용은 표시하지 않습니다.</td></tr>';
     return;
   }
   var spec=joyPrepareBoard(b);
-  $("schemaTitle").textContent=b.label.replace(/\s*·\s*비공개 백업\s*$/,"")+" 목록 열 안내";
+  $("schemaTitle").textContent=visitorLabel(b.label)+" 목록 열 안내";
   if(spec){
     var rows=[["번호","항목 번호"]].concat(spec.cols.map(function(c){return [c[1],"목록에 표시되는 "+c[1]]}));
     $("schemaBody").innerHTML=rows.map(function(s){
@@ -3525,7 +3540,7 @@ function renderPostBoards(containerId,boards,showHead){
   $(containerId).innerHTML=boards.map(function(b){
     if(!canViewBoard(b)){
       return '<div style="margin-bottom:30px">'
-        +(showHead?'<div class="sec-head"><h2 style="font-size:20px">'+esc(b.label)+'</h2><p>'+esc(b.desc)+'</p></div>':"")
+        +(showHead?'<div class="sec-head"><h2 style="font-size:20px">'+esc(b.label)+'</h2><p>'+esc(visitorText(b.desc))+'</p></div>':"")
         +'<div class="jlist">'+lockedHtml(b,b.label)+'</div></div>';
     }
     var q=(generalQ[b.id]||"").toLowerCase();
@@ -3533,9 +3548,9 @@ function renderPostBoards(containerId,boards,showHead){
     var rows=posts.length?posts.map(function(x){
       return '<div class="jrow"><span class="date">'+esc(x.date)+'</span><div><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h4><p>'+esc(x.body)+'</p></div>'
         +'<span class="acts owner-only"><button class="btn sm" data-post-edit="'+esc(b.id)+'|'+esc(x.id)+'">수정</button><button class="btn sm danger" data-post-del="'+esc(b.id)+'|'+esc(x.id)+'">삭제</button></span></div>';
-    }).join(""):'<div class="empty"><b>글이 없습니다</b>'+(isOwner?"검색 조건을 바꾸거나 새 글을 써보세요.":"아직 등록된 글이 없습니다.")+'</div>';
+    }).join(""):'<div class="empty"><b>'+(q?"검색 결과가 없어요":"아직 등록된 글이 없습니다")+'</b>'+(q?"다른 제목으로 검색해보세요.":isOwner?"새 글을 써보세요.":"다른 게시판을 둘러보세요.")+'</div>';
     var head=showHead
-      ? '<div class="sec-head"><h2 style="font-size:20px">'+esc(b.label)+' '+visBadge(b)+'</h2><p>'+esc(b.desc)+' · '+b.posts.length+'개 글</p><span style="flex:1"></span>'
+      ? '<div class="sec-head"><h2 style="font-size:20px">'+esc(b.label)+' '+visBadge(b)+'</h2><p>'+esc(visitorText(b.desc))+(visitorText(b.desc)?" · ":"")+b.posts.length+'개 글</p><span style="flex:1"></span>'
         +'<button class="btn primary owner-only" data-post-add="'+esc(b.id)+'">＋ 글쓰기</button></div>'
       : "";
     return '<div style="margin-bottom:30px">'+(showHead?"":(visBadge(b)?'<p style="margin:0 0 10px">'+visBadge(b)+'</p>':""))+head
@@ -3560,7 +3575,7 @@ function renderHomeNotice(){
   var posts=noticeBoards[0]?noticeBoards[0].posts.slice(0,3):[];
   $("homeNotice").innerHTML=posts.length?posts.map(function(x){
     return '<button class="jrow" data-home-notice="1"><span class="date">'+esc(x.date)+'</span><span><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h4><p>'+esc(x.body)+'</p></span></button>';
-  }).join(""):'<div class="empty"><b>공지가 없습니다</b>NOTICE에서 첫 공지를 써보세요.</div>';
+  }).join(""):'<div class="empty"><b>아직 등록된 공지가 없습니다</b>'+(isOwner?"NOTICE에서 첫 공지를 써보세요.":"새 소식이 올라오면 이곳에서 확인할 수 있어요.")+'</div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-home-notice]"),function(el){
     el.onclick=function(){showView("notice")};
   });
@@ -3584,7 +3599,7 @@ function renderHomePhotos(){
   var latest=photos.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,4);
   $("homePhotos").innerHTML=latest.length
     ? '<div class="pgrid">'+latest.map(function(x){return photoCard(x,"data-home-photo")}).join("")+'</div>'
-    : '<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>사진이 없습니다</b>여행 사진 게시판에서 첫 사진을 등록해보세요.</div>';
+    : '<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>아직 등록된 사진이 없습니다</b>'+(isOwner?"여행 사진 게시판에서 첫 사진을 등록해보세요.":"사진이 올라오면 이곳에서 볼 수 있어요.")+'</div>';
   Array.prototype.forEach.call($("homePhotos").querySelectorAll("[data-home-photo]"),function(el){
     el.onclick=function(){showView("travel")};
   });
@@ -3626,7 +3641,8 @@ function renderPhotos(){
   if(photoState.q)active.push("“"+esc(photoState.q)+"” 검색");
   $("photoResult").innerHTML="<b>"+groupLabel+"</b> 자동 정리 · 전체 "+photos.length+"장 중 <b>"+list.length+"장</b> 표시"
     +(active.length?" · "+active.join(" · "):"");
-  if(!list.length){$("photoWrap").innerHTML='<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>사진이 없습니다</b>필터를 바꾸거나 새 사진을 등록해보세요.</div>';return}
+  if(!list.length){var photoSearching=!!(photoState.q||photoState.year||photoState.place||photoState.event);
+    $("photoWrap").innerHTML='<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>'+(photoSearching?"검색 결과가 없어요":"아직 등록된 사진이 없습니다")+'</b>'+(photoSearching?"다른 이름으로 검색하거나 필터를 바꿔보세요.":isOwner?"새 사진을 등록해보세요.":"사진이 올라오면 이곳에서 볼 수 있어요.")+'</div>';return}
   var html="";
   if(photoState.group==="date"){
     html='<div class="group-head"><h3>날짜순</h3><span>최근 날짜부터 '+list.length+'장</span></div><div class="pgrid">'+list.map(function(x){return photoCard(x,"data-photo")}).join("")+'</div>';
@@ -3676,7 +3692,7 @@ function render(){
   scheduleSync();
 }
 function setBoard(k){
-  if(!canViewBoard(curGame)||!canViewBoard(BOARDS[k])){toast("🔒 권한이 있는 사람들만 볼 수 있는 게시판이에요");return}
+  if(!canViewBoard(curGame)||!canViewBoard(BOARDS[k])){toast("이 게시판은 볼 수 없어요");return}
   state.board=k;state.filters={};state.q="";state.status="";state.sortKey="";state.page=1;$("q").value="";$("statusFilter").value="";render()}
 
 /* modal */
@@ -4714,7 +4730,7 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   return html;
 }
 function openDetail(id,ready){
-  if(!canViewBoard(curGame)||!canViewBoard(BOARDS[state.board])){toast("🔒 잠긴 게시판이에요");return}
+  if(!canViewBoard(curGame)||!canViewBoard(BOARDS[state.board])){toast("이 게시판은 볼 수 없어요");return}
   var b=BOARDS[state.board];
   var boardKey=state.board;
   var r=data[boardKey].filter(function(x){return x.id===id})[0]
@@ -4835,7 +4851,7 @@ function openDetail(id,ready){
   }
   var orig="";
   if(r.sourceUrl&&/^https:\/\//.test(r.sourceUrl)){
-    orig='<div class="orig-box"><span>댓글은 이곳에 두지 않습니다. 원문에서 확인하세요.</span><span class="sp"></span>'
+    orig='<div class="orig-box"><span>댓글은 원문에서 확인할 수 있어요.</span><span class="sp"></span>'
       +'<a class="btn primary" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer">원문에서 댓글 보기 ↗</a></div>';
   }else if(isOwner&&!isBackup){
     orig='<div class="orig-box"><span>원문 링크가 아직 없습니다. 수정에서 원문 URL을 넣으면 “원문에서 댓글 보기” 링크가 생깁니다.</span></div>';
@@ -4846,19 +4862,19 @@ function openDetail(id,ready){
   var pills=(catText?'<span class="cat-pill">'+esc(catText)+"</span>":"")
     +(!spec&&r.feature?'<span class="cat-pill">'+esc(r.feature)+"</span>":"")
     +(!spec&&r.boost?'<span class="cat-pill">'+esc(r.boost)+(r.boostVal?" "+esc(r.boostVal):"")+" 부스팅</span>":"")
-    +(isPrivateBackup?'<span class="vis-badge private">🔒 비공개 백업</span>'
+    +((isPrivateBackup&&isOwner)?'<span class="vis-badge private">🔒 비공개 백업</span>'
       :isPublicFacts?'<span class="vis-badge public">출처: 대항해시대 조이</span>':"");
   openModal('<div class="joy-bar"><span class="joy-bar-board">'+esc(joyBoardLabel(b))
       +'</span><span class="joy-bar-sep">|</span><h3>'+esc(r.name)
       +(r.ex?'<span class="ex-pill">예시</span>':"")
       +'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
     +(pills?'<div class="joy-meta">'+pills+"</div>":"")
-    +(isPublicFacts&&attributionText?'<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">'+esc(attributionText)+"</p>":"")
+    +(isPublicFacts&&visitorText(attributionText)?'<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">'+esc(visitorText(attributionText))+"</p>":"")
     +bodyHtml+relHtml+orig
     +'<div class="mfoot">'
     +(prev?'<button class="btn" data-nav-id="'+esc(prev.id)+'">‹ 이전</button>':"")
     +(next?'<button class="btn" data-nav-id="'+esc(next.id)+'">다음 ›</button>':"")
-    +(isBackup?'<span style="color:var(--muted);font-size:12.5px;align-self:center">'
+    +((isBackup&&isOwner)?'<span style="color:var(--muted);font-size:12.5px;align-self:center">'
       +(isPublicFacts?"공개용 사실 데이터 항목이라 여기서 수정·삭제하지 않습니다."
         :isPrivateBackup?"비공개 백업 항목이라 여기서 수정·삭제하지 않습니다."
         :"가져온 항목이라 여기서 수정·삭제하지 않습니다.")+"</span>"
@@ -4955,7 +4971,7 @@ var VIEW_TITLES={home:"Journey of Jameshim",notice:"NOTICE · Journey of Jameshi
 var currentView="";
 function showView(v){
   if(VIEWS.indexOf(v)<0)v="home";
-  if(v==="gameboard"&&!canViewBoard(curGame)){v="game";toast("🔒 권한이 있는 사람들만 볼 수 있는 게임 게시판이에요")}
+  if(v==="gameboard"&&!canViewBoard(curGame)){v="game";toast("이 게임 게시판은 볼 수 없어요")}
   currentView=v;
   VIEWS.forEach(function(k){$("view-"+k).hidden=(k!==v)});
   Array.prototype.forEach.call(document.querySelectorAll("header nav [data-view]"),function(el){
@@ -4984,7 +5000,7 @@ $("gsearch").onsubmit=function(e){
   for(var i=0;i<searchKeys.length;i++){
     var bd=BOARDS[searchKeys[i]];
     var hit=(data[searchKeys[i]]||[]).some(function(r){return joySearchText(bd,r).indexOf(ql)>-1});
-    if(hit){setBoard(searchKeys[i]);state.q=q;state.page=1;$("q").value=q;renderTable();document.getElementById("db").scrollIntoView({behavior:"smooth"});toast(BOARDS[searchKeys[i]].label+"에서 찾았어요");return}
+    if(hit){setBoard(searchKeys[i]);state.q=q;state.page=1;$("q").value=q;renderTable();document.getElementById("db").scrollIntoView({behavior:"smooth"});toast(visitorLabel(BOARDS[searchKeys[i]].label)+"에서 찾았어요");return}
   }
   var srvKeys=searchKeys.filter(function(k){return isServerBoard(BOARDS[k])});
   if(srvKeys.length&&sbClient){
@@ -5000,15 +5016,15 @@ $("gsearch").onsubmit=function(e){
           if(found){
             setBoard(found.key);state.q=q;state.page=1;$("q").value=q;renderTable();
             document.getElementById("db").scrollIntoView({behavior:"smooth"});
-            toast(BOARDS[found.key].label+"에서 찾았어요");
+            toast(visitorLabel(BOARDS[found.key].label)+"에서 찾았어요");
             return;
           }
         }
-        toast("이 게임 전체 DB에서 “"+q+"”를 찾지 못했어요");
-      },function(){toast("이 게임 전체 DB에서 “"+q+"”를 찾지 못했어요")});
+        toast("검색 결과가 없어요. 다른 이름으로 검색해보세요.");
+      },function(){toast("검색 결과가 없어요. 다른 이름으로 검색해보세요.")});
     return;
   }
-  toast("이 게임 전체 DB에서 “"+q+"”를 찾지 못했어요");
+  toast("검색 결과가 없어요. 다른 이름으로 검색해보세요.");
 };
 $("clearEx").onclick=function(){
   if(!isOwner){openOwnerGate();return}
@@ -5133,7 +5149,7 @@ function buildGameFromExport(ge){
 $("importBtn").onclick=function(){if(!requireOwner(function(){$("importFile").click()}))return;$("importFile").click()};
 $("importFile").onchange=function(){
   var file=this.files[0];if(!file)return;
-  if(!isOwner){toast("관리자만 데이터를 불러올 수 있어요");this.value="";return}
+  if(!isOwner){toast("등록은 로그인 후 이용할 수 있어요.");this.value="";return}
   var reader=new FileReader();
   reader.onload=function(){
     try{
@@ -5345,7 +5361,7 @@ function openPostForm(boardId,postId){
 
 /* ===== 여행 사진 ===== */
 function openPhotoDetail(id){
-  if(!canViewBoard(travelBoard)){toast("🔒 잠긴 게시판이에요");return}
+  if(!canViewBoard(travelBoard)){toast("이 게시판은 볼 수 없어요");return}
   var x=photos.filter(function(v){return v.id===id})[0];if(!x)return;
   openModal('<div class="mhead"><h3>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
     +'<img src="'+esc(imgSrc(x.src))+'" alt="'+esc(x.title)+'" style="width:100%;border-radius:12px;max-height:46dvh;object-fit:cover;object-position:'+esc(x.pos||"50% 50%")+'">'
@@ -6073,18 +6089,22 @@ function updateSbNotice(){
   var el=$("sbNotice");if(!el)return;
   var html="";
   if(sbStatus==="loading"){
-    html="<b>Supabase에서 게시판을 불러오는 중입니다…</b> 게시판 목록과 항목 개수를 먼저 가져오고 있습니다.";
+    html="<b>게시판을 불러오는 중입니다…</b> 잠시만 기다려주세요.";
   }else if(sbStatus==="offline"){
-    html="<b>⚠ Supabase에 연결하지 못했습니다.</b> "
-      +(sbEverLoaded?"마지막으로 불러온 데이터를 보여줍니다. ":"데이터를 불러오지 못해 예시 데이터로 대신 보여주지 않습니다. ")
-      +"네트워크와 Supabase 프로젝트 상태를 확인한 뒤 다시 연결해주세요. "
-      +'<button class="btn sm" id="sbRetry">다시 연결</button>';
+    html=isOwner
+      ?"<b>⚠ Supabase에 연결하지 못했습니다.</b> "
+        +(sbEverLoaded?"마지막으로 불러온 데이터를 보여줍니다. ":"데이터를 불러오지 못해 예시 데이터로 대신 보여주지 않습니다. ")
+        +"네트워크와 Supabase 프로젝트 상태를 확인한 뒤 다시 연결해주세요. "
+        +'<button class="btn sm" id="sbRetry">다시 연결</button>'
+      :"<b>⚠ 게시판을 불러오지 못했습니다.</b> 인터넷 연결을 확인한 뒤 다시 연결해주세요. "
+        +'<button class="btn sm" id="sbRetry">다시 연결</button>';
   }else if(sbStatus==="empty"){
-    html="<b>Supabase에 연결됐지만 아직 데이터가 없습니다.</b> 지금 보이는 내용은 초기 예시 데이터입니다. "
-      +(isOwner?"게시판관리에서 <b>초기 데이터 업로드</b>를 누르면 지금 내용이 Supabase에 저장됩니다."
-        :"관리자가 로그인해 초기 데이터를 업로드하면 그때부터 Supabase 데이터가 표시됩니다.")
-      +' <button class="btn sm" id="sbNoticeMgr">게시판관리 열기</button>';
-  }else if(sbStatus==="error"){
+    html=isOwner
+      ?"<b>Supabase에 연결됐지만 아직 데이터가 없습니다.</b> 지금 보이는 내용은 초기 예시 데이터입니다. "
+        +"게시판관리에서 <b>초기 데이터 업로드</b>를 누르면 지금 내용이 Supabase에 저장됩니다."
+        +' <button class="btn sm" id="sbNoticeMgr">게시판관리 열기</button>'
+      :"<b>아직 등록된 내용이 없습니다.</b> 다른 메뉴를 둘러보세요.";
+  }else if(sbStatus==="error"&&isOwner){
     html="<b>⚠ Supabase 동기화에 실패했습니다.</b> 편집 내용은 아직 서버에 저장되지 않았을 수 있습니다. "
       +'게시판관리에서 <b>지금 동기화</b>를 다시 눌러주세요. <button class="btn sm" id="sbNoticeMgr">게시판관리 열기</button>';
   }
@@ -6923,7 +6943,8 @@ function requireOwner(after){
 }
 function updateOwnerUI(){
   document.body.classList.toggle("owner",isOwner);
-  $("mgrNav").textContent=isOwner?"게시판관리":"🔒 게시판관리";
+  updateSbNotice();
+  $("mgrNav").textContent=isOwner?"게시판관리":"🔒 로그인";
   render();
 }
 function unlockOwner(){
@@ -6936,7 +6957,7 @@ function lockOwner(){
   var done=function(){
     currentUser=null;sbUserId="";sbIsAdmin=false;isOwner=false;
     closeModal();
-    loadRemote().then(function(){toast("로그아웃했어요 — 방문자는 읽기만 가능합니다")});
+    loadRemote().then(function(){toast("로그아웃했어요")});
   };
   if(sbClient)sbClient.auth.signOut().then(done).catch(done);
   else done();
@@ -6945,17 +6966,17 @@ $("ownerLock").onclick=lockOwner;
 function openOwnerGate(after){
   pendingOwnerAction=after||pendingOwnerAction||null;
   if(sbStatus==="offline"){
-    openModal('<div class="mhead"><h3>🔒 게시판관리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-      +'<p style="color:var(--muted);font-size:13.5px;margin:0">Supabase에 연결하지 못해 지금은 <b>읽기 전용</b>입니다. 네트워크와 Supabase 프로젝트 상태를 확인한 뒤 다시 연결해주세요.</p>'
+    openModal('<div class="mhead"><h3>🔒 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+      +'<p style="color:var(--muted);font-size:13.5px;margin:0">지금은 로그인할 수 없어요. 인터넷 연결을 확인한 뒤 다시 시도해주세요.</p>'
       +'<div class="mfoot"><button class="btn brass" id="gateRetry">다시 연결</button><button class="btn" data-act="close">닫기</button></div>');
     bindModalActs("");
     $("gateRetry").onclick=function(){closeModal();initSupabase(true)};
     return;
   }
   if(currentUser&&!sbIsAdmin){
-    openModal('<div class="mhead"><h3>🔒 게시판관리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-      +'<div class="vis-note" style="margin-top:0"><b>로그인 계정:</b> '+esc(currentUser.email)+'<br><b>관리자 여부:</b> 관리자 아님</div>'
-      +'<p style="color:var(--muted);font-size:13.5px">편집은 관리자만 할 수 있습니다. 본인 계정이라면 Supabase 대시보드에서 <b>Table Editor → profiles</b> 테이블을 열어 이 이메일 행의 <b>is_admin</b>을 <b>true</b>로 바꾼 뒤, 아래 <b>권한 다시 확인</b>을 눌러주세요.</p>'
+    openModal('<div class="mhead"><h3>🔒 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+      +'<div class="vis-note" style="margin-top:0"><b>로그인 계정:</b> '+esc(currentUser.email)+'</div>'
+      +'<p style="color:var(--muted);font-size:13.5px">이 계정에서는 등록·수정을 이용할 수 없어요. 다른 계정으로 로그인하려면 로그아웃해주세요.</p>'
       +'<div class="mfoot"><button class="btn brass" id="gateRecheck">권한 다시 확인</button>'
       +'<button class="btn danger" id="gateLogout">로그아웃</button>'
       +'<button class="btn" data-act="close">닫기</button></div>');
@@ -6966,19 +6987,19 @@ function openOwnerGate(after){
         .then(function(res){return refreshAuth(res.data&&res.data.session)})
         .then(function(){return loadRemote()})
         .then(function(){
-          if(isOwner){toast("관리자 권한이 확인됐어요");unlockOwner()}
+          if(isOwner){toast("로그인했어요");unlockOwner()}
           else openOwnerGate();
         });
     };
     return;
   }
-  openModal('<div class="mhead"><h3>🔒 관리자 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-    +'<p style="color:var(--muted);font-size:13.5px;margin:0">게시판 설정과 편집은 Supabase 계정으로 로그인한 관리자만 할 수 있습니다. 방문자는 읽기만 가능합니다.</p>'
+  openModal('<div class="mhead"><h3>🔒 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    +'<p style="color:var(--muted);font-size:13.5px;margin:0">등록·수정은 로그인 후 이용할 수 있어요.</p>'
     +'<form id="gateForm"><div class="fgrid">'
-    +'<label class="full">이메일<input name="email" type="email" required autocomplete="username" placeholder="admin@example.com"></label>'
+    +'<label class="full">이메일<input name="email" type="email" required autocomplete="username" placeholder="이메일 입력"></label>'
     +'<label class="full">비밀번호<input name="pw" type="password" required autocomplete="current-password" placeholder="비밀번호 입력"></label>'
     +'</div><p class="gate-err" id="gateErr"></p>'
-    +'<p style="color:var(--muted);font-size:12.5px">계정이 처음이면 이메일과 비밀번호를 입력하고 <b>회원가입</b>을 누르세요. 가입 후 Supabase 대시보드 <b>Table Editor → profiles</b>에서 본인 행의 <b>is_admin</b>을 <b>true</b>로 바꿔야 편집할 수 있습니다. 이메일 확인 메일이 오면 메일의 링크를 먼저 눌러주세요.</p>'
+    +'<p style="color:var(--muted);font-size:12.5px">계정이 없으면 이메일과 비밀번호를 입력하고 <b>회원가입</b>을 누르세요. 확인 메일이 오면 메일의 링크를 먼저 눌러주세요.</p>'
     +'<div class="mfoot"><button class="btn brass" type="submit">로그인</button>'
     +'<button class="btn" type="button" id="gateSignup">회원가입</button>'
     +'<button class="btn" type="button" data-act="close">취소</button></div></form>');
@@ -6986,13 +7007,13 @@ function openOwnerGate(after){
   function gateError(msg){var er=$("gateErr");er.textContent=msg;er.style.display="block"}
   function afterAuth(session){
     return refreshAuth(session).then(function(){return loadRemote()}).then(function(){
-      if(isOwner){toast("관리자로 로그인했어요");unlockOwner()}
+      if(isOwner){toast("로그인했어요");unlockOwner()}
       else openOwnerGate();
     });
   }
   $("gateForm").onsubmit=function(e){
     e.preventDefault();
-    if(!sbClient){gateError("Supabase 클라이언트를 불러오지 못했습니다. 새로고침해주세요.");return}
+    if(!sbClient){gateError("로그인 화면을 불러오지 못했어요. 새로고침해주세요.");return}
     var fd=new FormData(this);
     var email=String(fd.get("email")||"").trim(),pw=String(fd.get("pw")||"");
     sbClient.auth.signInWithPassword({email:email,password:pw}).then(function(res){
@@ -7001,7 +7022,7 @@ function openOwnerGate(after){
     }).catch(function(err){gateError("로그인 실패: "+(err&&err.message?err.message:err))});
   };
   $("gateSignup").onclick=function(){
-    if(!sbClient){gateError("Supabase 클라이언트를 불러오지 못했습니다. 새로고침해주세요.");return}
+    if(!sbClient){gateError("로그인 화면을 불러오지 못했어요. 새로고침해주세요.");return}
     var fd=new FormData($("gateForm"));
     var email=String(fd.get("email")||"").trim(),pw=String(fd.get("pw")||"");
     if(!email||pw.length<6){gateError("회원가입하려면 이메일과 6자 이상 비밀번호를 입력해주세요.");return}
@@ -7013,7 +7034,7 @@ function openOwnerGate(after){
         :Promise.resolve();
       insertProfile.then(function(){
         if(res.data&&res.data.session)afterAuth(res.data.session);
-        else gateError("가입 신청이 완료됐습니다. 이메일 확인 메일이 오면 링크를 누른 뒤 로그인해주세요. 그다음 profiles에서 is_admin을 true로 바꿔주세요.");
+        else gateError("가입 신청이 완료됐어요. 확인 메일이 오면 링크를 누른 뒤 로그인해주세요.");
       });
     }).catch(function(err){gateError("회원가입 실패: "+(err&&err.message?err.message:err))});
   };
