@@ -191,7 +191,7 @@ footer button:hover{color:#fff;text-decoration:underline}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--navy);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* 사진 (여행) */
+/* 사진 */
 .photo-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .photo-tools select,.photo-tools .search{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 11px;font-size:13.5px;font-weight:600}
 .photo-tools .search{display:flex;align-items:center;gap:8px;flex:1;min-width:170px}
@@ -230,6 +230,27 @@ footer button:hover{color:#fff;text-decoration:underline}
 .vis-badge.members{background:#fbeed3;color:#8a5a0a}
 .vis-badge.private{background:#f6dcdc;color:#8c2b2b}
 @media(prefers-color-scheme:dark){.vis-badge.public{background:#173d33;color:#7fd8c0}.vis-badge.members{background:#453410;color:#f0c877}.vis-badge.private{background:#472222;color:#f0a3a3}}
+/* 사진 게시판 공개 여부 지정 (공개 사진 / 비공개 사진) */
+.mgr-vis-wrap{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.mgr-vis-wrap .full{grid-column:1/-1}
+.mgr-vis-wrap[hidden],.photo-access[hidden],.photo-private-kind[hidden]{display:none}
+.photo-access{border:1.5px solid var(--brass);border-radius:12px;padding:14px;background:var(--panel2)}
+.photo-access-title{font-size:14.5px;font-weight:800;color:var(--ink);margin:0 0 10px}
+.photo-access-title span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.photo-access-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid label.photo-access-opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--panel);cursor:pointer;color:var(--ink)}
+.fgrid label.photo-access-opt:has(input:checked){border-color:var(--brass);background:var(--chip)}
+.fgrid .photo-access input[type=radio]{width:18px;height:18px;margin:2px 0 0;padding:0;flex:none;accent-color:var(--brass2)}
+.photo-access-opt b{display:block;font-size:14.5px}
+.photo-access-opt small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.45}
+.photo-private-kind{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.photo-access-sub{font-size:13px;font-weight:800;color:var(--ink);margin:0 0 8px}
+.photo-private-kind .photo-access-opts{margin-bottom:10px}
+.photo-access-note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.55}
+.photo-vis-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.photo-vis-ctl label{display:grid;gap:3px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.travel-tabs button .vis-badge{margin-left:7px}
+@media(max-width:560px){.photo-access-opts,.mgr-vis-wrap{grid-template-columns:1fr}.photo-vis-ctl{flex:1 1 100%}.photo-vis-ctl label{flex:1}.photo-vis-ctl select{width:100%}}
 .vis-note{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .vis-note b{color:var(--ink)}
 .vis-legend{display:grid;gap:6px;margin:10px 0 2px;font-size:13.5px;color:var(--muted)}
@@ -375,6 +396,48 @@ span.st{display:inline-block}
 .r2-guide summary{cursor:pointer;font-weight:800;color:var(--ink);padding:6px 0}
 .r2-guide ol{margin:6px 0;padding-left:20px}
 .r2-guide li{margin:5px 0}
+
+/* 게시판관리 계층화: 큰 항목 아코디언 + 대분류 그룹 */
+.mgr-intro{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.mgr-acc{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden;background:var(--panel)}
+.mgr-acc.open{border-color:var(--brass)}
+.modal h4.mgr-acc-h{margin:0}
+.mgr-acc-head{display:grid;grid-template-columns:34px 1fr auto;column-gap:11px;align-items:center;width:100%;text-align:left;background:var(--panel2);border:0;padding:13px 15px;min-height:56px}
+.mgr-acc.open .mgr-acc-head{background:var(--chip)}
+.mgr-num{grid-row:1/3;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#e8bc6e;display:grid;place-items:center;font-weight:800;font-size:15px}
+.mgr-acc-title{font-size:16px;font-weight:800;line-height:1.3}
+.mgr-acc-status{grid-column:2;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.35}
+.mgr-acc-head .mgr-chev{grid-row:1/3;grid-column:3}
+.mgr-chev{font-size:20px;line-height:1;color:var(--muted);transition:transform .18s;display:inline-block}
+.mgr-acc.open .mgr-acc-head .mgr-chev{transform:rotate(90deg)}
+.mgr-acc-body{padding:16px 16px 18px}
+.mgr-row[hidden],.mgr-group[hidden],.mgr-acc-body[hidden]{display:none}
+.mgr-acc-body>h5{margin:18px 0 8px;font-size:14.5px}
+.mgr-acc-body>h5:first-child{margin-top:0}
+.mgr-group{border:1px solid var(--line);border-radius:11px;margin:0 0 8px;background:var(--panel)}
+.mgr-group>summary{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:800;font-size:14.5px;min-height:48px}
+.mgr-group>summary::-webkit-details-marker{display:none}
+.mgr-group>summary .mgr-count{margin-left:auto;background:var(--chip);color:var(--muted);font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.mgr-group[open]>summary .mgr-chev{transform:rotate(90deg)}
+.mgr-group-body{padding:2px 14px 12px;border-top:1px solid var(--line)}
+.mgr-group .mgr-group{margin:8px 0;background:var(--panel2)}
+.mgr-group .mgr-group .mgr-group-body{background:var(--panel)}
+.mgr-search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 13px;background:var(--panel2);margin:0 0 6px}
+.mgr-search input{flex:1;min-width:0;border:0;background:none;outline:none;padding:12px 0;font-size:14.5px}
+.mgr-search-result{color:var(--muted);font-size:12.5px;margin:0 0 10px;min-height:1.2em}
+.mgr-quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.mgr-form-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mfoot.mgr-foot{position:static}
+.r2-field label{display:block;font-size:15px;font-weight:800;margin:0 0 4px}
+.r2-field .r2-hint{color:var(--muted);font-size:13px;margin:0 0 9px}
+.r2-field input[type=url]{width:100%;border:1.5px solid var(--brass);border-radius:10px;padding:13px 14px;background:var(--panel);font-size:15px}
+.r2-field input[type=url]:focus{outline:2px solid var(--chip);border-color:var(--brass2)}
+.r2-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.r2-btns .btn{flex:1 1 auto;justify-content:center;padding:11px 14px;font-size:14px}
+.mgr-help{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px}
+.mgr-help li{margin:7px 0}
+.mgr-help b{color:var(--ink)}
+@media(max-width:560px){.mgr-acc-body{padding:14px 12px 16px}.mgr-group-body{padding:2px 10px 10px}.r2-btns .btn{flex:1 1 100%}}
 .pcard .ph img{background:var(--chip)}
 @media(max-width:640px){.photo-summary{grid-template-columns:1fr 1fr}}
 
@@ -626,7 +689,7 @@ table.joy-kind tbody tr:hover{background:none}
     <nav aria-label="상단 메뉴">
       <button data-view="notice">NOTICE</button>
       <button data-view="general">일반</button>
-      <button data-view="travel" style="display:none">여행</button>
+      <button data-view="travel" style="display:none">사진</button>
       <button data-view="game">게임</button>
       <button class="mgr-open" id="mgrNav">🔒 로그인</button>
       <button id="ownerLock" class="owner-only" title="로그아웃">로그아웃</button>
@@ -653,7 +716,7 @@ table.joy-kind tbody tr:hover{background:none}
       <div class="jlist" id="homeNotice"></div>
     </section>
     <section aria-labelledby="home-photo-h" id="homePhotoSection" style="display:none">
-      <div class="sec-head"><h2 id="home-photo-h">사진 게시판</h2><p>연도·날짜·장소·사건별로 정리된 여행 사진입니다.</p>
+      <div class="sec-head"><h2 id="home-photo-h">사진 게시판</h2><p>연도·날짜·장소·사건별로 정리된 사진입니다.</p>
         <span style="flex:1"></span><button class="btn" data-view="travel">사진 전체 보기</button></div>
       <div class="rule"></div>
       <div id="homePhotos"></div>
@@ -693,19 +756,19 @@ table.joy-kind tbody tr:hover{background:none}
   </main>
 </div>
 
-<!-- ===== 여행 (사진 게시판) ===== -->
+<!-- ===== 사진 (사진 게시판) ===== -->
 <div class="view" id="view-travel" hidden>
   <main class="wrap">
     <nav class="breadcrumb" aria-label="현재 위치">
-      <button data-view="home">홈</button><span aria-hidden="true">›</span><span class="cur">여행 · 사진 게시판</span>
+      <button data-view="home">홈</button><span aria-hidden="true">›</span><span class="cur">사진</span>
     </nav>
     <div class="view-head">
-      <div><h1><span id="travelTitle">여행 사진 게시판</span> <span id="travelVis"></span></h1><p><b>연도 · 날짜 · 장소 · 사건</b>별로 정리된 여행 사진입니다. 아래 필터와 검색으로 원하는 사진을 찾아보세요.</p></div>
+      <div><h1><span id="travelTitle">사진 게시판</span> <span id="travelVis"></span></h1><p><b>연도 · 날짜 · 장소 · 사건</b>별로 정리된 사진입니다. 아래 필터와 검색으로 원하는 사진을 찾아보세요.</p></div>
       <span class="sp"></span>
       <button class="btn brass owner-only" id="addPhoto">＋ 사진 등록</button>
     </div>
     <section style="padding-top:16px" aria-labelledby="photo-h">
-      <div class="travel-tabs" id="travelTabs" role="tablist" aria-label="여행 게시판 목록"></div>
+      <div class="travel-tabs" id="travelTabs" role="tablist" aria-label="사진 게시판 목록"></div>
       <div class="sec-head"><h2 id="photo-h" style="font-size:20px">사진 자동 정리</h2><p>기준을 고르면 그 기준으로 다시 묶어서 보여줍니다.</p></div>
       <div class="rule"></div>
       <div class="photo-summary" id="photoSummary"></div>
@@ -749,7 +812,7 @@ table.joy-kind tbody tr:hover{background:none}
         <div class="game-main">
       <div class="game-list" id="gameList"></div>
       <div class="game-note owner-only">
-        <span>우측 퀵링크 배너는 상단 <b>게시판관리</b>의 퀵링크 배너 메뉴에서 추가·수정·삭제·순서 변경을 합니다. 내 게임 게시판뿐 아니라 인벤 같은 외부 공식 가이드 사이트로도 연결할 수 있습니다. 게임 이름·설명 수정과 삭제는 각 게임의 <b>수정·삭제</b> 버튼이나 상단 <b>게시판관리</b>에서 할 수 있습니다.</span>
+        <span>우측 퀵링크 배너는 상단 <b>게시판관리</b> ③ 게시판·게임 추가/관리의 퀵링크 배너에서 추가·수정·삭제·순서 변경을 합니다. 내 게임 게시판뿐 아니라 인벤 같은 외부 공식 가이드 사이트로도 연결할 수 있습니다. 게임 이름·설명 수정과 삭제는 각 게임의 <b>수정·삭제</b> 버튼이나 상단 <b>게시판관리</b>에서 할 수 있습니다.</span>
         <span class="sp"></span>
         <button class="btn mgr-open">게시판관리 열기</button>
       </div>
@@ -858,17 +921,17 @@ table.joy-kind tbody tr:hover{background:none}
       <div class="box">
         <h3>직접 편집하는 법</h3>
         <ol>
-          <li><b>관리자 로그인</b> — 상단 <code>게시판관리</code>를 눌러 Supabase 계정(이메일·비밀번호)으로 로그인하면 편집 버튼이 나타납니다. 편집은 <code>profiles</code>에서 관리자(is_admin)로 지정된 계정만 할 수 있고, 방문자는 읽기만 가능합니다. 다 쓰면 상단 <code>로그아웃</code>을 누르세요.</li>
+          <li><b>관리자 로그인</b> — 상단 <code>게시판관리</code>를 눌러 Supabase 계정(이메일·비밀번호)으로 로그인하면 편집 버튼이 나타납니다. 편집은 <code>profiles</code>에서 관리자(is_admin)로 지정된 계정만 할 수 있습니다. 권한자(허용 목록에 있는 로그인 사용자)는 권한자공개 부분만 열람할 수 있고 등록·수정·업로드·삭제는 할 수 없으며, 비공개는 관리자만 볼 수 있고 방문자는 전체공개만 읽을 수 있습니다. 다 쓰면 상단 <code>로그아웃</code>을 누르세요.</li>
           <li><b>게임 추가·수정·삭제</b> — 게임 화면의 <code>＋ 게임 추가</code>와 각 게임의 수정·삭제 버튼, 또는 상단 <code>게시판관리</code>에서 합니다. 대항해시대온라인 외의 게임도 얼마든지 넣을 수 있습니다.</li>
           <li><b>게시판 추가·이름 변경·삭제</b> — 상단 <code>게시판관리</code>에서 게임 안의 DB 게시판과 일반 게시판을 원하는 구성으로 맞춥니다.</li>
           <li><b>라그나로크온라인 게시판</b> — 게임 목록에서 <code>라그나로크온라인</code>으로 들어가면 공지·이벤트, 아이템 DB, 몬스터 DB, 맵 DB, 퀘스트·공략, 직업·스킬·레벨링, 내 캐릭터·체크리스트 게시판이 있습니다. 목록은 페이지당 50건씩 보여주고 검색·분류 필터·정렬을 쓸 수 있으며, 항목을 누르면 상세 라벨-값 표가 열립니다. 드롭 아이템·출현 몬스터처럼 다른 게시판 항목 이름을 쉼표로 구분해 적으면 상세에서 내부 링크로 연결됩니다. 퀘스트·공략과 내 캐릭터·체크리스트는 비공개가 기본이고, 나머지는 전체공개가 기본입니다. 공식 홈페이지·라그나로크 인벤·라그마야 퀵링크 배너도 우측 배너에 함께 있고, 배너 이미지 안에 공식 홈페이지·공략·커뮤니티·거래 도구 같은 종류 문구가 크게 표시됩니다. 데이터 파일(JSON·CSV)은 각 게시판 위쪽 끌어다 놓기 영역이나 게시판관리 데이터 가져오기에서 미리보기 확인 후 가져올 수 있으며, 같은 제목·식별자 항목은 중복 생성 대신 업데이트됩니다.</li>
-          <li><b>공개 범위 3단계</b> — 게시판관리에서 게시판마다 <code>전체공개</code>(누구나) · <code>권한자공개</code>(허용 사용자 목록에 있는 사람만) · <code>비공개</code>(관리자만)를 설정합니다. NOTICE·일반·여행 사진·게임·게임 안 DB 게시판 모두 적용되고, 권한 없는 방문자에게는 목록에서 숨기거나 잠금으로 표시됩니다. Supabase RLS가 로그인한 사용자의 이메일과 허용 목록을 검사하므로, 권한 없는 방문자는 데이터 자체를 받아올 수 없습니다.</li>
-          <li><b>항목·글·사진</b> — 각 게시판에서 등록·수정·삭제 버튼으로 바로 편집합니다. 공지는 NOTICE, 여행 사진은 여행 사진 게시판에서 연도·날짜·장소·사건을 기록해 편집하면 기준별로 자동 정리됩니다. <b>여행 게시판은 모두 사진 게시판</b>이며 새로 만드는 여행 게시판도 사진 게시판·권한자공개가 기본입니다. 사진은 올릴 때 브라우저에서 긴 변 1920px·품질 82%로 자동 압축되고 목록용 썸네일(480px)이 따로 만들어지며, 목록에서는 화면에 보이는 사진만 불러옵니다. 사진 저장소는 게시판관리에서 Cloudflare R2 Worker 주소를 넣으면 R2 비공개 버킷으로 바뀌고(넣기 전에는 기존 Supabase 저장), 기존 Supabase 사진도 계속 보입니다. 사용 용량은 게시판관리와 여행 게시판에 표시되고 9GB에 가까워지면 경고·업로드 차단이 됩니다.</li>
-          <li><b>게임 퀵링크 배너</b> — 게임 화면과 게임 게시판 우측의 세로 배너입니다. 배너 관리는 상단 <code>게시판관리</code>(관리자 메뉴) 안의 퀵링크 배너 메뉴에서 합니다: 배너 추가·수정·삭제·순서 변경, 제목, 이미지(URL 또는 파일 업로드), 연결 방식(내 게임 게시판으로 이동 / 공식 홈페이지·인벤 같은 외부 사이트로 새 탭 이동)을 설정할 수 있습니다. 공식 홈페이지·인벤 기본 배너도 순서 변경·공개 범위 설정·삭제가 가능하고, 그 설정은 다음 접속에도 유지됩니다. 방문자는 배너를 눌러 이동만 할 수 있고, 모바일에서는 상단 가로 스크롤 배너로 접힙니다.</li>
+          <li><b>공개 범위 3단계</b> — 게시판관리에서 게시판마다 <code>전체공개</code>(누구나) · <code>권한자공개</code>(허용 사용자 목록에 있는 사람만 열람 가능 — 열람 전용이라 등록·수정·업로드·삭제는 관리자만) · <code>비공개</code>(관리자만)를 설정합니다. NOTICE·일반·사진·게임·게임 안 DB 게시판 모두 적용되고, 권한 없는 방문자에게는 목록에서 숨기거나 잠금으로 표시됩니다. Supabase RLS가 로그인한 사용자의 이메일과 허용 목록을 검사하므로, 권한 없는 방문자는 데이터 자체를 받아올 수 없습니다.</li>
+          <li><b>항목·글·사진</b> — 각 게시판에서 등록·수정·삭제 버튼으로 바로 편집합니다. 공지는 NOTICE, 사진은 사진 게시판에서 연도·날짜·장소·사건을 기록해 편집하면 기준별로 자동 정리됩니다. <b>사진 카테고리의 게시판은 모두 사진 게시판</b>이며, 만들 때 <b>공개 사진</b>(전체공개)인지 <b>비공개 사진</b>(권한자공개·비공개)인지 지정합니다. 기본값은 비공개 사진·권한자공개이고, 만든 뒤에는 게시판관리 ② 게시판 공개 범위 &gt; 사진에서 같은 표현으로 바꿀 수 있습니다. 사진은 올릴 때 브라우저에서 긴 변 1920px·품질 82%로 자동 압축되고 목록용 썸네일(480px)이 따로 만들어지며, 목록에서는 화면에 보이는 사진만 불러옵니다. 사진 저장소는 게시판관리 맨 위 ① 사진 저장소에서 Cloudflare R2 Worker 주소를 넣으면 R2 비공개 버킷으로 바뀌고(넣기 전에는 기존 Supabase 저장), 기존 Supabase 사진도 계속 보입니다. 사용 용량은 게시판관리와 사진 게시판에 표시되고 9GB에 가까워지면 경고·업로드 차단이 됩니다.</li>
+          <li><b>게임 퀵링크 배너</b> — 게임 화면과 게임 게시판 우측의 세로 배너입니다. 배너 관리는 상단 <code>게시판관리</code>(관리자 메뉴) ③ 게시판·게임 추가/관리 &gt; 퀵링크 배너에서 하고, 배너 공개 범위는 ② 게시판 공개 범위 &gt; 퀵링크 배너에서 정합니다: 배너 추가·수정·삭제·순서 변경, 제목, 이미지(URL 또는 파일 업로드), 연결 방식(내 게임 게시판으로 이동 / 공식 홈페이지·인벤 같은 외부 사이트로 새 탭 이동)을 설정할 수 있습니다. 공식 홈페이지·인벤 기본 배너도 순서 변경·공개 범위 설정·삭제가 가능하고, 그 설정은 다음 접속에도 유지됩니다. 방문자는 배너를 눌러 이동만 할 수 있고, 모바일에서는 상단 가로 스크롤 배너로 접힙니다.</li>
           <li><b>내보내기 (2종)</b> — <code>공개용 JSON 내보내기</code>는 전체공개 게시판만 담고, 비공개·권한자공개 게시판의 내용과 허용 사용자 목록은 제외합니다. <code>관리자 백업 JSON</code>은 비공개 내용까지 전부 담으니 <b>공개 저장소에 올리지 말고</b> 개인적으로만 보관하세요. 평소 편집 내용은 Supabase에 자동 저장되므로 내보내기는 백업용입니다.</li>
           <li><b>저장소에 올리기</b> — GitHub 저장소 <code>sjh0907.github.io</code>에는 <b>공개용 JSON만</b> 커밋하세요. 관리자 백업 JSON을 커밋하면 비공개 내용이 그대로 공개됩니다.</li>
           <li><b>다시 불러오기</b> — <code>JSON 가져오기</code>로 백업 파일을 불러오면 그 내용이 Supabase에도 동기화됩니다.</li>
-          <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후)의 <code>데이터 가져오기</code>에서 가져오기 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있습니다. 이미 있는 항목은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다.</li>
+          <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후) ④ <code>데이터 가져오기·내보내기</code>에서 가져오기 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있습니다. 이미 있는 항목은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다.</li>
           <li><b>조이 자료 백업(예정)</b> — 대항해시대 조이 자료를 백업해 넣을 자리가 준비돼 있습니다. <code>조이 백업 양식 받기</code>로 게시판별 필드 양식을 내려받고, 백업 JSON이 준비되면 <code>조이 백업 가져오기</code>로 퀘스트·발견물·장비품 등에 한 번에 넣을 수 있습니다. 실제 자료 가져오기는 따로 요청할 때 진행합니다.</li>
           <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, Supabase에 연결하지 못하면 예시 데이터로 대신 보여주지 않고 연결 오류와 다시 연결 버튼을 표시합니다.</li>
         </ol>
@@ -889,7 +952,7 @@ table.joy-kind tbody tr:hover{background:none}
     <span style="margin-left:auto">
       <button data-view="notice">NOTICE</button> ·
       <button data-view="general">일반</button> ·
-      <button data-view="travel" style="display:none">여행</button> ·
+      <button data-view="travel" style="display:none">사진</button> ·
       <button data-view="game">게임</button>
     </span>
   </div>
@@ -1466,11 +1529,15 @@ var uid=1000;
 /* ===== 게시판 공개 범위 3단계 =====
    public(전체공개): 누구나 / members(권한자공개): allowedUsers에 있는
    로그인 사용자만 / private(비공개): 관리자만.
-   지금 정적 페이지에서는 화면에서 숨기는 수준이고, 실제 보안은
-   Supabase 연동 시 Auth + RLS(행 단위 권한)로 완성합니다. */
+   권한자(허용 목록에 있는 로그인 사용자)는 권한자공개 부분만
+   열람할 수 있습니다. 비공개는 관리자만 볼 수 있고,
+   등록·수정·업로드·삭제·게시판관리는
+   관리자(is_admin)만 할 수 있고, 편집 버튼·폼·동기화·업로드는
+   모두 isOwner(관리자) 검사로 막습니다.
+   실제 보안은 Supabase Auth + RLS(행 단위 권한)가 검사합니다. */
 var VISIBILITY={
   public:{label:"전체공개",icon:"🌐",desc:"누구나 볼 수 있습니다"},
-  members:{label:"권한자공개",icon:"👥",desc:"권한이 있는 사람들만 볼 수 있습니다"},
+  members:{label:"권한자공개",icon:"👥",desc:"허용 목록에 있는 사람만 열람할 수 있습니다 (등록·수정·업로드·삭제 불가, 편집은 관리자만)"},
   private:{label:"비공개",icon:"🔒",desc:"관리자만 볼 수 있습니다"}
 };
 function normalizeVisibility(v){
@@ -1501,7 +1568,11 @@ function normalizeAllowedUsers(list){
 function ensureVis(obj){
   if(!obj||typeof obj!=="object")return obj;
   obj.visibility=normalizeVisibility(obj.visibility);
-  obj.allowedUsers=normalizeAllowedUsers(obj.allowedUsers);
+  /* 허용 목록은 권한자공개에서만 유효합니다. 전체공개·비공개로 바꾸면
+     목록을 비워, 비공개 행에 남은 allowed_emails로 권한자가
+     열람하는 일이 없게 합니다(비공개는 관리자만). */
+  obj.allowedUsers=obj.visibility==="members"
+    ?normalizeAllowedUsers(obj.allowedUsers):[];
   return obj;
 }
 function canViewBoard(obj){
@@ -1515,11 +1586,34 @@ function canViewBoard(obj){
   }
   return false;
 }
+/* 편집 권한은 관리자만. 권한자는 열람 전용이라 canViewBoard만 통과합니다. */
+function canEdit(){return isOwner}
 function visBadge(obj,always){
   if(!isOwner&&!always)return ""; /* 공개 범위 표시는 관리자 화면에서만 */
   var v=normalizeVisibility(obj&&obj.visibility);
   if(v==="public"&&!always)return "";
   return '<span class="vis-badge '+v+'">'+VISIBILITY[v].icon+" "+VISIBILITY[v].label+"</span>";
+}
+/* ===== 사진 게시판 공개 여부 (공개 사진 / 비공개 사진) =====
+   사진 게시판을 만들 때 지정하는 두 갈래입니다. 별도 저장값이 아니라
+   기존 공개 범위 3단계와 같은 값입니다: 공개 사진 = 전체공개(public),
+   비공개 사진 = 권한자공개(members) 또는 비공개(private).
+   어느 쪽으로 바꿔도 다른 쪽 표시가 함께 따라갑니다. */
+function photoAccessOf(obj){
+  return normalizeVisibility(obj&&obj.visibility)==="public"?"public":"private";
+}
+function photoAccessLabel(obj){
+  return photoAccessOf(obj)==="public"?"공개 사진":"비공개 사진";
+}
+/* 사진 게시판 목록의 작은 표시. 관리자와, 로그인해서 그 게시판을 볼 수
+   있는 권한자에게만 보입니다. 권한 없는 방문자에게는 비공개 사진
+   게시판 자체가 목록·검색·홈 미리보기에 나오지 않습니다(canViewBoard). */
+function photoVisBadge(obj){
+  if(!isOwner&&!currentUser)return "";
+  if(!canViewBoard(obj))return "";
+  var pub=photoAccessOf(obj)==="public";
+  return '<span class="vis-badge '+(pub?"public":"private")+'">'
+    +(pub?"🌐 공개 사진":"🔒 비공개 사진")+"</span>";
 }
 /* 방문자에게는 관리자·기술 안내 문장을 빼고 보여줍니다.
    저장된 게시판·게임 설명에 예전 안내가 남아 있어도 여기서 걸러집니다. */
@@ -2221,7 +2315,7 @@ var Store={
       travel:full?ensureVis(curTravelBoard())
         :(normalizeVisibility(curTravelBoard().visibility)==="public"
           ?{id:curTravelBoard().id,type:"photo",label:curTravelBoard().label,desc:curTravelBoard().desc,visibility:"public",allowedUsers:[],travelVisMigrated:true}
-          :{id:curTravelBoard().id,type:"photo",label:"여행 사진 게시판",desc:"",visibility:"members",allowedUsers:[],travelVisMigrated:true}),
+          :{id:curTravelBoard().id,type:"photo",label:"사진 게시판",desc:"",visibility:"members",allowedUsers:[],travelVisMigrated:true}),
       travelBoards:(full?travelBoards:travelBoards.filter(function(b){return normalizeVisibility(b.visibility)==="public"}))
         .map(function(b){ensureVis(b);return {id:b.id,type:"photo",label:b.label,desc:b.desc||"",
           visibility:b.visibility,allowedUsers:full?b.allowedUsers:[],travelVisMigrated:true}}),
@@ -2233,7 +2327,7 @@ var Store={
 var noticeBoards=[
   {id:"notice",type:"notice",label:"NOTICE",desc:"홈페이지 공지와 알림",posts:[
     {id:"n1",date:"2026-12-30",title:"홈페이지를 열었습니다",body:"공지와 새 소식을 이곳에서 확인할 수 있습니다.",ex:1},
-    {id:"n2",date:"2026-12-30",title:"게시판 둘러보기",body:"NOTICE·일반·여행·게임 메뉴에서 공지, 글, 사진, 게임 정보를 찾아볼 수 있습니다. 게임 게시판에서는 검색과 필터로 원하는 항목을 골라보세요.",ex:1}]}
+    {id:"n2",date:"2026-12-30",title:"게시판 둘러보기",body:"NOTICE·일반·사진·게임 메뉴에서 공지, 글, 사진, 게임 정보를 찾아볼 수 있습니다. 게임 게시판에서는 검색과 필터로 원하는 항목을 골라보세요.",ex:1}]}
 ];
 var generalBoards=[
   {id:"journal",type:"general",label:"일반 게시판",desc:"날짜순으로 쌓는 일반 글 게시판",posts:[
@@ -2244,10 +2338,10 @@ var generalBoards=[
 ];
 noticeBoards.forEach(ensureVis);
 generalBoards.forEach(ensureVis);
-/* 여행 게시판은 모두 사진 게시판이며 기본 공개 범위는 권한자공개입니다.
+/* 사진 게시판은 기본 공개 범위가 권한자공개이며 기본 공개 범위는 권한자공개입니다.
    기존 게시판도 처음 불러올 때 한 번 권한자공개로 바꾸고(travelVisMigrated),
    그 뒤에는 게시판관리에서 관리자가 바꾼 공개 범위를 그대로 존중합니다. */
-var travelBoard={id:"travel-photos",type:"photo",label:"여행 사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",visibility:"members",allowedUsers:[],travelVisMigrated:true};
+var travelBoard={id:"travel-photos",type:"photo",label:"사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",visibility:"members",allowedUsers:[],travelVisMigrated:true};
 var travelBoards=[travelBoard];
 var currentTravelBoardId=travelBoard.id;
 var r2WorkerUrl=""; /* Cloudflare R2 Worker 주소(비밀 아님). 비어 있으면 기존 Supabase 저장 */
@@ -3443,7 +3537,7 @@ function renderCards(){
   $("cards").className=hasGroup?"":"";
   var bs=$("boardsSection");if(bs)bs.style.display=hasGroup?"none":"";
   Array.prototype.forEach.call(document.querySelectorAll("[data-board]"),function(el){el.onclick=function(){setBoard(el.getAttribute("data-board"));document.getElementById("db").scrollIntoView({behavior:"smooth"})}});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-mgr]"),function(el){el.onclick=openManager});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mgr]"),function(el){el.onclick=function(){openManager("r2")}});
 }
 function renderSide(){
   var keys=canViewBoard(curGame)?visibleBoardKeys():[];
@@ -3819,7 +3913,7 @@ function renderHomePhotos(){
     .sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,4);
   $("homePhotos").innerHTML=latest.length
     ? '<div class="pgrid">'+latest.map(function(x){return photoCard(x,"data-home-photo")}).join("")+'</div>'
-    : '<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>아직 등록된 사진이 없습니다</b>'+(isOwner?"여행 사진 게시판에서 첫 사진을 등록해보세요.":"사진이 올라오면 이곳에서 볼 수 있어요.")+'</div>';
+    : '<div class="empty" style="background:var(--panel);border:1px solid var(--line);border-radius:14px"><b>아직 등록된 사진이 없습니다</b>'+(isOwner?"사진 게시판에서 첫 사진을 등록해보세요.":"사진이 올라오면 이곳에서 볼 수 있어요.")+'</div>';
   Array.prototype.forEach.call($("homePhotos").querySelectorAll("[data-home-photo]"),function(el){
     el.onclick=function(){
       var x=photos.filter(function(v){return v.id===el.getAttribute("data-home-photo")})[0];
@@ -3833,18 +3927,19 @@ function renderPhotos(){
   var viewable=viewableTravelBoards();
   if(!canViewBoard(curTravelBoard())&&viewable.length)currentTravelBoardId=viewable[0].id;
   travelBoard=curTravelBoard();
-  /* 권한 없는 방문자에게는 여행 메뉴 자체를 숨깁니다 */
+  /* 권한 없는 방문자에게는 사진 메뉴 자체를 숨깁니다 */
   Array.prototype.forEach.call(document.querySelectorAll('[data-view="travel"]'),function(el){
     el.style.display=viewable.length?"":"none";
   });
   renderHomePhotos();
-  var title=$("travelTitle");if(title)title.textContent=travelBoard.label||"여행 사진 게시판";
-  var tv=$("travelVis");if(tv)tv.innerHTML=visBadge(travelBoard);
+  var title=$("travelTitle");if(title)title.textContent=travelBoard.label||"사진 게시판";
+  var tv=$("travelVis");if(tv)tv.innerHTML=photoVisBadge(travelBoard)
+    +(isOwner?' '+visBadge(travelBoard,true):"");
   var tabs=$("travelTabs");
   if(tabs){
     tabs.innerHTML=viewable.length>1?viewable.map(function(b){
       return '<button type="button" role="tab" data-travel-board="'+esc(b.id)+'" class="'+(b.id===travelBoard.id?"on":"")+'">'
-        +esc(b.label)+visBadge(b)+'<span class="cnt">'+boardPhotos(b).length+'장</span></button>';
+        +esc(b.label)+photoVisBadge(b)+'<span class="cnt">'+boardPhotos(b).length+'장</span></button>';
     }).join(""):"";
     Array.prototype.forEach.call(tabs.querySelectorAll("[data-travel-board]"),function(el){
       el.onclick=function(){
@@ -3860,7 +3955,7 @@ function renderPhotos(){
     $("photoTools").style.display="none";
     $("photoSummary").innerHTML="";
     $("photoResult").innerHTML="";
-    $("photoWrap").innerHTML=lockedHtml(travelBoard,travelBoard.label||"여행 사진 게시판");
+    $("photoWrap").innerHTML=lockedHtml(travelBoard,travelBoard.label||"사진 게시판");
     return;
   }
   $("photoTools").style.display="";
@@ -5228,9 +5323,9 @@ $("q").addEventListener("input",function(){
 $("statusFilter").onchange=function(){state.status=this.value;state.page=1;renderTable()};
 $("sortSel").onchange=function(){state.sort=this.value;state.sortKey="";state.sortDir=1;state.page=1;renderTable()};
 
-/* ===== 화면 전환 (홈 / NOTICE / 일반 / 여행 / 게임 / 게임 게시판) ===== */
+/* ===== 화면 전환 (홈 / NOTICE / 일반 / 사진 / 게임 / 게임 게시판) ===== */
 var VIEWS=["home","notice","general","travel","game","gameboard"];
-var VIEW_TITLES={home:"Journey of Jameshim",notice:"NOTICE · Journey of Jameshim",general:"일반 · Journey of Jameshim",travel:"여행 · Journey of Jameshim",game:"게임 · Journey of Jameshim",gameboard:"게임 게시판 · Journey of Jameshim"};
+var VIEW_TITLES={home:"Journey of Jameshim",notice:"NOTICE · Journey of Jameshim",general:"일반 · Journey of Jameshim",travel:"사진 · Journey of Jameshim",game:"게임 · Journey of Jameshim",gameboard:"게임 게시판 · Journey of Jameshim"};
 var currentView="";
 function showView(v){
   if(VIEWS.indexOf(v)<0)v="home";
@@ -5413,7 +5508,7 @@ function buildGameFromExport(ge){
 $("importBtn").onclick=function(){if(!requireOwner(function(){$("importFile").click()}))return;$("importFile").click()};
 $("importFile").onchange=function(){
   var file=this.files[0];if(!file)return;
-  if(!isOwner){toast("등록은 로그인 후 이용할 수 있어요.");this.value="";return}
+  if(!isOwner){toast("가져오기는 관리자만 할 수 있어요 — 권한자는 열람 전용입니다.");this.value="";return}
   var reader=new FileReader();
   reader.onload=function(){
     try{
@@ -5459,7 +5554,7 @@ $("importFile").onchange=function(){
         var convertedPosts=[];
         travelBoards=importedTravel.map(function(b,i){
           var nb=ensureTravelBoard({id:(typeof b.id==="string"&&b.id)?b.id:"travel-"+(++uid),
-            type:"photo",label:typeof b.label==="string"&&b.label?b.label.slice(0,40):"여행 사진 게시판",
+            type:"photo",label:typeof b.label==="string"&&b.label?b.label.slice(0,40) :"사진 게시판",
             desc:typeof b.desc==="string"?b.desc.slice(0,120):"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
             visibility:b.travelVisMigrated?normalizeVisibility(b.visibility):"members",
             allowedUsers:normalizeAllowedUsers(b.allowedUsers),travelVisMigrated:true});
@@ -5666,7 +5761,7 @@ function openPostForm(boardId,postId){
   };
 }
 
-/* ===== 여행 사진 ===== */
+/* ===== 사진 ===== */
 /* ===== 사진 자동 압축·업로드 (용량 대책) =====
    원본을 그대로 올리지 않고 브라우저에서 긴 변 1920px·품질 82%로 줄인
    본 사진과 긴 변 480px 썸네일을 만들어 올립니다. */
@@ -5732,6 +5827,7 @@ function compressInfoText(prep){
     +"<br>원본은 올리지 않고 압축본과 썸네일만 저장합니다.";
 }
 function uploadBlobSupabase(blob,path){
+  if(!canEdit())return Promise.reject(new Error("관리자만 업로드할 수 있습니다 — 권한자는 열람 전용입니다"));
   return sbClient.storage.from("photos").upload(path,blob,{upsert:false,contentType:blob.type}).then(function(res){
     if(res.error)throw new Error(res.error.message||"Storage 업로드 실패");
     var pub=sbClient.storage.from("photos").getPublicUrl(path);
@@ -5740,6 +5836,7 @@ function uploadBlobSupabase(blob,path){
 }
 /* R2 Worker 주소가 설정돼 있으면 R2 비공개 버킷으로, 아니면 기존 Supabase로 올립니다 */
 function uploadPhotoPrepared(prep,boardId){
+  if(!canEdit())return Promise.reject(new Error("관리자만 업로드할 수 있습니다 — 권한자는 열람 전용입니다"));
   if(r2WorkerUrl){
     return sbAccessToken().then(function(token){
       if(!token)throw new Error("관리자 로그인 후 업로드할 수 있습니다");
@@ -5774,7 +5871,7 @@ function uploadPhotoPrepared(prep,boardId){
   });
 }
 function deletePhotoStorage(x){
-  if(!x)return;
+  if(!x||!canEdit())return; /* 권한자는 열람 전용 — 사진 삭제는 관리자만 */
   if((x.storage_provider==="r2"||x.r2_key)&&r2WorkerUrl){
     sbAccessToken().then(function(token){
       if(!token)return;
@@ -5816,8 +5913,8 @@ function openPhotoForm(id){
   openModal('<div class="mhead"><h3>'+(x?"사진 수정":"사진 등록")+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
     +'<form id="photoForm"><div class="fgrid">'
     +'<label class="full">제목<input name="title" required value="'+esc(x?x.title:"")+'" placeholder="사진 제목"></label>'
-    +'<label>여행 게시판<select name="boardId">'
-    +travelBoards.map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===curBoard.id?" selected":"")+'>'+esc(b.label)+' (사진 게시판 · '+VISIBILITY[normalizeVisibility(b.visibility)].label+')</option>'}).join("")
+    +'<label>사진 게시판<select name="boardId">'
+    +travelBoards.map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===curBoard.id?" selected":"")+'>'+esc(b.label)+' (사진 게시판 · '+photoAccessLabel(b)+' · '+VISIBILITY[normalizeVisibility(b.visibility)].label+')</option>'}).join("")
     +'</select></label>'
     +'<label>날짜<input name="date" type="date" required value="'+esc(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:"")+'"></label>'
     +'<label>연도 (날짜에서 자동)<input name="year" inputmode="numeric" placeholder="날짜를 고르면 자동 입력" value="'+esc(x?x.year:"")+'"></label>'
@@ -5828,7 +5925,7 @@ function openPhotoForm(id){
     +'<label class="full">또는 이미지 URL<input name="url" placeholder="https://…" value="'+esc(x&&/^https:/.test(x.src)&&!photoStoredPrivate(x)?x.src:"")+'"></label>'
     +'<label class="full">메모<textarea name="memo" rows="2">'+esc(x?x.memo:"")+'</textarea></label>'
     +'</div><p style="color:var(--muted);font-size:12.5px">파일 사진은 올리기 전에 브라우저에서 긴 변 1920px·품질 82%로 자동 압축하고 목록용 썸네일(480px)을 따로 만듭니다. 원본은 저장하지 않습니다. '
-    +(r2WorkerUrl?"저장소는 Cloudflare R2 비공개 버킷이며, 권한이 있는 사람만 Worker를 통해 볼 수 있습니다."
+    +(r2WorkerUrl?"저장소는 Cloudflare R2 비공개 버킷이며, 권한자는 Worker를 통해 열람만 할 수 있습니다. 업로드·수정은 관리자만 합니다."
       :"저장소는 지금 Supabase입니다. 게시판관리에서 R2 Worker 주소를 넣으면 새 사진부터 Cloudflare R2 비공개 버킷에 저장됩니다.")
     +' 이미지 URL로 넣은 사진은 압축되지 않고, 링크를 아는 사람이 볼 수 있으니 개인 사진은 파일로 올려주세요.</p>'
     +'<div class="mfoot"><button class="btn brass" type="submit" id="photoSubmit">'+(x?"수정 저장":"등록")+'</button><button class="btn" type="button" data-act="close">취소</button></div></form>');
@@ -5935,8 +6032,8 @@ function visFormFields(obj,defaultVis){
   var v=normalizeVisibility(obj?obj.visibility:(defaultVis||"public"));
   return '<label>공개 범위<select name="visibility" data-vis-form>'+visOptions(v)+'</select></label>'
     +'<label data-allowed-wrap'+(v==="members"?"":' style="display:none"')+'>허용 사용자 (권한자공개일 때)'
-    +'<input name="allowedUsers" placeholder="이메일, 쉼표로 구분" value="'+esc(obj?normalizeAllowedUsers(obj.allowedUsers).join(", "):"")+'"></label>'
-    +'<p class="full" style="color:var(--muted);font-size:12.5px;margin:0">전체공개는 누구나, 권한자공개는 허용 사용자 목록에 있는 사람만, 비공개는 관리자만 볼 수 있습니다.</p>';
+    +'<input name="allowedUsers" placeholder="이메일, 쉼표로 구분" value="'+esc(obj&&v==="members"?normalizeAllowedUsers(obj.allowedUsers).join(", "):"")+'"></label>'
+    +'<p class="full" style="color:var(--muted);font-size:12.5px;margin:0">전체공개는 누구나 볼 수 있고, 권한자공개는 허용 사용자 목록에 있는 사람만 열람할 수 있으며(열람 전용 — 등록·수정·업로드·삭제 불가), 비공개는 관리자만 볼 수 있습니다. 편집은 공개 범위와 무관하게 관리자만 합니다.</p>';
 }
 function bindVisFormFields(){
   var sel=document.querySelector("#modal [data-vis-form]");
@@ -5948,7 +6045,46 @@ function bindVisFormFields(){
 function visControls(spec,obj){
   ensureVis(obj);
   return '<select data-vis="'+esc(spec)+'" aria-label="공개 범위">'+visOptions(obj.visibility)+'</select>'
-    +'<input class="mgr-allowed" data-allowed="'+esc(spec)+'" placeholder="허용 이메일: 쉼표로 구분 (이 목록에 있는 로그인 사용자만 볼 수 있습니다)" value="'+esc(obj.allowedUsers.join(", "))+'" aria-label="허용 사용자 목록"'+(obj.visibility==="members"?"":' style="display:none"')+'>';
+    +'<input class="mgr-allowed" data-allowed="'+esc(spec)+'" placeholder="허용 이메일: 쉼표로 구분 (이 목록에 있는 로그인 사용자만 열람 가능 — 열람 전용, 편집은 관리자만)" value="'+esc(obj.allowedUsers.join(", "))+'" aria-label="허용 사용자 목록"'+(obj.visibility==="members"?"":' style="display:none"')+'>';
+}
+/* 게시판관리 ② 사진 게시판 행: 공개 사진/비공개 사진 선택과 기존
+   공개 범위 3단계 선택을 나란히 두고 서로 동기화합니다.
+   공개 사진=전체공개, 비공개 사진=권한자공개 또는 비공개. */
+function photoVisControls(spec,obj){
+  ensureVis(obj);
+  var pub=photoAccessOf(obj)==="public";
+  return '<span class="photo-vis-ctl">'
+    +'<label>사진 공개 여부<select data-photo-access="'+esc(spec)+'" aria-label="공개 사진 또는 비공개 사진">'
+    +'<option value="public"'+(pub?" selected":"")+'>🌐 공개 사진</option>'
+    +'<option value="private"'+(pub?"":" selected")+'>🔒 비공개 사진</option></select></label>'
+    +'<label>공개 범위<select data-vis="'+esc(spec)+'" aria-label="공개 범위">'+visOptions(obj.visibility)+'</select></label>'
+    +'</span>'
+    +'<input class="mgr-allowed" data-allowed="'+esc(spec)+'" placeholder="허용 이메일: 쉼표로 구분 (이 목록에 있는 로그인 사용자만 열람 가능 — 열람 전용, 편집은 관리자만)" value="'+esc(obj.allowedUsers.join(", "))+'" aria-label="허용 사용자 목록"'+(obj.visibility==="members"?"":' style="display:none"')+'>';
+}
+/* 새 게시판 추가 폼에서 사진 게시판을 고르면 나오는 지정 칸.
+   기본값은 비공개 사진 > 권한자공개입니다. */
+function photoAccessFields(){
+  return '<div class="full photo-access" id="mgrPhotoAccess" hidden>'
+    +'<p class="photo-access-title">사진 공개 여부 지정<span>사진 게시판을 만들 때 정합니다. 나중에 게시판관리 ② 게시판 공개 범위 &gt; 사진에서 바꿀 수 있습니다.</span></p>'
+    +'<div class="photo-access-opts" role="radiogroup" aria-label="공개 사진 또는 비공개 사진">'
+    +'<label class="photo-access-opt"><input type="radio" name="photoAccess" value="public">'
+    +'<span><b>🌐 공개 사진</b><small>전체공개 — 누구나 열람할 수 있습니다.</small></span></label>'
+    +'<label class="photo-access-opt"><input type="radio" name="photoAccess" value="private" checked>'
+    +'<span><b>🔒 비공개 사진</b><small>허용된 사람만, 또는 관리자만 볼 수 있습니다. (기본값)</small></span></label>'
+    +'</div>'
+    +'<div class="photo-private-kind" id="mgrPhotoPrivateKind">'
+    +'<p class="photo-access-sub">비공개 사진 세부 선택</p>'
+    +'<div class="photo-access-opts" role="radiogroup" aria-label="비공개 사진 세부 선택">'
+    +'<label class="photo-access-opt"><input type="radio" name="photoPrivateKind" value="members" checked>'
+    +'<span><b>👥 권한자공개</b><small>허용 목록 사용자만 열람 전용 (기본값)</small></span></label>'
+    +'<label class="photo-access-opt"><input type="radio" name="photoPrivateKind" value="private">'
+    +'<span><b>🔒 비공개</b><small>관리자만 볼 수 있습니다.</small></span></label>'
+    +'</div>'
+    +'<label id="mgrPhotoAllowedWrap">허용 이메일 (권한자공개일 때)'
+    +'<input name="photoAllowedUsers" placeholder="이메일, 쉼표로 구분"></label>'
+    +'</div>'
+    +'<p class="photo-access-note" id="mgrPhotoAccessNote" role="status"></p>'
+    +'</div>';
 }
 function visTarget(spec){
   var a=String(spec).split("|");
@@ -5969,7 +6105,8 @@ function visLegendHtml(){
       return '<span>'+visBadge({visibility:k},true)+" "+VISIBILITY[k].desc+"</span>";
     }).join("")
     +'</div>'
-    +'<div class="vis-note"><b>Supabase RLS 적용 중:</b> 공개 범위와 허용 이메일 목록은 Supabase 테이블에 저장되고, 행 단위 권한(RLS)이 로그인한 사용자의 이메일로 검사합니다. 권한 없는 방문자는 비공개·권한자공개 데이터를 받아올 수 없습니다. 공개용 JSON(저장소 커밋용)에서는 비공개·권한자공개 내용과 허용 목록이 제외됩니다.</div>';
+    +'<div class="vis-note"><b>사진 게시판:</b> 만들 때 지정한 <b>공개 사진</b>은 전체공개, <b>비공개 사진</b>은 권한자공개 또는 비공개와 같은 값입니다. 아래 사진 그룹에서 두 표현 중 어느 쪽으로 바꿔도 다른 쪽이 함께 바뀝니다.</div>'
+    +'<div class="vis-note"><b>Supabase RLS 적용 중:</b> 공개 범위와 허용 이메일 목록은 Supabase 테이블에 저장되고, 행 단위 권한(RLS)이 로그인한 사용자의 이메일로 검사합니다. 권한 없는 방문자는 비공개·권한자공개 데이터를 받아올 수 없고, 권한자는 권한자공개만 열람할 수 있으며 비공개는 관리자만 볼 수 있고, 등록·수정·업로드·삭제는 관리자(is_admin)만 할 수 있습니다. 공개용 JSON(저장소 커밋용)에서는 비공개·권한자공개 내용과 허용 목록이 제외됩니다.</div>';
 }
 
 
@@ -6392,110 +6529,227 @@ function bindMgrDrop(){
   });
 }
 
-/* ===== 게시판관리 ===== */
-function openManager(){
-  if(!requireOwner(openManager))return;
-  var gameRows=games.map(function(g){
-    var c=gameCounts(g);
-    return '<div class="mgr-row"><span class="tag db">게임</span><input data-mgr-game="'+esc(g.id)+'" value="'+esc(g.label)+'" aria-label="게임 이름">'
-      +'<span style="color:var(--muted);font-size:12.5px">하위 게시판 '+c.boards+'개 · 항목 '+c.total+'개</span>'
-      +visControls("game|"+g.id,g)
-      +'<button class="btn sm" data-mgr-game-edit="'+esc(g.id)+'">설명 수정</button>'
-      +'<button class="btn sm danger" data-mgr-game-del="'+esc(g.id)+'">삭제</button></div>';
+/* ===== 게시판관리 =====
+   계층 구조: ① R2 ② 공개 범위 ③ 게시판·게임 추가/관리 ④ 데이터 ⑤ 도움말.
+   한 번에 한 항목만 펼치고(아코디언), 공개 범위 목록은 대분류·게임별로 접어 둡니다.
+   처음 열면 ①이 펼쳐져 R2 Worker 주소 입력칸이 바로 보입니다.
+   삭제·순서 변경 등으로 화면을 다시 그릴 때는 보던 항목·그룹·검색어를 유지합니다. */
+var mgrSection="r2";
+var mgrOpenGroups={};
+var mgrVisQuery="";
+function openManager(section){
+  if(typeof section==="string"&&section)mgrSection=section;
+  if(!requireOwner(function(){openManager(mgrSection)}))return;
+  var prevScroll=(typeof section==="string"&&section)?0:($("modal")?$("modal").scrollTop:0);
+  function groupHtml(key,title,count,body){
+    return '<details class="mgr-group" data-mgr-group="'+esc(key)+'"'+(mgrOpenGroups[key]?" open":"")+'>'
+      +'<summary><span>'+title+'</span><span class="mgr-count">'+esc(count)+'</span>'
+      +'<span class="mgr-chev" aria-hidden="true">›</span></summary>'
+      +'<div class="mgr-group-body">'+body+'</div></details>';
+  }
+  function accHtml(key,num,title,status,body){
+    var open=mgrSection===key;
+    return '<section class="mgr-acc'+(open?" open":"")+'" data-mgr-acc="'+key+'">'
+      +'<h4 class="mgr-acc-h"><button type="button" class="mgr-acc-head" data-mgr-acc-head="'+key+'" aria-expanded="'+open+'">'
+      +'<span class="mgr-num" aria-hidden="true">'+num+'</span>'
+      +'<span class="mgr-acc-title">'+title+'</span>'
+      +'<span class="mgr-acc-status" data-mgr-status="'+key+'">'+esc(status)+'</span>'
+      +'<span class="mgr-chev" aria-hidden="true">›</span></button></h4>'
+      +'<div class="mgr-acc-body" data-mgr-acc-body="'+key+'"'+(open?"":" hidden")+'>'+body+'</div></section>';
+  }
+  function searchAttr(){
+    return ' data-mgr-search="'+esc(Array.prototype.join.call(arguments," "))+'"';
+  }
+  function allVisBoards(){
+    var list=noticeBoards.concat(generalBoards).concat(travelBoards);
+    games.forEach(function(g){g.order.forEach(function(k){list.push(g.boards[k])})});
+    return list;
+  }
+  function visSummaryText(){
+    var c={public:0,members:0,private:0},list=allVisBoards();
+    list.forEach(function(b){c[normalizeVisibility(b.visibility)]++});
+    return "게시판 "+list.length+"개 · 전체공개 "+c.public+" · 권한자공개 "+c.members+" · 비공개 "+c.private;
+  }
+  function r2SummaryText(){
+    return (r2WorkerUrl?"Worker 주소 저장됨":"Worker 주소 미입력 · 지금은 Supabase에 저장")
+      +" · 사진 "+photos.length+"장 · 약 "+formatBytes(photoKnownBytes(photos));
+  }
+
+  /* ----- ② 공개 범위 행 (이름 편집·삭제는 ③에) ----- */
+  var visNoticeRows=noticeBoards.map(function(b){
+    return '<div class="mgr-row"'+searchAttr(b.label,"NOTICE 고정")+'>'
+      +'<span class="tag">고정</span><span style="flex:1;min-width:140px"><b>'+esc(b.label)+'</b> '
+      +'<span style="color:var(--muted);font-size:12.5px">'+b.posts.length+'개 글</span></span>'
+      +visControls("notice|"+b.id,b)+'</div>';
   }).join("");
-  var bannerRows=banners.map(function(b,i){
+  var visGeneralRows=generalBoards.map(function(b){
+    return '<div class="mgr-row"'+searchAttr(b.label,"일반")+'>'
+      +'<span class="tag gen">'+(b.type==="etc"?"기타형":"일반형")+'</span>'
+      +'<span style="flex:1;min-width:140px"><b>'+esc(b.label)+'</b> '
+      +'<span style="color:var(--muted);font-size:12.5px">'+b.posts.length+'개 글</span></span>'
+      +visControls("general|"+b.id,b)+'</div>';
+  }).join("");
+  var visTravelRows=travelBoards.map(function(b){
+    var mine=boardPhotos(b);
+    return '<div class="mgr-row"'+searchAttr(b.label,"사진",photoAccessLabel(b),VISIBILITY[normalizeVisibility(b.visibility)].label)+'>'
+      +'<span class="tag gen">사진</span>'
+      +'<span style="flex:1;min-width:140px"><b>'+esc(b.label)+'</b> '
+      +'<span data-photo-badge="travel|'+esc(b.id)+'">'+photoVisBadge(b)+'</span> '
+      +'<span style="color:var(--muted);font-size:12.5px">사진 게시판 · '+mine.length+'장 · 약 '
+      +formatBytes(photoKnownBytes(mine))+'</span></span>'
+      +photoVisControls("travel|"+b.id,b)+'</div>';
+  }).join("")
+  +'<p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">사진 게시판은 만들 때 <b>공개 사진</b>(전체공개)인지 <b>비공개 사진</b>(권한자공개·비공개)인지 지정하고, 여기서도 같은 표현으로 바꿀 수 있습니다. 두 선택은 서로 연동됩니다. 비공개 사진에서 권한자공개를 고르면 허용 이메일 입력칸이 나타나고, 그 목록에 있는 로그인 사용자는 목록·검색·홈 미리보기에서 사진을 열람만 할 수 있으며(사진 등록·수정·삭제 불가), 편집은 관리자만 합니다. 전체공개·비공개로 바꾸면 허용 목록은 정리됩니다.</p>';
+  var visGameGroups=games.map(function(g){
+    var c=gameCounts(g);
+    var rows='<div class="mgr-row"'+searchAttr(g.label,"게임 자체")+'>'
+      +'<span class="tag db">게임</span><span style="flex:1;min-width:140px"><b>'+esc(g.label)+'</b> '
+      +'<span style="color:var(--muted);font-size:12.5px">게임 자체 · 하위 게시판 '+g.order.length+'개 · 항목 '+c.total.toLocaleString("ko-KR")+'개</span></span>'
+      +visControls("game|"+g.id,g)+'</div>'
+    +g.order.map(function(k){
+      var bdef=g.boards[k];
+      if(bdef.imported){
+        var bvis=normalizeVisibility(bdef.visibility);
+        var btag=bvis==="public"?"공개":bvis==="members"?"권한":"비공개";
+        var bdesc=(bvis==="public"&&bdef.factsOnly)
+          ?"데이터 가져오기로 넣은 공개용 사실 데이터 게시판입니다(출처: 대항해시대 조이)."
+          :"데이터 가져오기로 넣은 "+VISIBILITY[bvis].label+" 게시판입니다.";
+        return '<div class="mgr-row"'+searchAttr(bdef.label,g.label)+'>'
+          +'<span class="tag db">'+btag+'</span><span style="flex:1;min-width:140px"><b>'+esc(bdef.label)+'</b> '
+          +visBadge(bdef,true)+' <span style="color:var(--muted);font-size:12.5px">'
+          +boardRowCount(g,k).toLocaleString("ko-KR")+'개 항목 · '+bdesc
+          +' 공개 범위 변경·삭제는 Supabase에서 하세요.</span></span></div>';
+      }
+      return '<div class="mgr-row"'+searchAttr(bdef.label,g.label)+'>'
+        +'<span class="tag db">DB형</span><span style="flex:1;min-width:140px"><b>'+esc(bdef.label)+'</b> '
+        +'<span style="color:var(--muted);font-size:12.5px">'+boardRowCount(g,k).toLocaleString("ko-KR")+'개 항목</span></span>'
+        +visControls("db|"+g.id+"|"+k,bdef)+'</div>';
+    }).join("");
+    return groupHtml("vis-game-"+g.id,esc(g.label)+(g.id===curGame.id?' <span style="color:var(--muted);font-size:12px;font-weight:600">(지금 열려 있는 게임)</span>':""),
+      "게시판 "+g.order.length+"개",rows);
+  }).join("");
+  var gameBoardTotal=games.reduce(function(n,g){return n+g.order.length},0);
+  var visBannerRows=banners.map(function(b){
     var ext=b.type==="external";
     var info=ext?("외부 사이트 · "+esc(b.url||"")):("내 게임 게시판 · "+esc((bannerGame(b)||{}).label||"(삭제된 게임)"));
-    return '<div class="mgr-row"><img src="'+esc(imgSrc(b.img||"assets/hero.webp"))+'" alt="'+esc(isDefaultBannerImage(b)?(b.alt||b.title):"")+'" style="width:'+(isDefaultBannerImage(b)?'72px;height:31px':'46px;height:46px')+';object-fit:cover;border-radius:9px;flex:none">'
-      +'<span style="flex:1;min-width:150px"><b>'+esc(b.title)+'</b>'+(bannerDefaultKey(b)?' <span class="tag">기본 배너</span>':"")+'<br><span style="color:var(--muted);font-size:12px;word-break:break-all">'+info+'</span></span>'
-      +visControls("banner|"+b.id,b)
-      +'<button class="btn sm" data-mgr-banner-up="'+esc(b.id)+'" '+(i===0?"disabled":"")+' aria-label="배너 위로">↑</button>'
-      +'<button class="btn sm" data-mgr-banner-down="'+esc(b.id)+'" '+(i===banners.length-1?"disabled":"")+' aria-label="배너 아래로">↓</button>'
-      +'<button class="btn sm" data-mgr-banner-edit="'+esc(b.id)+'">수정</button>'
-      +'<button class="btn sm danger" data-mgr-banner-del="'+esc(b.id)+'">삭제</button></div>';
+    return '<div class="mgr-row"'+searchAttr(b.title,"퀵링크 배너")+'>'
+      +'<img src="'+esc(imgSrc(b.img||"assets/hero.webp"))+'" alt="'+esc(isDefaultBannerImage(b)?(b.alt||b.title):"")+'" style="width:'+(isDefaultBannerImage(b)?'72px;height:31px':'46px;height:46px')+';object-fit:cover;border-radius:9px;flex:none">'
+      +'<span style="flex:1;min-width:150px"><b>'+esc(b.title)+'</b>'+(bannerDefaultKey(b)?' <span class="tag">기본 배너</span>':"")
+      +'<br><span style="color:var(--muted);font-size:12px;word-break:break-all">'+info+'</span></span>'
+      +visControls("banner|"+b.id,b)+'</div>';
   }).join("");
-  var fixedRows=noticeBoards.map(function(b){
-    return '<div class="mgr-row"><span class="tag">고정</span><span style="flex:1;min-width:140px"><b>'+esc(b.label)+'</b> <span style="color:var(--muted);font-size:12.5px">'+b.posts.length+'개 글</span></span>'
-      +visControls("notice|"+b.id,b)+'</div>';
-  }).join("")
-  +travelBoards.map(function(b){
-    var mine=boardPhotos(b);
-    return '<div class="mgr-row"><span class="tag gen">여행·사진</span>'
-      +'<input data-mgr-travel-name="'+esc(b.id)+'" value="'+esc(b.label)+'" aria-label="여행 게시판 이름">'
-      +'<span style="color:var(--muted);font-size:12.5px">사진 게시판 · '+mine.length+'장 · 약 '+formatBytes(photoKnownBytes(mine))+'</span>'
-      +visControls("travel|"+b.id,b)
-      +(travelBoards.length>1?'<button class="btn sm danger" data-mgr-travel-del="'+esc(b.id)+'">삭제</button>':"")
-      +'</div>';
-  }).join("")
-  +'<p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">여행 게시판은 모두 사진 게시판이고 기본 공개 범위는 <b>권한자공개</b>입니다. 권한자공개를 고르면 허용 이메일 입력칸이 나타납니다. 그 목록에 있는 로그인 사용자와 관리자만 목록·검색·홈 미리보기에서 사진을 볼 수 있습니다.</p>'
-  +'<div style="margin-top:10px"><button class="btn brass" type="button" id="mgrAddTravel">＋ 여행 게시판 추가 (사진·권한자공개)</button></div>';
+  var visBody='<p style="color:var(--muted);font-size:12.5px;margin:0 0 4px">대분류를 눌러 펼친 뒤 게시판마다 공개 범위를 정합니다. 권한자공개를 고르면 허용 이메일 입력칸이 나타납니다. 권한자는 권한자공개 부분만 열람할 수 있고 비공개는 관리자만 볼 수 있으며, 등록·수정·업로드·삭제와 이 관리 화면은 관리자만 사용할 수 있습니다.</p>'
+    +visLegendHtml()
+    +'<div class="mgr-search" style="margin-top:14px"><span aria-hidden="true">⌕</span>'
+    +'<input type="search" id="mgrVisSearch" placeholder="게시판 이름으로 찾기 (예: 아이템, 사진, 퀘스트)" aria-label="게시판 이름 검색" value="'+esc(mgrVisQuery)+'"></div>'
+    +'<p class="mgr-search-result" id="mgrVisSearchResult" role="status"></p>'
+    +groupHtml("vis-notice","NOTICE","게시판 "+noticeBoards.length+"개",visNoticeRows)
+    +groupHtml("vis-general","일반","게시판 "+generalBoards.length+"개",visGeneralRows||'<p style="color:var(--muted);font-size:13px">일반 게시판이 없습니다.</p>')
+    +groupHtml("vis-travel","사진","게시판 "+travelBoards.length+"개",visTravelRows)
+    +groupHtml("vis-game","게임","게임 "+games.length+"개 · 게시판 "+gameBoardTotal+"개",visGameGroups)
+    +groupHtml("vis-banner","퀵링크 배너","배너 "+banners.length+"개",
+      visBannerRows||'<p style="color:var(--muted);font-size:13px">등록된 배너가 없습니다.</p>');
+
+  /* ----- ① 사진 저장소 (R2): 입력칸이 맨 위 ----- */
   var usageBytes=Math.max(photoKnownBytes(photos),r2UsageBytes||0);
-  var r2Section='<h4>여행 사진 저장소 (Cloudflare R2)</h4>'
-    +'<div class="vis-note" style="margin-top:0"><b>지금 저장소:</b> '
+  var r2Body='<div class="r2-field">'
+    +'<label for="r2WorkerUrlInput">Cloudflare R2 Worker 주소</label>'
+    +'<p class="r2-hint">설정 안내 <b>8단계</b> — Cloudflare Worker 화면에 표시된 <b>…workers.dev</b> 주소를 그대로 붙여넣고 <b>저장</b>을 누른 뒤 <b>연결 테스트</b>로 확인하세요.</p>'
+    +'<input type="url" id="r2WorkerUrlInput" placeholder="https://…workers.dev (R2 Worker 주소)" value="'+esc(r2WorkerUrl)+'" aria-label="R2 Worker 주소" autocomplete="off" spellcheck="false">'
+    +'<div class="r2-btns"><button class="btn brass" type="button" id="r2Save">저장</button>'
+    +'<button class="btn" type="button" id="r2Test">연결 테스트</button>'
+    +'<button class="btn" type="button" id="r2Usage">R2 사용량 확인</button></div></div>'
+    +'<p id="r2Status" role="status" style="color:var(--muted);font-size:13px;margin:10px 0 0"></p>'
+    +'<div class="vis-note"><b>지금 저장소:</b> '
     +(r2WorkerUrl?"Cloudflare R2 비공개 버킷 (새 사진은 R2로, 기존 Supabase 사진도 계속 보입니다)"
       :"Supabase (R2 Worker 주소를 넣으면 새 사진부터 R2 비공개 버킷으로 저장됩니다)")
     +'<br><b>사진 사용량:</b> '+esc(photoUsageText(photos))+' · 9GB 한도'
     +'<br>사진은 올릴 때 긴 변 1920px·품질 82%로 자동 압축되고 썸네일이 따로 저장됩니다. 8GB를 넘으면 경고하고, 9GB에 닿으면 업로드를 막습니다.</div>'
     +(usageBytes>=PHOTO_USAGE_WARN
       ?'<div class="usage-warn">⚠ 사진 용량이 '+(usageBytes>=PHOTO_USAGE_LIMIT?"9GB 한도에 닿아 새 사진 업로드가 막혀 있습니다":"9GB 한도에 가까워지고 있습니다")+' — 오래된 사진을 정리해주세요.</div>':"")
-    +'<div class="import-row" style="margin-top:10px"><input type="url" id="r2WorkerUrlInput" placeholder="https://…workers.dev (R2 Worker 주소)" value="'+esc(r2WorkerUrl)+'" aria-label="R2 Worker 주소" style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--panel);font-size:13.5px">'
-    +'<button class="btn brass" type="button" id="r2Save">저장</button>'
-    +'<button class="btn" type="button" id="r2Test">연결 테스트</button>'
-    +'<button class="btn" type="button" id="r2Usage">R2 사용량 확인</button></div>'
-    +'<p id="r2Status" role="status" style="color:var(--muted);font-size:13px;margin:8px 0 0"></p>'
     +'<details class="r2-guide"><summary>R2 설정 방법 (처음 한 번만, 쉬운 순서)</summary><ol>'
     +'<li>같이 드린 <b>cloudflare-r2-설정안내.md</b> 파일을 열어 순서대로 따라 하세요. Worker 코드는 <b>cloudflare-r2-worker.js</b> 파일에 있습니다.</li>'
     +'<li>Cloudflare에서 <b>R2 버킷</b>을 만들고(공개 액세스는 끈 상태로), <b>Worker</b>를 만들어 코드를 붙여넣습니다.</li>'
     +'<li>Worker 설정에 버킷 연결(PHOTOS_BUCKET)과 Supabase 주소·키를 넣습니다. 비밀 키는 Worker에만 넣고 홈페이지나 GitHub에는 넣지 마세요.</li>'
     +'<li>Worker 주소(…workers.dev)를 위 칸에 붙여넣고 <b>저장 → 연결 테스트</b>를 누르세요.</li>'
-    +'<li>여행 게시판에서 사진 한 장을 올려보고, 권한 없는 계정으로는 안 보이는지 확인하세요. 기존 Supabase 사진은 그대로 보입니다.</li>'
+    +'<li>사진 게시판에서 사진 한 장을 올려보고, 권한 없는 계정으로는 안 보이는지 확인하세요. 기존 Supabase 사진은 그대로 보입니다.</li>'
     +'<li>기존 Supabase 사진까지 링크로 못 보게 하려면, 안내 파일의 순서대로 Supabase <b>Storage → photos 버킷</b>에 읽기 정책을 먼저 넣고 그다음 버킷을 비공개로 바꾸세요. 순서를 바꾸면 사진이 잠시 안 보일 수 있습니다.</li>'
     +'</ol></details>';
-  var dbRows=games.map(function(g){
-    return '<p class="mgr-subhead">“'+esc(g.label)+'” 안의 DB 게시판'+(g.id===curGame.id?" (지금 열려 있는 게임)":"")+'</p>'
-      +g.order.map(function(k){
-        if(g.boards[k].imported){
-          var bdef=g.boards[k],bvis=normalizeVisibility(bdef.visibility);
-          var btag=bvis==="public"?"공개":bvis==="members"?"권한":"비공개";
-          var bdesc=(bvis==="public"&&bdef.factsOnly)
-            ?"데이터 가져오기로 넣은 공개용 사실 데이터 게시판입니다(출처: 대항해시대 조이)."
-            :"데이터 가져오기로 넣은 "+VISIBILITY[bvis].label+" 게시판입니다.";
-          return '<div class="mgr-row"><span class="tag db">'+btag+'</span><span style="flex:1;min-width:140px"><b>'+esc(bdef.label)+'</b> '
-            +visBadge(bdef,true)+' <span style="color:var(--muted);font-size:12.5px">'+boardRowCount(g,k).toLocaleString("ko-KR")+'개 항목 · '
-            +bdesc
-            +' 공개 범위 변경·삭제는 Supabase에서 하세요.</span></span></div>';
-        }
-        return '<div class="mgr-row"><span class="tag db">DB형</span><input data-mgr-name="db|'+esc(g.id)+'|'+esc(k)+'" value="'+esc(g.boards[k].label)+'" aria-label="게시판 이름">'
-          +'<span style="color:var(--muted);font-size:12.5px">'+boardRowCount(g,k).toLocaleString("ko-KR")+'개 항목</span>'
-          +visControls("db|"+g.id+"|"+k,g.boards[k])
-          +'<button class="btn sm danger" data-mgr-del="db|'+esc(g.id)+'|'+esc(k)+'">삭제</button></div>';
-      }).join("");
+
+  /* ----- ③ 게시판·게임 추가/관리 행 (공개 범위는 ②에) ----- */
+  var gameRows=games.map(function(g){
+    var c=gameCounts(g);
+    return '<div class="mgr-row"><span class="tag db">게임</span><input data-mgr-game="'+esc(g.id)+'" value="'+esc(g.label)+'" aria-label="게임 이름">'
+      +'<span style="color:var(--muted);font-size:12.5px">하위 게시판 '+g.order.length+'개 · 항목 '+c.total.toLocaleString("ko-KR")+'개</span>'
+      +'<button class="btn sm" data-mgr-game-edit="'+esc(g.id)+'">설명 수정</button>'
+      +'<button class="btn sm danger" data-mgr-game-del="'+esc(g.id)+'">삭제</button></div>';
   }).join("");
-  var gRows=generalBoards.map(function(b){
-    return '<div class="mgr-row"><span class="tag gen">'+(b.type==="etc"?"기타형":"일반형")+'</span><input data-mgr-name="g|'+esc(b.id)+'" value="'+esc(b.label)+'" aria-label="게시판 이름">'
+  var travelRows=travelBoards.map(function(b){
+    var mine=boardPhotos(b);
+    return '<div class="mgr-row"><span class="tag gen">사진</span>'
+      +'<input data-mgr-travel-name="'+esc(b.id)+'" value="'+esc(b.label)+'" aria-label="사진 게시판 이름">'
+      +photoVisBadge(b)
+      +'<span style="color:var(--muted);font-size:12.5px">사진 게시판 · '+VISIBILITY[normalizeVisibility(b.visibility)].label+' · '+mine.length+'장 · 약 '+formatBytes(photoKnownBytes(mine))+'</span>'
+      +(travelBoards.length>1?'<button class="btn sm danger" data-mgr-travel-del="'+esc(b.id)+'">삭제</button>':"")
+      +'</div>';
+  }).join("")
+  +'<p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">사진 게시판은 아래 새 게시판 추가에서 만들 때 <b>공개 사진/비공개 사진</b>을 지정합니다(기본값 비공개 사진 · 권한자공개). 만든 뒤에는 <b>② 게시판 공개 범위 &gt; 사진</b>에서 같은 표현으로 바꿀 수 있습니다.</p>';
+  var dbGroups=games.map(function(g){
+    var rows=g.order.map(function(k){
+      var bdef=g.boards[k];
+      if(bdef.imported){
+        return '<div class="mgr-row"><span class="tag db">가져옴</span><span style="flex:1;min-width:140px"><b>'+esc(bdef.label)+'</b> '
+          +visBadge(bdef,true)+' <span style="color:var(--muted);font-size:12.5px">'
+          +boardRowCount(g,k).toLocaleString("ko-KR")+'개 항목 · 데이터 가져오기로 넣은 게시판이라 이름 변경·삭제는 Supabase에서 하세요.</span></span></div>';
+      }
+      return '<div class="mgr-row"><span class="tag db">DB형</span><input data-mgr-name="db|'+esc(g.id)+'|'+esc(k)+'" value="'+esc(bdef.label)+'" aria-label="게시판 이름">'
+        +'<span style="color:var(--muted);font-size:12.5px">'+boardRowCount(g,k).toLocaleString("ko-KR")+'개 항목</span>'
+        +'<button class="btn sm danger" data-mgr-del="db|'+esc(g.id)+'|'+esc(k)+'">삭제</button></div>';
+    }).join("");
+    return groupHtml("mgmt-db-"+g.id,esc(g.label)+(g.id===curGame.id?' <span style="color:var(--muted);font-size:12px;font-weight:600">(지금 열려 있는 게임)</span>':""),
+      "게시판 "+g.order.length+"개",rows);
+  }).join("");
+  var generalRows=generalBoards.map(function(b){
+    return '<div class="mgr-row"><span class="tag gen">'+(b.type==="etc"?"기타형":"일반형")+'</span>'
+      +'<input data-mgr-name="g|'+esc(b.id)+'" value="'+esc(b.label)+'" aria-label="게시판 이름">'
       +'<span style="color:var(--muted);font-size:12.5px">'+b.posts.length+'개 글</span>'
-      +visControls("general|"+b.id,b)
       +'<button class="btn sm danger" data-mgr-del="g|'+esc(b.id)+'">삭제</button></div>';
   }).join("");
-  openModal('<div class="mhead"><h3>게시판관리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-    +'<p style="color:var(--muted);font-size:13.5px;margin:0 0 6px">관리자만 설정할 수 있는 화면입니다. 게임과 게시판 이름은 칸에서 바꾸면 바로 반영되고, 게임·게시판 추가와 삭제도 여기서 합니다. 우측 퀵링크 배너(내 게임·공식 홈페이지·인벤 등 외부 사이트 연결)도 여기서 추가·수정·삭제·순서 변경을 하며, 공식 홈페이지·인벤 기본 배너의 공개 범위와 삭제 설정도 저장됩니다. NOTICE는 고정 게시판이고 여행 게시판은 모두 사진 게시판(기본 권한자공개)이며, 그 안의 글과 사진은 각 화면에서 등록·수정·삭제합니다.</p>'
-    +'<h4>공개 범위 (게시판별 3단계)</h4>'
-    +'<p style="color:var(--muted);font-size:12.5px;margin:0">아래 각 게시판 행의 선택 칸에서 공개 범위를 정합니다. 권한자공개를 고르면 허용 사용자 입력칸이 나타납니다.</p>'
-    +visLegendHtml()
-    +'<h4>고정·여행 게시판</h4>'+fixedRows+r2Section
-    +'<h4>게임</h4>'+gameRows
-    +'<div style="margin-top:12px"><button class="btn brass" id="mgrAddGame">＋ 게임 추가</button></div>'
-    +'<h4>퀵링크 배너 (게임 게시판 우측)</h4>'
-    +'<p style="color:var(--muted);font-size:12.5px;margin:0 0 4px">내 게임 게시판뿐 아니라 인벤 같은 관련 공식 가이드 사이트 등 외부 URL로도 연결할 수 있습니다(외부 링크는 새 탭). ↑↓로 순서를 바꾸고, 방문자는 배너를 눌러 이동만 할 수 있습니다.</p>'
-    +(bannerRows||'<p style="color:var(--muted);font-size:13px">등록된 배너가 없습니다.</p>')
-    +'<div style="margin-top:12px"><button class="btn brass" id="mgrAddBanner">＋ 배너 추가</button></div>'
-    +'<h4>게임별 DB 게시판</h4>'
-    +'<p style="color:var(--muted);font-size:12.5px;margin:0 0 4px">모든 게임의 하위 게시판 이름과 공개 범위를 여기서 바로 바꿀 수 있습니다.</p>'
-    +dbRows
-    +'<h4>일반 게시판</h4>'+gRows
-    +'<h4>Supabase 계정 · 동기화</h4>'
-    +sbAccountHtml()
-    +'<h4>데이터 가져오기 (한꺼번에)</h4>'
+  var bannerRows=banners.map(function(b,i){
+    var ext=b.type==="external";
+    var info=ext?("외부 사이트 · "+esc(b.url||"")):("내 게임 게시판 · "+esc((bannerGame(b)||{}).label||"(삭제된 게임)"));
+    return '<div class="mgr-row"><img src="'+esc(imgSrc(b.img||"assets/hero.webp"))+'" alt="'+esc(isDefaultBannerImage(b)?(b.alt||b.title):"")+'" style="width:'+(isDefaultBannerImage(b)?'72px;height:31px':'46px;height:46px')+';object-fit:cover;border-radius:9px;flex:none">'
+      +'<span style="flex:1;min-width:150px"><b>'+esc(b.title)+'</b>'+(bannerDefaultKey(b)?' <span class="tag">기본 배너</span>':"")
+      +'<br><span style="color:var(--muted);font-size:12px;word-break:break-all">'+info+'</span></span>'
+      +'<button class="btn sm" data-mgr-banner-up="'+esc(b.id)+'" '+(i===0?"disabled":"")+' aria-label="배너 위로">↑</button>'
+      +'<button class="btn sm" data-mgr-banner-down="'+esc(b.id)+'" '+(i===banners.length-1?"disabled":"")+' aria-label="배너 아래로">↓</button>'
+      +'<button class="btn sm" data-mgr-banner-edit="'+esc(b.id)+'">수정</button>'
+      +'<button class="btn sm danger" data-mgr-banner-del="'+esc(b.id)+'">삭제</button></div>';
+  }).join("");
+  var mgmtBody='<div class="mgr-quick">'
+    +'<button class="btn brass" type="button" id="mgrAddGame">＋ 게임 추가</button>'
+    +'<button class="btn brass" type="button" id="mgrAddTravel">＋ 사진 게시판 추가</button>'
+    +'<button class="btn brass" type="button" id="mgrAddBanner">＋ 배너 추가</button></div>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin:0 0 12px">이름은 칸에서 바꾸면 바로 반영됩니다. 공개 범위와 허용 이메일은 <b>② 게시판 공개 범위</b>에서 정합니다.</p>'
+    +groupHtml("mgmt-game","게임","게임 "+games.length+"개",gameRows)
+    +groupHtml("mgmt-travel","사진 게시판","게시판 "+travelBoards.length+"개",travelRows)
+    +groupHtml("mgmt-db","게임별 DB 게시판","게임 "+games.length+"개 · 게시판 "+gameBoardTotal+"개",dbGroups)
+    +groupHtml("mgmt-general","일반 게시판","게시판 "+generalBoards.length+"개",
+      generalRows||'<p style="color:var(--muted);font-size:13px">일반 게시판이 없습니다.</p>')
+    +groupHtml("mgmt-banner","퀵링크 배너 (게임 게시판 우측)","배너 "+banners.length+"개",
+      '<p style="color:var(--muted);font-size:12.5px;margin:8px 0 4px">내 게임 게시판뿐 아니라 인벤 같은 관련 공식 가이드 사이트 등 외부 URL로도 연결할 수 있습니다(외부 링크는 새 탭). ↑↓로 순서를 바꾸고, 방문자는 배너를 눌러 이동만 할 수 있습니다. 배너 공개 범위는 <b>② 게시판 공개 범위 &gt; 퀵링크 배너</b>에서 정합니다.</p>'
+      +(bannerRows||'<p style="color:var(--muted);font-size:13px">등록된 배너가 없습니다.</p>'))
+    +'<h5>새 게시판 추가</h5>'
+    +'<form id="mgrForm"><div class="fgrid">'
+    +'<label>게시판 이름<input name="label" required placeholder="예: 아이템 DB"></label>'
+    +'<label>종류<select name="type" id="mgrBoardType"><option value="db">데이터베이스형 (지금 게임 안)</option><option value="photo">사진 게시판</option><option value="general">일반형</option><option value="etc">기타형</option></select></label>'
+    +'<label class="full" id="mgrCatsWrap">분류 (DB형만, 쉼표로 구분)<input name="cats" placeholder="예: 무기, 방어구, 소비품"></label>'
+    +photoAccessFields()
+    +'<div class="full mgr-vis-wrap" id="mgrVisFields">'+visFormFields(null)+'</div>'
+    +'</div><div class="mgr-form-foot"><button class="btn brass" type="submit">게시판 추가</button></div></form>';
+
+  /* ----- ④ 데이터 가져오기·내보내기 ----- */
+  var dataBody='<h5>데이터 가져오기 (한꺼번에)</h5>'
     +'<div class="import-box">'
     +'<div class="mgr-drop" id="mgrDrop">'
     +'<label>라그나로크온라인 대상 게시판<select id="mgrDropBoard">'
@@ -6511,30 +6765,175 @@ function openManager(){
     +'<div class="bar" id="importBarWrap" hidden style="margin-top:8px"><i id="importBar" style="width:0%"></i></div>'
     +'<div class="import-summary" id="importSummary"></div>'
     +'</div>'
-    +'<h4>새 게시판 추가</h4>'
-    +'<form id="mgrForm"><div class="fgrid">'
-    +'<label>게시판 이름<input name="label" required placeholder="예: 아이템 DB"></label>'
-    +'<label>종류<select name="type" id="mgrBoardType"><option value="db">데이터베이스형 (지금 게임 안)</option><option value="photo">여행 사진 게시판 (권한자공개 기본)</option><option value="general">일반형</option><option value="etc">기타형</option></select></label>'
-    +'<label class="full">분류 (DB형만, 쉼표로 구분)<input name="cats" placeholder="예: 무기, 방어구, 소비품"></label>'
-    +visFormFields(null)
-    +'</div><div class="mfoot"><button class="btn brass" type="submit">게시판 추가</button><button class="btn" type="button" data-act="close">닫기</button></div></form>');
+    +'<h5>내보내기 · 백업</h5>'
+    +'<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px"><b>공개용 JSON</b>은 전체공개 게시판만 담아 저장소에 커밋해도 됩니다. <b>관리자 백업 JSON</b>은 비공개 내용과 허용 목록까지 담으니 <b>공개 저장소에 올리지 말고</b> 개인적으로만 보관하세요. 평소 편집 내용은 Supabase에 자동 저장되므로 내보내기는 백업용입니다.</p>'
+    +'<div class="mgr-quick" style="margin-bottom:0">'
+    +'<button class="btn" type="button" id="mgrExportPublic">공개용 JSON 내보내기 (저장소 커밋용)</button>'
+    +'<button class="btn" type="button" id="mgrExportBackup">관리자 백업 JSON (비공개 보관)</button>'
+    +'<button class="btn" type="button" id="mgrExportCsv">지금 게시판 CSV</button>'
+    +'<button class="btn" type="button" id="mgrImportJson">백업 JSON 다시 불러오기</button>'
+    +'<button class="btn" type="button" id="mgrJoyTemplate">조이 백업 양식 받기</button>'
+    +'<button class="btn" type="button" id="mgrJoyImport">조이 백업 가져오기</button></div>'
+    +'<h5>Supabase 계정 · 동기화</h5>'
+    +sbAccountHtml();
+
+  /* ----- ⑤ 도움말 ----- */
+  var helpBody='<ul class="mgr-help">'
+    +'<li><b>어디서 무엇을</b> — ① 사진 저장소(R2 Worker 주소·사용량) · ② 게시판 공개 범위와 허용 이메일 · ③ 게임·게시판·배너 추가/이름 변경/삭제와 새 게시판 추가 · ④ 데이터 가져오기(JSON·CSV 끌어다 놓기 포함)·내보내기·Supabase 동기화.</li>'
+    +'<li><b>공개 범위 3단계</b> — <code>전체공개</code>는 누구나, <code>권한자공개</code>는 허용 이메일 목록에 있는 로그인 사용자만 <b>열람 전용</b>(등록·수정·업로드·삭제 불가), <code>비공개</code>는 관리자만 볼 수 있습니다. 편집과 이 관리 화면은 공개 범위와 무관하게 관리자만 사용합니다.</li>'
+    +'<li><b>R2 Worker 주소 입력(설정 안내 8단계)</b> — 게시판관리를 열면 맨 위 ①이 펼쳐져 있습니다. Cloudflare Worker 화면의 …workers.dev 주소를 입력칸에 붙여넣고 <b>저장 → 연결 테스트</b>를 누르세요. 주소를 넣기 전에는 기존 Supabase 저장이 그대로 동작하고, 넣은 뒤 새 사진은 R2 비공개 버킷으로 저장되며 기존 사진도 계속 보입니다.</li>'
+    +'<li><b>게시판 찾기</b> — ②의 검색칸에 게시판 이름을 적으면 맞는 게시판이 있는 대분류·게임 그룹만 펼쳐서 보여줍니다. 검색어를 지우면 접힌 목록으로 돌아갑니다.</li>'
+    +'<li><b>사진 게시판</b> — ③ 새 게시판 추가에서 종류를 사진 게시판으로 고르면 <b>공개 사진</b>(전체공개) / <b>비공개 사진</b>(권한자공개·비공개)을 지정하는 칸이 나옵니다. 기본값은 비공개 사진·권한자공개입니다. 이미 만든 사진 게시판은 ② 게시판 공개 범위 &gt; 사진에서 같은 표현으로 바꾸며, 공개 범위 3단계와 서로 연동됩니다. 사진은 올릴 때 긴 변 1920px·품질 82%로 자동 압축되고 썸네일이 따로 저장되며, 사용 용량은 ①과 사진 게시판에 표시되고 9GB에 가까워지면 경고·업로드 차단이 됩니다.</li>'
+    +'<li><b>가져온 게시판</b> — 데이터 가져오기로 넣은 게시판은 ②·③에 표시만 되고, 공개 범위 변경·이름 변경·삭제는 Supabase에서 합니다.</li>'
+    +'<li><b>백업 주의</b> — GitHub 저장소에는 공개용 JSON만 커밋하세요. 관리자 백업 JSON을 커밋하면 비공개 내용이 그대로 공개됩니다.</li>'
+    +'</ul>';
+
+  var totalBoards=allVisBoards().length;
+  openModal('<div class="mhead"><h3>게시판관리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    +'<p class="mgr-intro">관리자만 설정할 수 있는 화면입니다. 필요한 항목만 눌러 펼쳐서 보세요. 처음 열면 <b>① 사진 저장소</b>의 R2 Worker 주소 입력칸이 바로 보입니다.</p>'
+    +accHtml("r2","1","사진 저장소 (Cloudflare R2)",r2SummaryText(),r2Body)
+    +accHtml("vis","2","게시판 공개 범위",visSummaryText(),visBody)
+    +accHtml("mgmt","3","게시판·게임 추가/관리",
+      "게임 "+games.length+"개 · 게시판 "+totalBoards+"개 · 배너 "+banners.length+"개",mgmtBody)
+    +accHtml("data","4","데이터 가져오기·내보내기",
+      sbStatusText()+(sbLastSync?" · 마지막 동기화 "+sbLastSync:""),dataBody)
+    +accHtml("help","5","도움말","공개 범위 3단계 · R2 설정 순서 · 백업 주의",helpBody)
+    +'<div class="mfoot mgr-foot"><button class="btn brass" type="button" data-act="close">닫기</button></div>');
+  $("modal").classList.add("wide");
+  if(prevScroll)$("modal").scrollTop=prevScroll;
   bindModalActs("");
   bindVisFormFields();
-  var mgrType=$("mgrBoardType");
-  if(mgrType)mgrType.onchange=function(){
-    if(mgrType.value!=="photo")return;
-    var visSel=document.querySelector("#modal [data-vis-form]");
-    if(visSel){visSel.value="members";visSel.onchange&&visSel.onchange()}
-    toast("여행 게시판은 사진 게시판·권한자공개가 기본입니다");
+  /* 아코디언: 한 번에 한 항목만 펼칩니다 */
+  Array.prototype.forEach.call(document.querySelectorAll("#modal [data-mgr-acc-head]"),function(head){
+    head.onclick=function(){
+      var key=head.getAttribute("data-mgr-acc-head");
+      var willOpen=mgrSection!==key;
+      mgrSection=willOpen?key:"";
+      Array.prototype.forEach.call(document.querySelectorAll("#modal [data-mgr-acc]"),function(sec){
+        var on=sec.getAttribute("data-mgr-acc")===mgrSection;
+        sec.classList.toggle("open",on);
+        var body=sec.querySelector("[data-mgr-acc-body]");
+        if(body)body.hidden=!on;
+        var hd=sec.querySelector("[data-mgr-acc-head]");
+        if(hd)hd.setAttribute("aria-expanded",on?"true":"false");
+      });
+      if(willOpen){
+        var secEl=document.querySelector('#modal [data-mgr-acc="'+key+'"]');
+        var modalEl=$("modal");
+        if(secEl&&modalEl)modalEl.scrollTop+=secEl.getBoundingClientRect().top-modalEl.getBoundingClientRect().top-14;
+      }
+    };
+  });
+  /* 대분류 그룹 펼침 상태 기억 (검색 중 자동 펼침은 기억하지 않음) */
+  Array.prototype.forEach.call(document.querySelectorAll("#modal [data-mgr-group]"),function(gr){
+    gr.addEventListener("toggle",function(){
+      if(mgrVisQuery&&gr.closest('[data-mgr-acc-body="vis"]'))return;
+      mgrOpenGroups[gr.getAttribute("data-mgr-group")]=gr.open;
+    });
+  });
+  /* ② 게시판 이름 검색: 맞는 행이 있는 그룹만 펼쳐서 보여줍니다 */
+  function applyMgrVisSearch(){
+    var q=mgrVisQuery.trim().toLowerCase();
+    var rows=document.querySelectorAll('#modal [data-mgr-acc-body="vis"] [data-mgr-search]');
+    var hits=0;
+    Array.prototype.forEach.call(rows,function(row){
+      var hit=!q||String(row.getAttribute("data-mgr-search")||"").toLowerCase().indexOf(q)>-1;
+      row.hidden=!hit;
+      if(hit)hits++;
+    });
+    var groups=document.querySelectorAll('#modal [data-mgr-acc-body="vis"] [data-mgr-group]');
+    /* 안쪽(게임별) 그룹부터 처리해야 바깥(게임) 그룹 표시가 맞습니다 */
+    Array.prototype.slice.call(groups).reverse().forEach(function(gr){
+      var visible=0;
+      Array.prototype.forEach.call(gr.querySelectorAll("[data-mgr-search]"),function(row){
+        if(!row.hidden)visible++;
+      });
+      if(q){
+        gr.hidden=visible===0;
+        if(visible>0)gr.open=true;
+      }else{
+        gr.hidden=false;
+        gr.open=!!mgrOpenGroups[gr.getAttribute("data-mgr-group")];
+      }
+    });
+    var out=$("mgrVisSearchResult");
+    if(out)out.textContent=q
+      ?(hits?("“"+mgrVisQuery.trim()+"” 검색 결과 "+hits+"개 — 맞는 게시판이 있는 그룹을 펼쳤습니다.")
+            :("“"+mgrVisQuery.trim()+"”와(과) 맞는 게시판이 없습니다."))
+      :"대분류를 눌러 펼치거나, 위 검색칸으로 게시판을 바로 찾으세요.";
+  }
+  var visSearch=$("mgrVisSearch");
+  if(visSearch){
+    visSearch.oninput=function(){mgrVisQuery=visSearch.value;applyMgrVisSearch()};
+    applyMgrVisSearch();
+  }
+  /* ④ 내보내기·백업 버튼은 기존 버튼 동작을 그대로 씁니다 */
+  [["mgrExportPublic","exportJson"],["mgrExportBackup","exportBackup"],
+   ["mgrExportCsv","exportCsv"],["mgrJoyTemplate","joyTemplateBtn"],
+   ["mgrJoyImport","joyImportBtn"]].forEach(function(pair){
+    var b=$(pair[0]);
+    if(b)b.onclick=function(){var t=$(pair[1]);if(t)t.click()};
+  });
+  var mgrImportJson=$("mgrImportJson");
+  if(mgrImportJson)mgrImportJson.onclick=function(){
+    closeModal();
+    var t=$("importBtn");if(t)t.click();
   };
+  /* 새 게시판 추가 폼: 사진 게시판을 고르면 공개 사진/비공개 사진
+     지정 칸이 나타나고(기본값 비공개 사진 · 권한자공개), 일반 공개
+     범위 칸은 숨겨 두 표현이 어긋나지 않게 합니다. */
+  var mgrType=$("mgrBoardType");
+  function mgrPhotoChoice(){
+    var access=document.querySelector('#modal input[name="photoAccess"]:checked');
+    var kind=document.querySelector('#modal input[name="photoPrivateKind"]:checked');
+    if(access&&access.value==="public")return "public";
+    return kind&&kind.value==="private"?"private":"members";
+  }
+  function syncMgrBoardForm(){
+    if(!mgrType)return;
+    var isPhoto=mgrType.value==="photo";
+    var box=$("mgrPhotoAccess"),visWrap=$("mgrVisFields"),catsWrap=$("mgrCatsWrap");
+    if(box)box.hidden=!isPhoto;
+    if(visWrap)visWrap.hidden=isPhoto;
+    if(catsWrap)catsWrap.style.display=mgrType.value==="db"?"":"none";
+    if(!isPhoto)return;
+    var vis=mgrPhotoChoice();
+    var kindBox=$("mgrPhotoPrivateKind"),allowedWrap=$("mgrPhotoAllowedWrap"),note=$("mgrPhotoAccessNote");
+    if(kindBox)kindBox.hidden=vis==="public";
+    if(allowedWrap)allowedWrap.style.display=vis==="members"?"":"none";
+    if(note)note.textContent=vis==="public"
+      ?"공개 사진으로 만듭니다 — 전체공개라 누구나 열람할 수 있습니다."
+      :vis==="members"
+        ?"비공개 사진으로 만듭니다 — 권한자공개라 허용 이메일에 있는 로그인 사용자만 열람할 수 있습니다(열람 전용, 편집은 관리자만)."
+        :"비공개 사진으로 만듭니다 — 비공개라 관리자만 볼 수 있습니다.";
+    /* 숨긴 일반 공개 범위 칸도 같은 값으로 맞춰 둡니다 */
+    var visSel=document.querySelector("#modal [data-vis-form]");
+    if(visSel&&visSel.value!==vis){visSel.value=vis;if(visSel.onchange)visSel.onchange()}
+  }
+  if(mgrType)mgrType.onchange=function(){
+    syncMgrBoardForm();
+    if(mgrType.value==="photo"){
+      var box=$("mgrPhotoAccess");
+      if(box)box.scrollIntoView({block:"nearest"});
+      toast("사진 게시판은 비공개 사진(권한자공개)이 기본입니다 — 공개 여부를 지정해주세요");
+    }
+  };
+  Array.prototype.forEach.call(
+    document.querySelectorAll('#modal input[name="photoAccess"],#modal input[name="photoPrivateKind"]'),
+    function(radio){radio.onchange=syncMgrBoardForm});
+  syncMgrBoardForm();
+  /* 빠른 추가 버튼도 바로 만들지 않고, 공개/비공개 사진을 지정하는
+     추가 폼으로 데려갑니다. */
   var addTravel=$("mgrAddTravel");
   if(addTravel)addTravel.onclick=function(){
-    var nb=ensureTravelBoard({id:"travel-"+(++uid),type:"photo",label:"새 여행 사진 게시판",
-      desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
-      visibility:"members",allowedUsers:[],travelVisMigrated:true});
-    travelBoards.push(nb);currentTravelBoardId=nb.id;
-    render();openManager();
-    toast("여행 사진 게시판을 만들었어요 — 이름과 허용 이메일을 정해주세요");
+    if(!mgrType)return;
+    mgrType.value="photo";
+    syncMgrBoardForm();
+    var form=$("mgrForm");
+    if(form)form.scrollIntoView({block:"start"});
+    var labelInput=form?form.querySelector('input[name="label"]'):null;
+    if(labelInput)labelInput.focus({preventScroll:true});
+    toast("이름을 적고 공개 사진인지 비공개 사진인지 지정한 뒤 게시판 추가를 눌러주세요");
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-mgr-travel-name]"),function(el){
     el.onchange=function(){
@@ -6546,12 +6945,12 @@ function openManager(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-mgr-travel-del]"),function(el){
     el.onclick=function(){
       var id=el.getAttribute("data-mgr-travel-del");
-      if(travelBoards.length<=1){toast("여행 게시판은 최소 1개가 필요해요");return}
+      if(travelBoards.length<=1){toast("사진 게시판은 최소 1개가 필요해요");return}
       boardPhotos({id:id}).forEach(deletePhotoStorage);
       photos=photos.filter(function(x){return travelBoardOf(x).id!==id});
       travelBoards=travelBoards.filter(function(b){return b.id!==id});
       if(currentTravelBoardId===id)currentTravelBoardId=travelBoards[0].id;
-      render();openManager();toast("여행 게시판과 그 사진을 삭제했어요");
+      render();openManager();toast("사진 게시판과 그 사진을 삭제했어요");
     };
   });
   function r2Status(msg){var el=$("r2Status");if(el)el.textContent=msg}
@@ -6562,6 +6961,8 @@ function openManager(){
       r2Status("Worker 주소는 https:// 로 시작해야 합니다.");return;
     }
     r2WorkerUrl=v;render();
+    var r2Badge=document.querySelector('#modal [data-mgr-status="r2"]');
+    if(r2Badge)r2Badge.textContent=r2SummaryText();
     r2Status(v?"저장했어요. 이제 새 사진은 R2 비공개 버킷에 저장됩니다. 연결 테스트를 눌러 확인하세요."
       :"R2 설정을 지웠어요. 새 사진은 다시 Supabase에 저장되고, 이미 R2에 올린 사진은 주소를 다시 넣어야 보입니다.");
     toast(v?"R2 Worker 주소를 저장했어요":"R2 설정을 지웠어요");
@@ -6590,21 +6991,68 @@ function openManager(){
       });
     }).catch(function(err){r2Status("사용량을 확인하지 못했어요: "+(err&&err.message?err.message:err))});
   };
+  /* ② 사진 행의 두 선택(공개/비공개 사진 ↔ 공개 범위 3단계)과
+     배지·허용 이메일 칸·검색어를 한 번에 맞춥니다. 전체공개·비공개로
+     바꾸면 ensureVis가 허용 목록을 정리하는 기존 동작을 유지합니다. */
+  function syncPhotoVisRow(spec,obj){
+    var access=document.querySelector('#modal [data-photo-access="'+spec+'"]');
+    if(access)access.value=photoAccessOf(obj);
+    var sel=document.querySelector('#modal [data-vis="'+spec+'"]');
+    if(sel)sel.value=obj.visibility;
+    var inp=document.querySelector('#modal [data-allowed="'+spec+'"]');
+    if(inp){
+      inp.style.display=obj.visibility==="members"?"":"none";
+      inp.value=obj.allowedUsers.join(", ");
+    }
+    var badge=document.querySelector('#modal [data-photo-badge="'+spec+'"]');
+    if(badge)badge.innerHTML=photoVisBadge(obj);
+    var row=access?access.closest(".mgr-row"):null;
+    if(row)row.setAttribute("data-mgr-search",
+      [obj.label,"사진",photoAccessLabel(obj),VISIBILITY[obj.visibility].label].join(" "));
+    var visBadgeEl=document.querySelector('#modal [data-mgr-status="vis"]');
+    if(visBadgeEl)visBadgeEl.textContent=visSummaryText();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#modal [data-photo-access]"),function(sel){
+    sel.onchange=function(){
+      var spec=sel.getAttribute("data-photo-access");
+      var obj=visTarget(spec);if(!obj)return;
+      if(sel.value==="public")obj.visibility="public";
+      else if(normalizeVisibility(obj.visibility)==="public")obj.visibility="members";
+      /* 비공개 사진 세부 기본값은 권한자공개, 이미 비공개였으면 그대로 */
+      ensureVis(obj);
+      obj.travelVisMigrated=true;
+      syncPhotoVisRow(spec,obj);
+      render();
+      toast(photoAccessLabel(obj)+"으로 설정했어요 — 공개 범위: "
+        +VISIBILITY[obj.visibility].label+" · "+VISIBILITY[obj.visibility].desc);
+    };
+  });
   Array.prototype.forEach.call(document.querySelectorAll("#modal [data-vis]"),function(sel){
     sel.onchange=function(){
-      var obj=visTarget(sel.getAttribute("data-vis"));if(!obj)return;
+      var spec=sel.getAttribute("data-vis");
+      var obj=visTarget(spec);if(!obj)return;
       obj.visibility=normalizeVisibility(sel.value);ensureVis(obj);
-      if(String(sel.getAttribute("data-vis")).indexOf("travel|")===0)obj.travelVisMigrated=true;
-      var inp=document.querySelector('#modal [data-allowed="'+sel.getAttribute("data-vis")+'"]');
-      if(inp)inp.style.display=obj.visibility==="members"?"":"none";
+      var isTravel=String(spec).indexOf("travel|")===0;
+      if(isTravel){
+        obj.travelVisMigrated=true;
+        syncPhotoVisRow(spec,obj);
+      }else{
+        var inp=document.querySelector('#modal [data-allowed="'+spec+'"]');
+        if(inp)inp.style.display=obj.visibility==="members"?"":"none";
+        var visBadgeEl=document.querySelector('#modal [data-mgr-status="vis"]');
+        if(visBadgeEl)visBadgeEl.textContent=visSummaryText();
+      }
       render();
-      toast("공개 범위를 "+VISIBILITY[obj.visibility].label+"(으)로 설정했어요 — "+VISIBILITY[obj.visibility].desc);
+      toast(isTravel
+        ?photoAccessLabel(obj)+" · 공개 범위를 "+VISIBILITY[obj.visibility].label+"(으)로 설정했어요 — "+VISIBILITY[obj.visibility].desc
+        :"공개 범위를 "+VISIBILITY[obj.visibility].label+"(으)로 설정했어요 — "+VISIBILITY[obj.visibility].desc);
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("#modal [data-allowed]"),function(inp){
     inp.onchange=function(){
       var obj=visTarget(inp.getAttribute("data-allowed"));if(!obj)return;
-      obj.allowedUsers=normalizeAllowedUsers(inp.value);
+      obj.allowedUsers=normalizeVisibility(obj.visibility)==="members"
+        ?normalizeAllowedUsers(inp.value):[];
       inp.value=obj.allowedUsers.join(", ");
       render();
       toast(obj.allowedUsers.length?"허용 사용자 "+obj.allowedUsers.length+"명을 저장했어요":"허용 사용자 목록을 비웠어요");
@@ -6681,13 +7129,19 @@ function openManager(){
     var fd=new FormData(this),label=String(fd.get("label")||"").trim(),type=fd.get("type");
     if(!label)return;
     if(type==="photo"){
+      /* 만들 때 지정한 공개 사진/비공개 사진이 그대로 공개 범위가 됩니다:
+         공개 사진=전체공개, 비공개 사진=권한자공개(기본) 또는 비공개 */
+      var photoVis=fd.get("photoAccess")==="public"?"public"
+        :fd.get("photoPrivateKind")==="private"?"private":"members";
       var nb=ensureTravelBoard({id:"travel-"+(++uid),type:"photo",label:label,
         desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
-        visibility:normalizeVisibility(fd.get("visibility")||"members"),
-        allowedUsers:normalizeAllowedUsers(fd.get("allowedUsers")),travelVisMigrated:true});
+        visibility:photoVis,
+        allowedUsers:photoVis==="members"
+          ?normalizeAllowedUsers(fd.get("photoAllowedUsers")):[],
+        travelVisMigrated:true});
       travelBoards.push(nb);currentTravelBoardId=nb.id;
       closeModal();render();
-      toast("“"+label+"” 여행 사진 게시판을 추가했어요 — 공개 범위: "+VISIBILITY[nb.visibility].label);
+      toast("“"+label+"” "+photoAccessLabel(nb)+" 게시판을 추가했어요 — 공개 범위: "+VISIBILITY[nb.visibility].label);
       showView("travel");return;
     }
     if(type==="db"){
@@ -6706,7 +7160,7 @@ function openManager(){
     if(type==="db")document.getElementById("db").scrollIntoView({behavior:"smooth"});
   };
 }
-Array.prototype.forEach.call(document.querySelectorAll(".mgr-open"),function(el){el.onclick=openManager});
+Array.prototype.forEach.call(document.querySelectorAll(".mgr-open"),function(el){el.onclick=function(){openManager("r2")}});
 
 /* ===== Supabase 연동 (Auth + DB + Storage) =====
    - 데이터는 Supabase 테이블(games/boards/entries/photos/banners/site_settings)에서 읽습니다.
@@ -6757,13 +7211,13 @@ function updateSbNotice(){
   el.innerHTML=html;
   el.hidden=!html;
   var r=$("sbRetry");if(r)r.onclick=function(){initSupabase(true)};
-  var m=$("sbNoticeMgr");if(m)m.onclick=openManager;
+  var m=$("sbNoticeMgr");if(m)m.onclick=function(){openManager("r2")};
 }
 function sbAccountHtml(){
   var email=currentUser?currentUser.email:"(로그인 안 됨)";
   return '<div class="vis-note" style="margin-top:0">'
     +'<b>로그인 계정:</b> '+esc(email)+'<br>'
-    +'<b>관리자 여부:</b> '+(sbIsAdmin?"관리자 (편집 가능)":"관리자 아님 (편집 불가)")+'<br>'
+    +'<b>관리자 여부:</b> '+(sbIsAdmin?"관리자 (편집 가능)":"관리자 아님 (열람 전용 — 등록·수정·업로드·삭제 불가)")+'<br>'
     +'<b>연결 상태:</b> '+esc(sbStatusText())
     +(sbLastSync?'<br><b>마지막 동기화:</b> '+esc(sbLastSync):"")
     +(sbEmpty?'<br><b>초기 데이터:</b> 아직 Supabase에 업로드되지 않았습니다. 아래 버튼으로 지금 화면의 게임·게시판·항목·사진·배너를 한 번에 올리세요.':"")
@@ -7137,7 +7591,7 @@ async function runDataImport(file){
         var gameId=sbUuid();
         var gres=await sbUpsertRows("games",[{id:gameId,name:rg.label,
           visibility:dbVisibility(rg.visibility),
-          allowed_emails:rg.allowedUsers||[],
+          allowed_emails:normalizeVisibility(rg.visibility)==="members"?(rg.allowedUsers||[]):[],
           sort_order:games.indexOf(rg),
           config:{localId:rg.id,desc:rg.desc||"",
             img:rg.img||"assets/scenery-lake.webp",
@@ -7633,10 +8087,10 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     var isTravelBoard=cat==="photo"||cat==="travel"||cfg.type==="photo"||cfg.type==="travel"
       ||((cat==="general"||cat==="etc")&&String(br.name||"").indexOf("여행")>-1);
     if(isTravelBoard){
-      /* 여행 게시판은 모두 사진 게시판으로, 기존 글은 사진 기록으로 옮겨 유지합니다.
+      /* 사진 게시판으로 옮기고, 기존 글은 사진 기록으로 유지합니다.
          공개 범위를 아직 정한 적 없으면 권한자공개로 바꿉니다(관리자 로그인 시 DB에도 저장). */
       var tb={id:cfg.localId||(newTravelBoards.length?"travel-"+String(br.id).slice(0,8):"travel-photos"),
-        sbId:br.id,type:"photo",label:br.name||"여행 사진 게시판",
+        sbId:br.id,type:"photo",label:br.name||"사진 게시판",
         desc:cfg.desc||"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
         visibility:cfg.travelVisMigrated?visFromDb(br,cfg.vis):"members",
         allowedUsers:sbAllowed(br),travelVisMigrated:!!cfg.travelVisMigrated};
@@ -7820,7 +8274,7 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
   noticeBoards=newNotice.length?newNotice:[{id:"notice",type:"notice",label:"NOTICE",desc:"홈페이지 공지와 알림",visibility:"public",allowedUsers:[],posts:[]}];
   generalBoards=newGeneral;
   travelBoards=newTravelBoards.length?newTravelBoards:[ensureTravelBoard({id:"travel-photos",type:"photo",
-    label:"여행 사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
+    label:"사진 게시판",desc:"연도·날짜·장소·사건으로 자동 정리하는 사진 게시판",
     visibility:"members",allowedUsers:[],travelVisMigrated:true})];
   if(!travelBoards.some(function(b){return b.id===currentTravelBoardId}))
     currentTravelBoardId=(travelBoards.filter(canViewBoard)[0]||travelBoards[0]).id;
@@ -7860,6 +8314,24 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
   BOARDS=curGame.boards;ORDER=curGame.order;data=curGame.data;
   state.board=(visibleBoardKeys(curGame).indexOf("discovery")>-1?"discovery":visibleBoardKeys(curGame)[0])||ORDER[0];
   state.filters={};state.q="";state.status="";state.sortKey="";state.sortDir=1;state.page=1;
+}
+/* 권한자공개가 아닌 행에 남은 허용 목록(예전 설정 잔재)을 찾습니다.
+   비공개는 관리자만, 전체공개는 누구나이므로 목록이 남아 있으면
+   RLS·사진 Worker가 권한자에게 잘못 열 수 있어 관리자 로그인 시 비웁니다. */
+function staleAllowedRows(g,b,ph,bn,st){
+  var out=[],bannerItems={};
+  (st||[]).forEach(function(x){
+    if(x.key==="banner_meta"&&x.value&&x.value.items)bannerItems=x.value.items;
+  });
+  function check(table,row,marker){
+    if(row&&row.id!=null&&sbAllowed(row).length&&visFromDb(row,marker)!=="members")
+      out.push({table:table,id:row.id});
+  }
+  (g||[]).forEach(function(r){check("games",r,sbConfig(r).vis)});
+  (b||[]).forEach(function(r){check("boards",r,sbConfig(r).vis)});
+  (ph||[]).forEach(function(r){check("photos",r,r.data&&r.data.vis)});
+  (bn||[]).forEach(function(r){check("banners",r,bannerItems[r.id]&&bannerItems[r.id].vis)});
+  return out;
 }
 function loadRemote(){
   if(!sbClient){sbStatus="offline";updateSbNotice();render();return Promise.resolve(false)}
@@ -7911,6 +8383,7 @@ function loadRemote(){
       });
     })
     .then(function(r){
+      var staleAllowed=staleAllowedRows(r.g,r.b,r.p,r.bn,r.st);
       var countsByBoard={};
       r.counts.forEach(function(c){countsByBoard[c.id]=c.count});
       var importedTotal=r.counts.reduce(function(n,c){return n+c.count},0);
@@ -7935,10 +8408,17 @@ function loadRemote(){
         updateOwnerUI();
       }finally{sbApplying=false}
       updateSbNotice();
-      /* 여행 게시판 권한자공개 전환을 관리자 로그인 상태에서 DB에도 저장합니다 */
+      /* 사진 게시판 권한자공개 전환을 관리자 로그인 상태에서 DB에도 저장합니다 */
       if(sbTravelMigrationPending&&isOwner&&sbSeeded){
         sbTravelMigrationPending=false;
         setTimeout(function(){pushAll(true,true)},300);
+      }
+      /* 비공개·전체공개 행에 남은 허용 목록 정리(권한자공개만 목록 유효) */
+      if(staleAllowed.length&&isOwner&&sbClient){
+        staleAllowed.forEach(function(x){
+          sbClient.from(x.table).update({allowed_emails:[]}).eq("id",x.id)
+            .then(function(){},function(){});
+        });
       }
       return true;
     })
@@ -8015,7 +8495,7 @@ function requireOwner(after){
 function updateOwnerUI(){
   document.body.classList.toggle("owner",isOwner);
   updateSbNotice();
-  $("mgrNav").textContent=isOwner?"게시판관리":"🔒 로그인";
+  $("mgrNav").textContent=isOwner?"게시판관리":(currentUser?"👁 열람 전용":"🔒 로그인");
   render();
 }
 function unlockOwner(){
@@ -8045,9 +8525,9 @@ function openOwnerGate(after){
     return;
   }
   if(currentUser&&!sbIsAdmin){
-    openModal('<div class="mhead"><h3>🔒 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    openModal('<div class="mhead"><h3>👁 열람 전용 계정</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
       +'<div class="vis-note" style="margin-top:0"><b>로그인 계정:</b> '+esc(currentUser.email)+'</div>'
-      +'<p style="color:var(--muted);font-size:13.5px">이 계정에서는 등록·수정을 이용할 수 없어요. 다른 계정으로 로그인하려면 로그아웃해주세요.</p>'
+      +'<p style="color:var(--muted);font-size:13.5px">권한자는 권한자공개 부분만 <b>열람</b>할 수 있고 비공개는 관리자만 볼 수 있어요. 등록·수정·업로드·삭제와 게시판관리는 관리자만 할 수 있습니다. 다른 계정으로 로그인하려면 로그아웃해주세요.</p>'
       +'<div class="mfoot"><button class="btn brass" id="gateRecheck">권한 다시 확인</button>'
       +'<button class="btn danger" id="gateLogout">로그아웃</button>'
       +'<button class="btn" data-act="close">닫기</button></div>');
@@ -8065,7 +8545,7 @@ function openOwnerGate(after){
     return;
   }
   openModal('<div class="mhead"><h3>🔒 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-    +'<p style="color:var(--muted);font-size:13.5px;margin:0">등록·수정은 로그인 후 이용할 수 있어요.</p>'
+    +'<p style="color:var(--muted);font-size:13.5px;margin:0">권한자는 로그인하면 권한자공개 부분만 열람할 수 있고, 비공개는 관리자만 볼 수 있어요. 등록·수정·업로드·삭제는 관리자만 할 수 있습니다.</p>'
     +'<form id="gateForm"><div class="fgrid">'
     +'<label class="full">이메일<input name="email" type="email" required autocomplete="username" placeholder="이메일 입력"></label>'
     +'<label class="full">비밀번호<input name="pw" type="password" required autocomplete="current-password" placeholder="비밀번호 입력"></label>'
