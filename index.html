@@ -871,7 +871,7 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
     <nav aria-label="상단 메뉴">
       <button data-view="notice" data-notice-label>NOTICE</button>
       <button data-view="general">일반</button>
-      <button data-view="travel" style="display:none">사진</button>
+      <button data-view="travel">사진</button>
       <button data-view="game">게임</button>
       <button class="mgr-open" id="mgrNav">🔒 로그인</button>
       <button id="ownerLock" class="owner-only" title="로그아웃">로그아웃</button>
@@ -1121,7 +1121,7 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
           <li><b>다시 불러오기</b> — <code>JSON 가져오기</code>로 백업 파일을 불러오면 그 내용이 Supabase에도 동기화됩니다.</li>
           <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후) ④ <code>데이터 가져오기·내보내기</code>에서 가져오기 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있습니다. 이미 있는 항목은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다.</li>
           <li><b>조이 자료 백업(예정)</b> — 대항해시대 조이 자료를 백업해 넣을 자리가 준비돼 있습니다. <code>조이 백업 양식 받기</code>로 게시판별 필드 양식을 내려받고, 백업 JSON이 준비되면 <code>조이 백업 가져오기</code>로 퀘스트·발견물·장비품 등에 한 번에 넣을 수 있습니다. 실제 자료 가져오기는 따로 요청할 때 진행합니다.</li>
-          <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, Supabase에 연결하지 못하면 예시 데이터로 대신 보여주지 않고 연결 오류와 다시 연결 버튼을 표시합니다.</li>
+          <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, 처음에는 전체공개 게시판을 익명으로 먼저 보여주고, 로그인 세션·프로필·권한 확인은 따로 진행합니다. 로그인 권한으로 불러오기에 실패하면 세션을 새로고침해 간격을 늘려가며 최대 5회까지 자동으로 다시 시도하고, 실패한 조회는 따로 재시도합니다. 예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류(연결·세션 만료·권한)와 다시 연결 버튼을 표시합니다.</li>
         </ol>
       </div>
       <div class="box">
@@ -1140,7 +1140,7 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
     <span style="margin-left:auto">
       <button data-view="notice" data-notice-label>NOTICE</button> ·
       <button data-view="general">일반</button> ·
-      <button data-view="travel" style="display:none">사진</button> ·
+      <button data-view="travel">사진</button> ·
       <button data-view="game">게임</button>
     </span>
   </div>
@@ -3721,12 +3721,19 @@ function sbGate(){
   return "ok";
 }
 function sbGateHtml(){
-  if(sbGate()==="offline")
-    return '<div class="empty"><b>⚠ 게시판을 불러오지 못했습니다</b><br>'
-      +(isOwner?"Supabase에 연결하지 못해 예시 데이터로 대신 보여주지 않습니다. 네트워크와 Supabase 프로젝트 상태를 확인한 뒤 다시 연결해주세요."
-        :"인터넷 연결을 확인한 뒤 다시 연결해주세요.")+'<br><br>'
-      +'<button class="btn brass" data-sb-retry="1">다시 연결</button></div>';
-  return '<div class="empty"><b>게시판을 불러오는 중입니다…</b><br>잠시만 기다려주세요.</div>';
+  if(sbGate()==="offline"){
+    var kind=(typeof sbLastErrorKind!=="undefined"&&sbLastErrorKind)?sbLastErrorKind:"unknown";
+    return '<div class="empty"><b>⚠ 게시판을 불러오지 못했습니다</b> ('+sbErrorKindLabel(kind)+')<br>'
+      +sbErrorAdvice(kind)
+      +(typeof sbIsAdmin!=="undefined"&&sbIsAdmin&&typeof sbLastErrorMessage!=="undefined"&&sbLastErrorMessage
+        ?'<br><span style="color:var(--muted);font-size:12.5px">'+esc(sbLastErrorMessage)+'</span>':"")
+      +'<br><br><button class="btn brass" data-sb-retry="1">다시 연결</button></div>';
+  }
+  var attempt=(typeof sbRetryAttempt!=="undefined")?sbRetryAttempt:0;
+  var note=(typeof sbRetryNote!=="undefined")?sbRetryNote:"";
+  return '<div class="empty"><b>게시판을 불러오는 중입니다…</b><br>'
+    +(attempt?"자동으로 다시 시도 중 "+attempt+"/"+SB_FIRST_LOAD_RETRIES+"회"+(note?" · "+esc(note):"")
+      :"잠시만 기다려주세요.")+'</div>';
 }
 function bindSbGateRetry(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-sb-retry]"),function(el){
@@ -3868,12 +3875,12 @@ function prefetchRefs(rows){
     });
   }
   for(var ci=0;ci<ids.length;ci+=200)(function(chunk){
-    jobs.push(sbClient.from("entries").select("id,board_id,title,sid:data->sourceId")
+    jobs.push(sbReadClient().from("entries").select("id,board_id,title,sid:data->sourceId")
       .in("data->>sourceId",chunk)
       .then(function(res){if(!res.error)store(res.data)},function(){}));
   })(ids.slice(ci,ci+200));
   for(var cn=0;cn<names.length;cn+=200)(function(chunk){
-    jobs.push(sbClient.from("entries").select("id,board_id,title,sid:data->sourceId")
+    jobs.push(sbReadClient().from("entries").select("id,board_id,title,sid:data->sourceId")
       .in("title",chunk)
       .then(function(res){if(!res.error)store(res.data)},function(){}));
   })(names.slice(cn,cn+200));
@@ -3900,7 +3907,7 @@ function ensureBoardMeta(k){
   srv.cats=(known[spec.catKey]||[]).slice();
   srv.catCounts={};
   var jobs=srv.cats.map(function(val){
-    var q=sbClient.from("entries").select("id",{count:"exact",head:true})
+    var q=sbReadClient().from("entries").select("id",{count:"exact",head:true})
       .eq("board_id",b.sbId);
     q=applySrvFilter(q,b,spec.catKey,val);
     return q.then(function(res){
@@ -3913,7 +3920,7 @@ function ensureBoardMeta(k){
     var skillKey=joyBoardKeyForBase("skill",normalizeVisibility(b.visibility));
     var skillDef=skillKey?curGame.boards[skillKey]:null;
     if(skillDef&&skillDef.sbId){
-      jobs.push(sbClient.from("entries")
+      jobs.push(sbReadClient().from("entries")
         .select("id,title,sid:data->sourceId").eq("board_id",skillDef.sbId)
         .order("title",{ascending:true}).limit(1000)
         .then(function(res){
@@ -3955,7 +3962,7 @@ function fetchServerPage(k){
       var skillKey=joyBoardKeyForBase("skill",normalizeVisibility(b.visibility));
       var skillDef=skillKey?curGame.boards[skillKey]:null;
       if(skillDef&&skillDef.sbId)
-        prepare=sbClient.from("entries").select("sid:data->sourceId")
+        prepare=sbReadClient().from("entries").select("sid:data->sourceId")
           .eq("board_id",skillDef.sbId).ilike("title","%"+term+"%").limit(30)
           .then(function(res){
             if(res.error)return [];
@@ -3966,7 +3973,7 @@ function fetchServerPage(k){
   }
   prepare.then(function(skillIds){
     if(srv.sig!==sig)return null;
-    var q=sbClient.from("entries").select("*",{count:"exact"}).eq("board_id",b.sbId);
+    var q=sbReadClient().from("entries").select("*",{count:"exact"}).eq("board_id",b.sbId);
     Object.keys(state.filters).forEach(function(key){
       if(state.filters[key])q=applySrvFilter(q,b,key,state.filters[key]);
     });
@@ -4639,8 +4646,16 @@ function photoCard(x,attr){
 var photoUrlCache={};
 function sbAccessToken(){
   if(!sbClient)return Promise.resolve("");
-  return sbClient.auth.getSession().then(function(res){
-    return (res.data&&res.data.session&&res.data.session.access_token)||""}).catch(function(){return ""});
+  /* 전체공개만 익명으로 보여주는 동안에는 낡았을 수 있는 로그인 토큰을
+     보내지 않습니다(공개 사진·첨부는 토큰 없이 열립니다) */
+  if(typeof sbAnonMode!=="undefined"&&(sbAnonMode
+    ||(typeof sbProvisionalPublic!=="undefined"&&sbProvisionalPublic)))
+    return Promise.resolve("");
+  var getSession=sbClient.auth.getSession().then(function(res){
+    return (res.data&&res.data.session&&res.data.session.access_token)||""});
+  if(typeof sbWithTimeout==="function")
+    getSession=sbWithTimeout(getSession,4000,"세션 확인");
+  return getSession.catch(function(){return ""});
 }
 function resolvePhotoUrl(x,kind){
   var thumb=kind==="thumb";
@@ -4665,7 +4680,7 @@ function resolvePhotoUrl(x,kind){
   if(path&&sbClient){
     var sk="sb|"+path;
     if(photoUrlCache[sk]&&photoUrlCache[sk].exp>Date.now())return Promise.resolve(photoUrlCache[sk].url);
-    return sbClient.storage.from("photos").createSignedUrl(path,3600).then(function(res){
+    return sbReadClient().storage.from("photos").createSignedUrl(path,3600).then(function(res){
       if(res.error||!res.data||!res.data.signedUrl)throw new Error("서명 주소 발급 실패");
       photoUrlCache[sk]={url:res.data.signedUrl,exp:Date.now()+3300*1000};
       return res.data.signedUrl;
@@ -4723,9 +4738,15 @@ function renderPhotos(){
   var viewable=viewableTravelBoards();
   if(!canViewBoard(curTravelBoard())&&viewable.length)currentTravelBoardId=viewable[0].id;
   travelBoard=curTravelBoard();
-  /* 권한 없는 방문자에게는 사진 메뉴 자체를 숨깁니다 */
+  /* 권한 없는 방문자에게는 사진 메뉴 자체를 숨깁니다. 단, 세션 문제로
+     전체공개만 익명 조회 중이거나 세션이 만료된 상태에서는 조회 실패로
+     보고 기본 메뉴 구성을 유지합니다(누르면 잠금 안내가 보입니다). */
+  var keepTravelMenu=viewable.length
+    ||(typeof sbAnonMode!=="undefined"&&sbAnonMode)
+    ||(typeof sbProvisionalPublic!=="undefined"&&sbProvisionalPublic)
+    ||(typeof sbSessionExpired!=="undefined"&&sbSessionExpired);
   Array.prototype.forEach.call(document.querySelectorAll('[data-view="travel"]'),function(el){
-    el.style.display=viewable.length?"":"none";
+    el.style.display=keepTravelMenu?"":"none";
   });
   renderHomePhotos();
   var addBtn=$("addPhoto");
@@ -4838,7 +4859,9 @@ function render(){
     $("homeNotice").innerHTML="";
     $("homePhotos").innerHTML="";
     var hps=$("homePhotoSection");if(hps)hps.style.display="none";
-    Array.prototype.forEach.call(document.querySelectorAll('[data-view="travel"]'),function(el){el.style.display="none"});
+    /* 게시판을 불러오는 중이거나 실패해도 상단 메뉴는 기본 구성
+       (NOTICE·일반·사진·게임·게시판관리/로그인)으로 유지합니다 */
+    Array.prototype.forEach.call(document.querySelectorAll('header nav [data-view="travel"], footer [data-view="travel"]'),function(el){el.style.display=""});
     $("photoWrap").innerHTML=sbGateHtml();
     bindSbGateRetry();
     return;
@@ -5351,7 +5374,7 @@ function joyFetchFullBySourceIds(ids,vis){
   if(!ids.length||typeof sbClient==="undefined"||!sbClient)return Promise.resolve({});
   var sbIds=joySameVisKeys(vis).map(function(k){return curGame.boards[k].sbId}).filter(Boolean);
   if(!sbIds.length)return Promise.resolve({});
-  return sbClient.from("entries").select("*")
+  return sbReadClient().from("entries").select("*")
     .in("board_id",sbIds).in("data->>sourceId",ids)
     .then(function(res){
       var map={};
@@ -5366,7 +5389,7 @@ function joyQueryBoard(base,vis,apply,limit){
   var key=joyBoardKeyForBase(base,vis);
   var def=key?curGame.boards[key]:null;
   if(!def||!def.sbId||typeof sbClient==="undefined"||!sbClient)return Promise.resolve([]);
-  var q=sbClient.from("entries").select("*").eq("board_id",def.sbId);
+  var q=sbReadClient().from("entries").select("*").eq("board_id",def.sbId);
   q=apply(q);
   if(limit)q=q.limit(limit);
   return q.then(function(res){
@@ -5996,7 +6019,7 @@ function openDetail(id,ready){
     ||(b._srv&&b._srv.detailRow&&b._srv.detailRow.id===id?b._srv.detailRow:null);
   if(isServerBoard(b)&&!ready){
     var needRow=r?Promise.resolve(r)
-      :sbClient.from("entries").select("*").eq("board_id",b.sbId).eq("id",id).maybeSingle()
+      :sbReadClient().from("entries").select("*").eq("board_id",b.sbId).eq("id",id).maybeSingle()
         .then(function(res){
           if(res.error||!res.data)return null;
           var row=entryToRow(res.data,b);
@@ -6336,7 +6359,7 @@ $("gsearch").onsubmit=function(e){
   var srvKeys=searchKeys.filter(function(k){return isServerBoard(BOARDS[k])});
   if(srvKeys.length&&sbClient){
     var term=srvEscapeLike(q).replace(/[,()"]/g," ").trim();
-    sbClient.from("entries").select("board_id,title")
+    sbReadClient().from("entries").select("board_id,title")
       .in("board_id",srvKeys.map(function(k){return BOARDS[k].sbId}))
       .or("title.ilike.*"+term+"*,body.ilike.*"+term+"*")
       .limit(1)
@@ -7185,13 +7208,13 @@ function resolveAttachUrl(att,kind,thumb){
   if(path&&sbClient){
     var sk=kind+"|s|"+path;
     if(photoUrlCache[sk])return Promise.resolve(photoUrlCache[sk]);
-    return sbClient.storage.from("photos").createSignedUrl(path,3600)
+    return sbReadClient().storage.from("photos").createSignedUrl(path,3600)
       .then(function(res){
         if(res.error||!res.data||!res.data.signedUrl)throw new Error("서명 주소 발급 실패");
         photoUrlCache[sk]=res.data.signedUrl;
         return res.data.signedUrl;
       }).catch(function(){
-        var pub=sbClient.storage.from("photos").getPublicUrl(path);
+        var pub=sbReadClient().storage.from("photos").getPublicUrl(path);
         return (pub.data&&pub.data.publicUrl)||fallback;
       });
   }
@@ -9040,16 +9063,100 @@ Array.prototype.forEach.call(document.querySelectorAll(".mgr-open"),function(el)
      공개 범위 3단계(전체공개/권한자공개/비공개)와 허용 이메일 목록은 RLS(can_read/is_admin)가 검사합니다.
    - 편집이 일어나면(render 경유) 잠시 뒤 전체 상태를 테이블에 upsert 동기화하고,
      로컬에서 삭제된 행은 테이블에서도 삭제합니다.
-   - 연결에 실패하면 예시 데이터로 대신 보여주지 않고 연결 오류와 다시 연결 버튼을 표시합니다. */
+   - 전체공개 게시판은 익명으로 먼저 보여주고, 세션·프로필·권한 확인은
+     따로 진행합니다. 로그인 권한 조회가 실패하면 세션을 새로고침해 간격을
+     늘려가며 최소 5회 자동 재시도하고, 실패한 조회만 따로 재시도합니다.
+     어느 조회가 실패해도 전체공개 게시판과 기본 메뉴는 유지됩니다.
+     예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류
+     (연결 실패/세션 만료/권한 문제)와 다시 연결 버튼을 표시합니다.
+     조회 중·실패 시에도 상단 메뉴는 기본 구성을 유지합니다. */
 var SUPABASE_URL="https://wpahuhpbavsavxfhylvw.supabase.co";
 var SUPABASE_PUBLISHABLE_KEY="sb_publishable_GFpsqc67pBLFJypyijk-SQ_NlIZeOLL";
 var sbClient=null,sbStatus="loading",sbSeeded=false,sbEmpty=false,sbApplying=false,sbEverLoaded=false;
 var sbPushing=false,sbPushPending=false,sbTimer=null,sbLastPayload="",sbLastSync="";
 var sbKnown={games:[],boards:[],entries:[],photos:[],banners:[]};
 var sbIsAdmin=false,sbUserId="",sbProfileError="",sbInitStarted=false;
-var sbRetryAttempt=0; /* 첫 로드 자동 재시도 횟수 표시용 */
-var SB_FIRST_LOAD_RETRIES=3;
-function sbRetryDelay(attempt){return [800,1600,3200][attempt]||3200}
+var sbRetryAttempt=0; /* 자동 재시도 횟수 표시용 */
+var SB_FIRST_LOAD_RETRIES=5; /* 간격을 늘려가며 최소 5회 자동 재시도 */
+function sbRetryDelay(attempt){return [600,1200,2400,4000,6000][attempt]||6000}
+var sbRetryNote=""; /* 재시도 중 배너에 보여줄 진행 상태 */
+var sbLastErrorKind="",sbLastErrorMessage=""; /* 최종 실패 오류 종류 */
+var sbAnonMode=false; /* 세션 문제로 전체공개만 익명 조회 중 */
+var sbAnonClient=null; /* 익명 조회 전용 클라이언트(세션 저장 안 함) */
+var sbSessionExpired=false; /* 만료된 세션을 정리한 상태(재로그인 안내) */
+var sbPartialLoad=false; /* 사진·배너·설정 일부를 못 불러온 상태(자동 저장 중단) */
+var sbClearingSession=false; /* 만료 세션 정리 중 SIGNED_OUT 중복 처리 방지 */
+/* 로그인 경로가 게시판 로딩 전체를 막지 않게 분리합니다.
+   전체공개 게시판은 익명으로 먼저 보여주고(provisional), 세션·프로필·
+   권한 확인은 따로 진행해 끝나면 권한 게시판까지 다시 불러옵니다.
+   어느 조회가 실패해도 이미 보여준 전체공개 게시판과 기본 메뉴는 유지하고,
+   실패한 조회만 따로 재시도합니다. */
+var sbProvisionalPublic=false; /* 전체공개 먼저 표시, 로그인 확인 중 */
+var sbHasFullData=false; /* 현재 로그인 상태에 맞는 전체 데이터 적용됨 */
+var sbAuthPending=false; /* 세션·프로필 확인 중 */
+var sbHadSession=false; /* 이번 로드에서 로그인 세션이 있었음 */
+var sbLoadSeq=0,sbAppliedSeq=0; /* 오래된 로드 결과가 최신 결과를 덮지 않게 */
+var sbAuthRetryTimer=null,sbProfileRetryTimer=null;
+var sbAuthRetryCount=0,sbProfileRetryCount=0;
+var SB_AUTH_TIMEOUT_MS=8000; /* 세션·프로필 조회 시간 초과 */
+var SB_QUERY_TIMEOUT_MS=20000; /* 게시판 조회 시간 초과 */
+var SB_AUTH_RETRY_DELAYS=[15000,30000];
+var SB_PROFILE_RETRY_DELAYS=[5000,10000,20000];
+var SB_PROFILE_TRY_DELAY=800;
+/* 응답이 오지 않는 조회가 전체 로딩을 붙잡지 않게 시간 초과를 둡니다 */
+function sbWithTimeout(promise,ms,label){
+  return Promise.race([promise,new Promise(function(resolve,reject){
+    setTimeout(function(){reject(new Error(label+" 시간 초과"))},ms);
+  })]);
+}
+function sbEnsureAnonClient(){
+  if(!sbAnonClient&&window.supabase&&window.supabase.createClient)
+    sbAnonClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+    });
+  return sbAnonClient;
+}
+/* 오류를 쉬운 말로 구분합니다: 연결 실패 / 세션 만료 / 권한 문제 */
+function sbClassifyError(err){
+  var msg=String((err&&err.message)||err||"").toLowerCase();
+  var code=String((err&&err.code)||"").toLowerCase();
+  var status=Number(err&&err.status)||0;
+  if(status===401||code==="pgrst301"
+    ||/jwt|token.*(expired|invalid)|expired.*token|refresh token|invalid_grant|session.*(expired|missing|not found)|auth session missing|not authenticated|unauthorized/.test(msg))
+    return "session";
+  if(status===403||code==="42501"
+    ||/permission denied|row-level security|forbidden|not allowed|insufficient privilege/.test(msg))
+    return "permission";
+  if((err&&err.name==="TypeError")
+    ||/failed to fetch|network|fetch failed|load failed|timeout|timed out|connection|offline|err_internet|err_network|err_connection/.test(msg))
+    return "network";
+  return "unknown";
+}
+function sbErrorKindLabel(kind){
+  return {network:"연결 실패",session:"세션 만료",permission:"권한 문제",
+    unknown:"일시적인 오류"}[kind]||"일시적인 오류";
+}
+function sbErrorAdvice(kind){
+  return {
+    network:"인터넷 연결 문제로 보입니다. 연결 상태를 확인한 뒤 다시 연결해주세요.",
+    session:"로그인 세션이 만료된 것으로 보입니다. 다시 로그인하면 권한이 있는 게시판까지 볼 수 있어요.",
+    permission:"권한 확인 문제로 보입니다. 다시 로그인해보고, 계속되면 관리자에게 문의해주세요.",
+    unknown:"일시적인 문제일 수 있습니다. 잠시 뒤 다시 연결해주세요."
+  }[kind]||"일시적인 문제일 수 있습니다. 잠시 뒤 다시 연결해주세요.";
+}
+/* Supabase 오류의 코드·상태를 잃지 않게 Error에 함께 담습니다 */
+function sbMakeError(table,resError){
+  var e=new Error(table+": "+((resError&&resError.message)||(resError&&resError.code)||"읽기 실패"));
+  if(resError){e.code=resError.code||"";e.status=resError.status||0;
+    e.details=resError.details||"";e.hint=resError.hint||""}
+  return e;
+}
+/* 읽기 전용 조회는 익명 조회 모드에서 익명 클라이언트로 합니다.
+   낡은 로그인 토큰 때문에 전체공개 게시판 목록·상세까지 막히지 않게요. */
+function sbReadClient(){
+  return (typeof sbAnonMode!=="undefined"&&(sbAnonMode||sbProvisionalPublic)&&sbAnonClient)
+    ?sbAnonClient:sbClient;
+}
 function sbUuid(){
   if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
@@ -9060,34 +9167,84 @@ function sbStatusText(){
   return {loading:"Supabase 연결 중…",online:"Supabase 연결됨",empty:"Supabase 연결됨 · 데이터 없음",
     offline:"Supabase 연결 실패 · 읽기 전용",error:"Supabase 동기화 오류"}[sbStatus]||sbStatus;
 }
+/* 상단 메뉴와 로그인 상태 표시를 실제 권한과 맞춥니다.
+   - 불러오는 중/연결 실패: 기본 메뉴(NOTICE·일반·사진·게임) 유지,
+     등록 가능 같은 확정 표시는 하지 않고 로그인 여부만 표시
+   - 관리자 계정인데 완전 로드가 안 된 경우: 게시판관리로 표시하되
+     누르면 다시 연결 안내가 나옵니다(openOwnerGate) */
+function updateNavState(){
+  document.body.classList.toggle("owner",isOwner);
+  var el=$("mgrNav");
+  if(el){
+    /* 로그인 확인이 끝나기 전이나 전체공개만 보여주는 동안에는
+       등록 가능 같은 확정 표시를 하지 않습니다 */
+    if(sbStatus==="loading"||sbStatus==="offline"||sbAuthPending||sbProvisionalPublic||sbAnonMode)
+      el.textContent=currentUser?(sbIsAdmin?"게시판관리":"✎ 로그인됨"):"🔒 로그인";
+    else if(isOwner||(currentUser&&sbIsAdmin))el.textContent="게시판관리";
+    else if(currentUser)
+      el.textContent=uploadableTravelBoards().length?"📷 사진 등록 가능":"✎ 글 등록 가능";
+    else el.textContent="🔒 로그인";
+  }
+  if(sbStatus==="loading"||sbStatus==="offline"||sbAnonMode||sbProvisionalPublic||sbSessionExpired){
+    Array.prototype.forEach.call(
+      document.querySelectorAll('header nav [data-view="travel"], footer [data-view="travel"]'),
+      function(x){x.style.display=""});
+  }
+}
 function updateSbNotice(){
   var el=$("sbNotice");if(!el)return;
   var html="";
-  if(sbStatus==="loading"){
-    html="<b>게시판을 불러오는 중입니다…</b> 잠시만 기다려주세요."
-      +(sbRetryAttempt?" (자동으로 다시 시도 중 "+sbRetryAttempt+"/"+SB_FIRST_LOAD_RETRIES+")":"");
-  }else if(sbStatus==="offline"){
-    html=isOwner
-      ?"<b>⚠ Supabase에 연결하지 못했습니다.</b> "
-        +(sbEverLoaded?"마지막으로 불러온 데이터를 보여줍니다. ":"데이터를 불러오지 못해 예시 데이터로 대신 보여주지 않습니다. ")
-        +"네트워크와 Supabase 프로젝트 상태를 확인한 뒤 다시 연결해주세요. "
-        +'<button class="btn sm" id="sbRetry">다시 연결</button>'
-      :"<b>⚠ 게시판을 불러오지 못했습니다.</b> 인터넷 연결을 확인한 뒤 다시 연결해주세요. "
-        +'<button class="btn sm" id="sbRetry">다시 연결</button>';
+  if(sbStatus==="loading"&&!sbEverLoaded){
+    html="<b>게시판을 불러오는 중입니다…</b> "
+      +(sbRetryAttempt
+        ?"자동으로 다시 시도 중 "+sbRetryAttempt+"/"+SB_FIRST_LOAD_RETRIES+"회"
+          +(sbRetryNote?" · "+esc(sbRetryNote):"")
+        :"잠시만 기다려주세요.");
+  }else if(sbProvisionalPublic){
+    html="<b>게시판을 불러오는 중입니다…</b> 전체공개 게시판부터 먼저 보여줍니다. "
+      +"로그인 권한 게시판은 확인이 끝나면 이어서 표시됩니다."
+      +(sbRetryAttempt?" (자동으로 다시 시도 중 "+sbRetryAttempt+"/"+SB_FIRST_LOAD_RETRIES+"회)":"");
+  }else if(sbStatus==="offline"&&!sbEverLoaded){
+    var kind=sbLastErrorKind||"unknown";
+    html="<b>⚠ 게시판을 불러오지 못했습니다</b> ("+sbErrorKindLabel(kind)+"). "
+      +sbErrorAdvice(kind)
+      +(sbIsAdmin&&sbLastErrorMessage
+        ?' <span style="opacity:.75;font-size:12.5px">'+esc(sbLastErrorMessage)+"</span>":"")
+      +' <button class="btn sm" id="sbRetry">다시 연결</button>';
+  }else if(sbAnonMode||sbSessionExpired){
+    html="<b>⚠ 전체공개 게시판만 먼저 보여줍니다.</b> "
+      +(sbSessionExpired&&!currentUser
+        ?"로그인 세션이 만료되어 권한자공개·비공개 게시판은 숨겨져 있어요. 다시 로그인하면 볼 수 있습니다."
+        :"로그인 권한으로 게시판을 불러오지 못해 권한자공개·비공개 게시판은 숨겨져 있어요. 다시 연결하거나 다시 로그인하면 볼 수 있습니다.")
+      +(sbAuthPending?" 다시 연결을 시도하고 있어요.":"")
+      +(sbPartialLoad?" 일부 정보도 불러오지 못했습니다.":"")
+      +' <button class="btn sm" id="sbRetry">다시 연결</button>'
+      +(!currentUser?' <button class="btn sm" id="sbLogin">로그인</button>':"");
   }else if(sbStatus==="empty"){
     html=isOwner
       ?"<b>Supabase에 연결됐지만 아직 데이터가 없습니다.</b> 지금 보이는 내용은 초기 예시 데이터입니다. "
         +"게시판관리에서 <b>초기 데이터 업로드</b>를 누르면 지금 내용이 Supabase에 저장됩니다."
         +' <button class="btn sm" id="sbNoticeMgr">게시판관리 열기</button>'
       :"<b>아직 등록된 내용이 없습니다.</b> 다른 메뉴를 둘러보세요.";
+  }else if(sbPartialLoad){
+    html="<b>⚠ 일부 정보를 불러오지 못했습니다.</b> 게시판은 볼 수 있지만 글 목록·사진·배너·설정 일부가 빠져 있어요."
+      +(sbIsAdmin?" 잘못 저장되지 않도록 자동 저장은 멈췄습니다.":"")
+      +' <button class="btn sm" id="sbRetry">다시 연결</button>';
   }else if(sbStatus==="error"&&isOwner){
     html="<b>⚠ Supabase 동기화에 실패했습니다.</b> 편집 내용은 아직 서버에 저장되지 않았을 수 있습니다. "
       +'게시판관리에서 <b>지금 동기화</b>를 다시 눌러주세요. <button class="btn sm" id="sbNoticeMgr">게시판관리 열기</button>';
+  }else if(sbStatus==="offline"){
+    var kind2=sbLastErrorKind||"unknown";
+    html="<b>⚠ 게시판을 다시 불러오지 못했습니다</b> ("+sbErrorKindLabel(kind2)+"). "
+      +sbErrorAdvice(kind2)+" 마지막으로 불러온 데이터를 보여줍니다."
+      +' <button class="btn sm" id="sbRetry">다시 연결</button>';
   }
   el.innerHTML=html;
   el.hidden=!html;
   var r=$("sbRetry");if(r)r.onclick=function(){initSupabase(true)};
   var m=$("sbNoticeMgr");if(m)m.onclick=function(){openManager("r2")};
+  var l=$("sbLogin");if(l)l.onclick=function(){openOwnerGate()};
+  updateNavState();
 }
 function sbAccountHtml(){
   var email=currentUser?currentUser.email:"(로그인 안 됨)";
@@ -9782,6 +9939,11 @@ function sbDeleteMissing(table,known,currentIds){
 }
 var sbLastFailures=[];
 function pushAll(force,silent){
+  if(typeof sbAnonMode!=="undefined"&&(sbAnonMode||sbPartialLoad||sbProvisionalPublic)){
+    sbLastFailures=[{table:"연결",name:"",message:"게시판을 완전히 불러오지 못해 저장을 멈췄습니다. 다시 연결한 뒤 저장해주세요"}];
+    if(!silent)toast(sbLastFailures[0].message);
+    return Promise.resolve(false);
+  }
   if(!sbClient||!isOwner||!sbSeeded){sbLastFailures=[{table:"연결",name:"",message:"Supabase에 연결되지 않았거나 초기 데이터가 아직 업로드되지 않았습니다"}];return Promise.resolve(false)}
   if(sbPushing){sbPushPending=true;return Promise.resolve(false)}
   var payload=buildPayload();
@@ -9855,6 +10017,7 @@ function pushAll(force,silent){
 }
 function scheduleSync(){
   if(sbApplying||!sbSeeded||!isOwner||!sbClient)return;
+  if(typeof sbAnonMode!=="undefined"&&(sbAnonMode||sbPartialLoad||sbProvisionalPublic))return;
   clearTimeout(sbTimer);
   sbTimer=setTimeout(function(){pushAll(false)},900);
 }
@@ -10222,57 +10385,86 @@ function staleAllowedRows(g,b,ph,bn,st){
   (bn||[]).forEach(function(r){check("banners",r,bannerItems[r.id]&&bannerItems[r.id].vis)});
   return out;
 }
-function loadRemote(attempt){
-  attempt=attempt||0;
-  if(!sbClient){sbStatus="offline";updateSbNotice();render();return Promise.resolve(false)}
+function loadRemote(attempt,opts){
+  attempt=attempt||0;opts=opts||{};
+  var client=opts.client||sbClient;
+  var anonymous=!!opts.anonymous;
+  var provisional=!!opts.provisional;
+  if(!opts.seq)opts.seq=++sbLoadSeq;
+  if(!client){
+    if(!sbEverLoaded){
+      sbStatus="offline";sbLastErrorKind="network";
+      sbLastErrorMessage="Supabase 클라이언트를 만들지 못했습니다";
+      updateSbNotice();render();
+    }
+    return Promise.resolve(false);
+  }
   function sel(table,order,apply){
     /* PostgREST 기본 1,000건 제한을 넘기 위해 1,000건씩 나눠 읽습니다.
        entries 전체는 여기서 읽지 않습니다(아래 참조). */
     var all=[],from=0;
     function page(){
-      var q=sbClient.from(table).select("*");
+      var q=client.from(table).select("*");
       if(apply)q=apply(q);
       if(order)q=q.order("sort_order",{ascending:true}).order("id",{ascending:true});
       else if(table==="site_settings")q=q.order("key",{ascending:true});
-      return q.range(from,from+999).then(function(res){
-        if(res.error)throw new Error(table+": "+(res.error.message||res.error.code||"읽기 실패"));
-        var rows=res.data||[];
-        all=all.concat(rows);
-        if(rows.length<1000)return all;
-        from+=1000;
-        return page();
-      });
+      return sbWithTimeout(q.range(from,from+999),SB_QUERY_TIMEOUT_MS,table+" 조회")
+        .then(function(res){
+          if(res.error)throw sbMakeError(table,res.error);
+          var rows=res.data||[];
+          all=all.concat(rows);
+          if(rows.length<1000)return all;
+          from+=1000;
+          return page();
+        });
     }
     return page();
+  }
+  /* 글 목록·사진·배너·설정은 실패해도 게시판 자체는 보여줍니다.
+     대신 부분 로드로 표시해 자동 저장이 부분 데이터로 덮어쓰지 않게 합니다. */
+  function optionalSel(table,order,apply){
+    return sel(table,order,apply).then(
+      function(rows){return {rows:rows,error:null}},
+      function(err){return {rows:[],error:err}});
   }
   function isImportedBoardRow(r){
     var c=sbConfig(r);
     return !!c.imported||String(r.category||"").indexOf("game:")===0||String(r.id).indexOf("uwo-")===0;
   }
-  /* 1) 게임·게시판·사진·배너·설정만 먼저 읽습니다.
-     가져온 게시판(공개 20,951건·비공개 20,951건)의 항목은 여기서 읽지 않고,
+  /* 게임·게시판만 핵심 조회입니다. 가져온 게시판의 항목은 여기서 읽지 않고
      게시판별 개수(count)만 받아 목록을 열 때 50건씩 가져옵니다. */
-  return Promise.all([sel("games",1),sel("boards",1),sel("photos",0),sel("banners",1),sel("site_settings",0)])
+  return Promise.all([sel("games",1),sel("boards",1),optionalSel("photos",0),optionalSel("banners",1),optionalSel("site_settings",0)])
     .then(function(all){
-      var g=all[0],b=all[1],p=all[2],bn=all[3],st=all[4];
+      var g=all[0],b=all[1],p=all[2].rows,bn=all[3].rows,st=all[4].rows;
+      var partialErrors=[all[2].error,all[3].error,all[4].error].filter(Boolean);
       var importedIds=b.filter(isImportedBoardRow).map(function(r){return r.id});
       var plainIds=b.filter(function(r){return !isImportedBoardRow(r)}).map(function(r){return r.id});
       var entriesJob=plainIds.length
-        ?sel("entries",1,function(q){return q.in("board_id",plainIds)})
-        :Promise.resolve([]);
+        ?optionalSel("entries",1,function(q){return q.in("board_id",plainIds)})
+        :Promise.resolve({rows:[],error:null});
       var countsJob=Promise.all(importedIds.map(function(id){
-        return sbClient.from("entries").select("id",{count:"exact",head:true})
-          .eq("board_id",id)
+        return sbWithTimeout(
+          client.from("entries").select("id",{count:"exact",head:true}).eq("board_id",id),
+          SB_QUERY_TIMEOUT_MS,"entries 개수 조회")
           .then(function(res){
-            if(res.error)throw new Error("entries 개수: "+(res.error.message||res.error.code||"읽기 실패"));
+            /* 개수 조회 하나가 실패해도 게시판 목록 전체를 막지 않습니다 */
+            if(res.error)return {id:id,count:0,error:sbMakeError("entries 개수",res.error)};
             return {id:id,count:res.count||0};
-          });
+          },function(err){return {id:id,count:0,error:err}});
       }));
       return Promise.all([entriesJob,countsJob]).then(function(ec){
-        return {g:g,b:b,e:ec[0],p:p,bn:bn,st:st,counts:ec[1],importedIds:importedIds};
+        if(ec[0].error)partialErrors.push(ec[0].error);
+        ec[1].forEach(function(c){if(c.error)partialErrors.push(c.error)});
+        return {g:g,b:b,e:ec[0].rows,p:p,bn:bn,st:st,counts:ec[1],
+          importedIds:importedIds,partialErrors:partialErrors};
       });
     })
     .then(function(r){
+      /* 오래된 로드(예: 늦게 끝난 전체공개 먼저 표시)가 이미 적용된
+         최신 전체 데이터를 덮지 않게 합니다 */
+      if(opts.seq<sbAppliedSeq)return true;
+      if((anonymous||provisional)&&sbHasFullData)return true;
+      sbAppliedSeq=opts.seq;
       var staleAllowed=staleAllowedRows(r.g,r.b,r.p,r.bn,r.st);
       var countsByBoard={};
       r.counts.forEach(function(c){countsByBoard[c.id]=c.count});
@@ -10294,8 +10486,19 @@ function loadRemote(attempt){
             banners:r.bn.map(function(x){return x.id})};
           sbLastPayload=JSON.stringify(buildPayload());
         }
-        sbRetryAttempt=0;
-        isOwner=sbIsAdmin;
+        sbRetryAttempt=0;sbRetryNote="";
+        sbLastErrorKind="";sbLastErrorMessage="";
+        sbPartialLoad=!!r.partialErrors.length;
+        if(provisional){
+          /* 전체공개 먼저 표시: 로그인 확인이 끝나면 전체 데이터로 교체됩니다 */
+          sbProvisionalPublic=true;sbAnonMode=false;isOwner=false;
+        }else if(anonymous){
+          sbAnonMode=true;sbProvisionalPublic=false;isOwner=false;
+        }else{
+          sbAnonMode=false;sbProvisionalPublic=false;sbHasFullData=true;
+          if(currentUser)sbSessionExpired=false;
+          isOwner=sbIsAdmin;
+        }
         updateOwnerUI();
       }finally{sbApplying=false}
       updateSbNotice();
@@ -10314,50 +10517,304 @@ function loadRemote(attempt){
       return true;
     })
     .catch(function(err){
-      /* 첫 로드가 일시적으로 실패하면 오류를 바로 띄우지 않고
-         잠깐 기다렸다 자동으로 다시 시도합니다(최대 3회).
-         그 사이에는 '불러오는 중'으로 두고, 성공하면 메뉴가 그대로 나타납니다. */
-      if(!sbEverLoaded&&attempt<SB_FIRST_LOAD_RETRIES){
-        sbRetryAttempt=attempt+1;
-        sbStatus="loading";updateSbNotice();
-        if(window.console)console.warn("Supabase first load failed, retrying",attempt+1,err);
-        return new Promise(function(resolve){setTimeout(resolve,sbRetryDelay(attempt))})
-          .then(function(){return loadRemote(attempt+1)});
+      if(opts.seq<sbAppliedSeq)return false; /* 오래된 로드의 실패는 무시 */
+      var kind=sbClassifyError(err);
+      sbLastErrorKind=kind;
+      sbLastErrorMessage=String((err&&err.message)||err||"");
+      if(provisional){
+        /* 전체공개 먼저 표시가 실패해도 로그인 경로가 이어서 시도합니다.
+           그 사이에는 기본 메뉴와 불러오는 중 배너를 유지합니다. */
+        if(attempt<SB_FIRST_LOAD_RETRIES&&!sbEverLoaded){
+          sbRetryAttempt=attempt+1;
+          sbRetryNote="전체공개 게시판을 다시 불러오고 있어요.";
+          sbStatus="loading";updateSbNotice();
+          return new Promise(function(resolve){setTimeout(resolve,sbRetryDelay(attempt))})
+            .then(function(){return loadRemote(attempt+1,opts)});
+        }
+        sbRetryAttempt=0;sbRetryNote="";
+        if(!sbEverLoaded&&!sbAuthPending){
+          sbStatus="offline";sbSeeded=false;isOwner=false;
+          sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
+        }
+        updateSbNotice();
+        return false;
       }
-      sbRetryAttempt=0;
+      if(anonymous){
+        /* 익명 조회까지 실패해도 이미 보여준 게시판은 유지합니다 */
+        sbRetryAttempt=0;sbRetryNote="";
+        if(sbEverLoaded){
+          sbStatus="online";sbAnonMode=true;sbProvisionalPublic=false;isOwner=false;
+          sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
+        }else{
+          sbStatus="offline";sbSeeded=false;isOwner=false;sbAnonMode=false;
+          sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
+        }
+        updateSbNotice();
+        return false;
+      }
+      if(attempt<SB_FIRST_LOAD_RETRIES){
+        /* 간격을 늘려가며 최소 5회 자동 재시도합니다. 이미 전체공개
+           게시판을 보여주고 있으면 화면을 비우지 않고 배너로만 알립니다.
+           첫 실패에서는 낡은 토큰일 수 있어 세션을 새로고침한 뒤 다시
+           조회하고, 세션이 만료됐으면 정리해 전체공개부터 불러옵니다. */
+        sbRetryAttempt=attempt+1;
+        if(!sbEverLoaded)sbStatus="loading";
+        var needRefresh=!!currentUser
+          &&((opts.refreshCount||0)<1||(kind==="session"&&(opts.refreshCount||0)<2));
+        sbRetryNote=needRefresh?"로그인 세션을 새로고침하고 있어요."
+          :kind==="network"?"연결이 불안정해 잠시 기다렸다 다시 시도합니다."
+          :kind==="session"?"세션을 확인한 뒤 다시 시도합니다."
+          :kind==="permission"?"권한을 확인한 뒤 다시 시도합니다."
+          :"잠시 기다렸다 다시 시도합니다.";
+        updateSbNotice();
+        var prep=needRefresh
+          ?sbRefreshSession().then(function(res){
+              opts.refreshCount=(opts.refreshCount||0)+1;
+              if(res.session)return refreshAuth(res.session,false);
+              if(res.cleared)
+                sbRetryNote="로그인 세션이 만료되어 전체공개 게시판부터 다시 불러옵니다.";
+              return false;
+            })
+          :Promise.resolve(false);
+        return prep.then(function(){
+            updateSbNotice();
+            return new Promise(function(resolve){setTimeout(resolve,sbRetryDelay(attempt))});
+          }).then(function(){return loadRemote(attempt+1,opts)});
+      }
+      sbRetryAttempt=0;sbRetryNote="";
+      if(sbEverLoaded){
+        /* 로그인 권한 조회만 실패한 경우: 보여준 전체공개 게시판과
+           기본 메뉴를 유지하고, 로그인 경로만 따로 재시도합니다 */
+        sbStatus="online";
+        sbAnonMode=!!(currentUser||sbHadSession||sbSessionExpired);
+        sbProvisionalPublic=false;isOwner=false;
+        sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
+        updateSbNotice();
+        if(currentUser)sbScheduleAuthRetry(opts.bgCount||0);
+        return false;
+      }
+      /* 아무것도 못 보여준 경우에만 익명 조회로 전체공개를 시도합니다.
+         세션을 정리한 뒤(currentUser 없음)에도 마찬가지입니다. */
+      if((currentUser||sbHadSession||sbSessionExpired)&&sbEnsureAnonClient()){
+        sbRetryNote="전체공개 게시판만 익명으로 불러오고 있어요.";
+        sbStatus="loading";updateSbNotice();
+        return loadRemote(0,{client:sbAnonClient,anonymous:true});
+      }
       sbStatus="offline";sbSeeded=false;isOwner=false;
-      sbApplying=true;
-      try{updateOwnerUI()}finally{sbApplying=false}
+      sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
       updateSbNotice();
-      if(window.console)console.warn("Supabase load failed",err);
       return false;
     });
 }
 /* ----- Auth ----- */
-function refreshAuth(session){
+/* 만료된 세션을 이 기기에서만 정리합니다(다른 기기 로그인은 유지).
+   정리 뒤에는 익명으로 전체공개 게시판을 불러올 수 있습니다.
+   정리가 응답 없이 멈춰도 로딩이 붙잡히지 않게 시간 초과를 둡니다. */
+function sbClearStaleSession(){
+  currentUser=null;sbUserId="";sbIsAdmin=false;isOwner=false;
+  sbSessionExpired=true;
+  if(!sbClient){updateNavState();return Promise.resolve()}
+  sbClearingSession=true;
+  return sbWithTimeout(sbClient.auth.signOut({scope:"local"}),4000,"세션 정리")
+    .then(function(){},function(){})
+    .then(function(){sbClearingSession=false;updateNavState()});
+}
+/* 세션 새로고침. 성공하면 새 세션, 만료·무효면 정리 후 cleared,
+   네트워크 문제·시간 초과면 세션을 건드리지 않고 error를 돌려줍니다. */
+function sbRefreshSession(){
+  if(!sbClient||!currentUser)
+    return Promise.resolve({session:null,cleared:false,error:null});
+  return sbWithTimeout(sbClient.auth.refreshSession(),SB_AUTH_TIMEOUT_MS,"세션 새로고침")
+    .then(function(res){
+      if(res.error)throw res.error;
+      var session=res.data&&res.data.session;
+      if(session)return {session:session,cleared:false,error:null};
+      throw new Error("Auth session missing");
+    }).catch(function(err){
+      if(sbClassifyError(err)==="session")
+        return sbClearStaleSession().then(function(){
+          return {session:null,cleared:true,error:err};
+        });
+      return {session:null,cleared:false,error:err};
+    });
+}
+/* 프로필(관리자 여부) 조회. 실패해도 게시판 로딩을 막지 않고,
+   실패한 프로필 조회만 따로 재시도합니다. */
+function refreshAuth(session,allowRetry){
   var user=session&&session.user;
   currentUser=user?{id:user.id,email:user.email||""}:null;
   sbUserId=user?user.id:"";
   sbIsAdmin=false;sbProfileError="";
-  if(!user){isOwner=false;return Promise.resolve(false)}
-  return sbClient.from("profiles").select("id,email,is_admin").eq("id",user.id).maybeSingle()
+  if(!user){isOwner=false;updateNavState();return Promise.resolve(false)}
+  function tryProfile(n){
+    return sbWithTimeout(
+      sbClient.from("profiles").select("id,email,is_admin").eq("id",user.id).maybeSingle(),
+      SB_AUTH_TIMEOUT_MS,"프로필 조회")
+      .then(function(res){
+        if(res.error)throw res.error;
+        sbIsAdmin=!!(res.data&&res.data.is_admin);
+        sbProfileError="";sbProfileRetryCount=0;
+        /* 전체 데이터를 불러온 뒤에만 관리자 편집을 엽니다 */
+        isOwner=sbIsAdmin&&sbHasFullData&&!sbAnonMode&&!sbProvisionalPublic;
+        updateNavState();
+        return sbIsAdmin;
+      })
+      .catch(function(err){
+        var kind=sbClassifyError(err);
+        if(kind==="session"&&allowRetry!==false){
+          /* 낡은 토큰이면 세션을 새로고침해 권한을 다시 확인합니다 */
+          return sbRefreshSession().then(function(r){
+            if(r.session)return refreshAuth(r.session,false);
+            isOwner=false;updateNavState();return false;
+          });
+        }
+        if(n<2){
+          return new Promise(function(resolve){
+            setTimeout(resolve,SB_PROFILE_TRY_DELAY*(n+1))})
+            .then(function(){return tryProfile(n+1)});
+        }
+        sbProfileError=String((err&&err.message)||err||"");
+        sbIsAdmin=false;isOwner=false;updateNavState();
+        sbScheduleProfileRetry();
+        return false;
+      });
+  }
+  return tryProfile(0);
+}
+/* 프로필 조회만 따로 재시도합니다. 관리자로 확인되면 전체 데이터를
+   다시 불러와 게시판관리·비공개 게시판을 엽니다. */
+function sbScheduleProfileRetry(){
+  if(!currentUser||sbProfileRetryCount>=SB_PROFILE_RETRY_DELAYS.length)return;
+  clearTimeout(sbProfileRetryTimer);
+  var delay=SB_PROFILE_RETRY_DELAYS[sbProfileRetryCount++];
+  sbProfileRetryTimer=setTimeout(function(){
+    if(!currentUser||!sbClient)return;
+    sbWithTimeout(sbClient.auth.getSession(),SB_AUTH_TIMEOUT_MS,"세션 확인")
+      .then(function(res){
+        var session=res.data&&res.data.session;
+        if(!session)return false;
+        return refreshAuth(session,false);
+      })
+      .then(function(){
+        if(sbIsAdmin&&!isOwner)return loadRemote();
+        updateSbNotice();
+        return false;
+      })
+      .catch(function(){sbScheduleProfileRetry()});
+  },delay);
+}
+/* 로그인 경로(세션·프로필·권한 게시판)만 따로 재시도합니다.
+   이미 보여준 전체공개 게시판은 그대로 둡니다. */
+function sbScheduleAuthRetry(bgCount){
+  if(bgCount>=SB_AUTH_RETRY_DELAYS.length)return;
+  clearTimeout(sbAuthRetryTimer);
+  sbAuthRetryTimer=setTimeout(function(){
+    sbAuthRetryCount=bgCount+1;
+    sbRunAuthTrack(true);
+  },SB_AUTH_RETRY_DELAYS[bgCount]);
+}
+function sbFinalizeProvisionalAsVisitor(){
+  /* 로그인 세션이 없으면 먼저 보여준 전체공개가 최종 화면입니다 */
+  if(sbProvisionalPublic){
+    sbProvisionalPublic=false;sbAnonMode=false;sbHasFullData=true;
+    updateOwnerUI();
+  }
+  updateSbNotice();
+}
+/* 세션·프로필 확인과 권한 게시판 로딩. 전체공개 먼저 표시와 병렬로
+   진행되며, 여기서 어느 조회가 실패해도 전체공개 게시판은 유지됩니다. */
+function sbRunAuthTrack(isRetry){
+  if(!sbClient)return Promise.resolve(false);
+  sbAuthPending=true;updateSbNotice();
+  return sbWithTimeout(sbClient.auth.getSession(),SB_AUTH_TIMEOUT_MS,"세션 확인")
     .then(function(res){
-      if(res.error){sbProfileError=res.error.message||"";sbIsAdmin=false}
-      else sbIsAdmin=!!(res.data&&res.data.is_admin);
-      isOwner=sbIsAdmin&&sbStatus!=="offline";
-      return sbIsAdmin;
+      if(res.error)throw res.error;
+      var session=res.data&&res.data.session;
+      if(!session){
+        sbAuthPending=false;
+        currentUser=null;sbUserId="";sbIsAdmin=false;isOwner=false;
+        if(sbSessionExpired&&sbEverLoaded){
+          sbProvisionalPublic=false;sbAnonMode=true;updateOwnerUI();
+        }else if(sbEverLoaded){
+          sbFinalizeProvisionalAsVisitor();
+        }else{
+          /* 전체공개 먼저 표시까지 실패한 경우: 메인 클라이언트로 재시도 */
+          return loadRemote().then(function(){updateSbNotice();return false});
+        }
+        updateSbNotice();
+        return false;
+      }
+      sbHadSession=true;
+      currentUser={id:session.user.id,email:session.user.email||""};
+      sbUserId=session.user.id;
+      updateNavState();
+      /* 토큰이 만료됐거나 곧 만료되면 조회 전에 먼저 새로고침합니다 */
+      var authJob;
+      if(session.expires_at&&session.expires_at*1000<Date.now()+60000){
+        sbRetryNote="로그인 세션을 새로고침하고 있어요.";
+        updateSbNotice();
+        authJob=sbRefreshSession().then(function(r){
+          if(r.session)return refreshAuth(r.session,false);
+          if(r.cleared)return null;
+          return refreshAuth(session,false);
+        });
+      }else{
+        authJob=refreshAuth(session);
+      }
+      return authJob.then(function(){
+        if(!currentUser){
+          /* 세션이 만료돼 정리된 경우: 전체공개 화면을 유지하고 재로그인 안내 */
+          sbAuthPending=false;
+          if(sbEverLoaded){
+            sbProvisionalPublic=false;sbAnonMode=true;updateOwnerUI();
+          }else{
+            return loadRemote().then(function(){updateSbNotice();return false});
+          }
+          updateSbNotice();
+          return false;
+        }
+        /* 프로필 조회가 실패했어도 권한 게시판 로딩은 진행합니다.
+           프로필은 따로 재시도해 관리자 여부를 뒤늦게 반영합니다. */
+        return loadRemote(0,{background:!!isRetry,bgCount:sbAuthRetryCount})
+          .then(function(ok){
+            sbAuthPending=false;
+            if(ok)sbAuthRetryCount=0;
+            updateSbNotice();
+            return ok;
+          });
+      });
     })
-    .catch(function(){sbIsAdmin=false;isOwner=false;return false});
+    .catch(function(err){
+      /* 세션 확인 자체가 실패해도 전체공개 게시판과 기본 메뉴는 유지하고,
+         로그인 경로만 따로 재시도합니다 */
+      sbAuthPending=false;
+      sbLastErrorKind=sbClassifyError(err);
+      sbLastErrorMessage=String((err&&err.message)||err||"");
+      if(sbEverLoaded){
+        sbProvisionalPublic=false;
+        sbAnonMode=!!(currentUser||sbHadSession);
+        updateOwnerUI();
+        sbScheduleAuthRetry(sbAuthRetryCount);
+      }else if(sbEnsureAnonClient()){
+        return loadRemote(0,{client:sbAnonClient,anonymous:true});
+      }else{
+        sbStatus="offline";isOwner=false;updateOwnerUI();
+      }
+      updateSbNotice();
+      return false;
+    });
 }
 function initSupabase(retry,attempt){
   attempt=attempt||0;
   if(sbInitStarted&&!retry)return;
   if(!window.supabase||!window.supabase.createClient){
     /* 라이브러리(CDN) 로드 자체가 일시적으로 실패한 경우도
-       첫 로드 재시도에 포함해, 오류를 바로 띄우지 않습니다. */
-    if(!sbEverLoaded&&attempt<SB_FIRST_LOAD_RETRIES){
+       자동 재시도에 포함해, 오류를 바로 띄우지 않습니다. */
+    if(attempt<SB_FIRST_LOAD_RETRIES){
       sbRetryAttempt=attempt+1;
-      sbStatus="loading";updateSbNotice();
+      sbRetryNote="연결 도구를 다시 불러오고 있어요.";
+      if(!sbEverLoaded)sbStatus="loading";
+      updateSbNotice();
       setTimeout(function(){
         var sc=document.createElement("script");
         sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js";
@@ -10367,8 +10824,11 @@ function initSupabase(retry,attempt){
       },sbRetryDelay(attempt));
       return;
     }
-    sbRetryAttempt=0;
-    sbStatus="offline";isOwner=false;updateSbNotice();
+    sbRetryAttempt=0;sbRetryNote="";
+    sbLastErrorKind="network";
+    sbLastErrorMessage="Supabase 연결 도구를 불러오지 못했습니다";
+    if(!sbEverLoaded){sbStatus="offline";isOwner=false}
+    updateSbNotice();
     sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
     return;
   }
@@ -10378,32 +10838,40 @@ function initSupabase(retry,attempt){
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
     });
     sbClient.auth.onAuthStateChange(function(event,session){
-      var uid=session&&session.user?session.user.id:"";
-      if(event==="SIGNED_OUT"){
-        currentUser=null;sbUserId="";sbIsAdmin=false;isOwner=false;
-        loadRemote();
-      }else if(event==="SIGNED_IN"&&uid&&uid!==sbUserId){
-        refreshAuth(session).then(loadRemote);
-      }
+      /* 콜백 안에서 바로 Supabase를 호출하면 인증 잠금과 겹쳐 멈출 수 있어
+         한 박자 늦춰 실행합니다 */
+      setTimeout(function(){
+        var uid=session&&session.user?session.user.id:"";
+        if(event==="SIGNED_OUT"){
+          if(sbClearingSession)return; /* 만료 세션 정리는 재시도 흐름이 이어받습니다 */
+          currentUser=null;sbUserId="";sbIsAdmin=false;isOwner=false;
+          sbAnonMode=false;sbSessionExpired=false;sbProvisionalPublic=false;
+          sbHasFullData=false;sbHadSession=false;sbAuthPending=false;
+          clearTimeout(sbAuthRetryTimer);clearTimeout(sbProfileRetryTimer);
+          loadRemote();
+        }else if(event==="SIGNED_IN"&&uid&&uid!==sbUserId){
+          sbSessionExpired=false;sbHadSession=true;sbAuthRetryCount=0;
+          sbAuthPending=true;updateSbNotice();
+          refreshAuth(session)
+            .then(function(){return loadRemote()})
+            .then(function(){sbAuthPending=false;updateSbNotice()});
+        }else if(event==="TOKEN_REFRESHED"&&uid){
+          currentUser={id:uid,email:session.user.email||""};
+          sbUserId=uid;sbSessionExpired=false;
+          updateNavState();
+        }
+      },0);
     });
   }
-  sbStatus="loading";updateSbNotice();
-  sbClient.auth.getSession()
-    .then(function(res){return refreshAuth(res.data&&res.data.session)})
-    .then(function(){return loadRemote()})
-    .catch(function(err){
-      /* 세션 확인 단계의 일시적 실패도 첫 로드 재시도에 포함합니다 */
-      if(!sbEverLoaded&&attempt<SB_FIRST_LOAD_RETRIES){
-        sbRetryAttempt=attempt+1;
-        sbStatus="loading";updateSbNotice();
-        if(window.console)console.warn("Supabase session load failed, retrying",attempt+1,err);
-        setTimeout(function(){initSupabase(true,attempt+1)},sbRetryDelay(attempt));
-        return;
-      }
-      sbRetryAttempt=0;
-      sbStatus="offline";isOwner=false;updateSbNotice();
-      sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
-    });
+  sbAuthRetryCount=0;
+  if(!sbEverLoaded){sbStatus="loading";sbRetryAttempt=0;sbRetryNote=""}
+  updateSbNotice();
+  /* 1) 전체공개 게시판을 익명으로 먼저 보여줍니다(로그인 상태와 무관).
+        이미 전체 데이터를 보여주고 있으면 덮지 않습니다.
+     2) 세션·프로필·권한 게시판은 따로 확인해 이어서 교체합니다. */
+  if(!sbHasFullData&&sbEnsureAnonClient())
+    loadRemote(0,{client:sbAnonClient,anonymous:true,provisional:true});
+  sbRunAuthTrack(false);
 }
 function uploadImage(file,folder){
   if(!sbClient||!isOwner)return Promise.reject(new Error("관리자 로그인 후 업로드할 수 있습니다"));
@@ -10420,10 +10888,8 @@ function requireOwner(after){
   return false;
 }
 function updateOwnerUI(){
-  document.body.classList.toggle("owner",isOwner);
-  updateSbNotice();
-  $("mgrNav").textContent=isOwner?"게시판관리"
-    :(currentUser?(uploadableTravelBoards().length?"📷 사진 등록 가능":"✎ 글 등록 가능"):"🔒 로그인");
+  updateSbNotice(); /* 배너와 함께 메뉴·로그인 상태 표시도 맞춥니다 */
+  updateNavState();
   render();
 }
 function unlockOwner(){
@@ -10435,10 +10901,13 @@ function lockOwner(){
   pendingOwnerAction=null;
   var done=function(){
     currentUser=null;sbUserId="";sbIsAdmin=false;isOwner=false;
+    sbAnonMode=false;sbSessionExpired=false;sbProvisionalPublic=false;
+    sbHasFullData=false;sbHadSession=false;sbAuthPending=false;
+    clearTimeout(sbAuthRetryTimer);clearTimeout(sbProfileRetryTimer);
     closeModal();
     loadRemote().then(function(){toast("로그아웃했어요")});
   };
-  if(sbClient)sbClient.auth.signOut().then(done).catch(done);
+  if(sbClient)sbWithTimeout(sbClient.auth.signOut(),4000,"로그아웃").then(done).catch(done);
   else done();
 }
 $("ownerLock").onclick=lockOwner;
@@ -10446,10 +10915,24 @@ function openOwnerGate(after){
   pendingOwnerAction=after||pendingOwnerAction||null;
   if(sbStatus==="offline"){
     openModal('<div class="mhead"><h3>🔒 로그인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
-      +'<p style="color:var(--muted);font-size:13.5px;margin:0">지금은 로그인할 수 없어요. 인터넷 연결을 확인한 뒤 다시 시도해주세요.</p>'
+      +'<p style="color:var(--muted);font-size:13.5px;margin:0">지금은 게시판을 불러오지 못해 로그인 상태를 확인할 수 없어요. ('+sbErrorKindLabel(sbLastErrorKind||"unknown")+') '+sbErrorAdvice(sbLastErrorKind||"unknown")+'</p>'
       +'<div class="mfoot"><button class="btn brass" id="gateRetry">다시 연결</button><button class="btn" data-act="close">닫기</button></div>');
     bindModalActs("");
     $("gateRetry").onclick=function(){closeModal();initSupabase(true)};
+    return;
+  }
+  if(currentUser&&sbIsAdmin&&!isOwner){
+    /* 관리자 계정으로 로그인돼 있지만 세션·권한 문제로 전체공개만
+       익명 조회 중이라 관리 기능을 잠시 멈춘 상태입니다 */
+    openModal('<div class="mhead"><h3>게시판관리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+      +'<div class="vis-note" style="margin-top:0"><b>로그인 계정:</b> '+esc(currentUser.email)+' (관리자)</div>'
+      +'<p style="color:var(--muted);font-size:13.5px">지금은 로그인 권한으로 게시판을 완전히 불러오지 못해 전체공개 게시판만 보여주고 있어요. 부분 데이터로 잘못 저장되지 않도록 게시판관리와 편집은 잠시 멈췄습니다. 다시 연결하면 권한자공개·비공개 게시판과 관리 기능이 돌아옵니다.</p>'
+      +'<div class="mfoot"><button class="btn brass" id="gateRetry">다시 연결</button>'
+      +'<button class="btn danger" id="gateLogout">로그아웃</button>'
+      +'<button class="btn" data-act="close">닫기</button></div>');
+    bindModalActs("");
+    $("gateRetry").onclick=function(){closeModal();initSupabase(true)};
+    $("gateLogout").onclick=lockOwner;
     return;
   }
   if(currentUser&&!sbIsAdmin){
@@ -10470,7 +10953,7 @@ function openOwnerGate(after){
     if(canUp.length)$("gatePhotos").onclick=function(){closeModal();showView("travel");renderPhotos()};
     $("gateLogout").onclick=lockOwner;
     $("gateRecheck").onclick=function(){
-      sbClient.auth.getSession()
+      sbWithTimeout(sbClient.auth.getSession(),SB_AUTH_TIMEOUT_MS,"세션 확인")
         .then(function(res){return refreshAuth(res.data&&res.data.session)})
         .then(function(){return loadRemote()})
         .then(function(){
@@ -10493,6 +10976,7 @@ function openOwnerGate(after){
   bindModalActs("");
   function gateError(msg){var er=$("gateErr");er.textContent=msg;er.style.display="block"}
   function afterAuth(session){
+    sbSessionExpired=false;
     return refreshAuth(session).then(function(){return loadRemote()}).then(function(){
       if(isOwner||pendingOwnerAction){toast("로그인했어요");unlockOwner()}
       else openOwnerGate();
