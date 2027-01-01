@@ -1123,7 +1123,7 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
           <li><b>다시 불러오기</b> — <code>JSON 가져오기</code>로 백업 파일을 불러오면 그 내용이 Supabase에도 동기화됩니다.</li>
           <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후) ④ <code>데이터 가져오기·내보내기</code>에서 가져오기 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있습니다. 이미 있는 항목은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다.</li>
           <li><b>조이 자료 백업(예정)</b> — 대항해시대 조이 자료를 백업해 넣을 자리가 준비돼 있습니다. <code>조이 백업 양식 받기</code>로 게시판별 필드 양식을 내려받고, 백업 JSON이 준비되면 <code>조이 백업 가져오기</code>로 퀘스트·발견물·장비품 등에 한 번에 넣을 수 있습니다. 실제 자료 가져오기는 따로 요청할 때 진행합니다.</li>
-          <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, 처음에는 전체공개 게시판을 로그인 세션과 분리된 익명 연결로 먼저 보여주고, 로그인 세션·프로필·권한 확인은 따로 진행합니다. 세션이 무효면 이 기기 세션을 정리하고 다시 로그인을 안내합니다. 로그인 권한으로 불러오기에 실패하면 세션을 새로고침해 간격을 늘려가며 최대 5회까지 자동으로 다시 시도하고, 실패한 조회는 따로 재시도합니다. 예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류(연결·세션 만료·권한)와 다시 연결 버튼을 표시합니다.</li>
+          <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, 처음에는 전체공개 게시판을 로그인 세션과 분리된 익명 연결로 먼저 보여주고, 로그인 세션·프로필·권한 확인은 따로 진행합니다. 세션이 무효면 이 기기 세션을 정리하고 다시 로그인을 안내합니다. 로그인 권한으로 불러오기에 실패하면 세션을 새로고침해 간격을 늘려가며 최대 5회까지 자동으로 다시 시도하고, 실패한 조회는 따로 재시도합니다. 글 목록·사진은 필요한 만큼 나눠 불러오고, 일부 조회만 실패하면 어느 조회가 실패했는지 배너에 표시하며 자동 저장을 멈췄다가 복구되면 다시 켭니다. 예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류(연결·세션 만료·권한)와 다시 연결 버튼을 표시합니다.</li>
         </ol>
       </div>
       <div class="box">
@@ -9089,6 +9089,20 @@ var sbAnonMode=false; /* 세션 문제로 전체공개만 익명 조회 중 */
 var sbAnonClient=null; /* 익명 조회 전용 클라이언트(세션 저장 안 함) */
 var sbSessionExpired=false; /* 만료된 세션을 정리한 상태(재로그인 안내) */
 var sbPartialLoad=false; /* 사진·배너·설정 일부를 못 불러온 상태(자동 저장 중단) */
+/* partial-load-fix-2027-01-01: 어느 조회가 실패했는지 배너에 구체적으로
+   표시하고, 대용량 조회는 나눠 불러오며, 복구되면 자동 저장을 다시 켭니다. */
+var sbPartialErrors=[]; /* [{label,message}] 실패한 조회 목록 */
+var sbCountErrors=[]; /* 항목 개수 조회 실패(자동 저장을 막지 않음) */
+var sbPartialRetryTimer=null,sbPartialRetryCount=0;
+var sbSyncPendingWhilePartial=false; /* 부분 로드 중 편집이 있었음 */
+function sbPartialErrorHtml(){
+  if(!sbPartialErrors.length)return "";
+  var labels=sbPartialErrors.map(function(e){return e.label}).join(" · ");
+  var detail=sbIsAdmin?sbPartialErrors.map(function(e){
+    return e.label+": "+e.message}).join(" / "):"";
+  return " 실패한 조회: <b>"+esc(labels)+"</b>."
+    +(detail?' <span style="opacity:.75;font-size:12.5px">'+esc(detail)+"</span>":"");
+}
 var sbClearingSession=false; /* 만료 세션 정리 중 SIGNED_OUT 중복 처리 방지 */
 /* 로그인 경로가 게시판 로딩 전체를 막지 않게 분리합니다.
    전체공개 게시판은 익명으로 먼저 보여주고(provisional), 세션·프로필·
@@ -9245,7 +9259,7 @@ function updateSbNotice(){
         ?"로그인 세션이 만료되어 권한자공개·비공개 게시판은 숨겨져 있어요. 다시 로그인하면 볼 수 있습니다."
         :"로그인 권한으로 게시판을 불러오지 못해 권한자공개·비공개 게시판은 숨겨져 있어요. 다시 연결하거나 다시 로그인하면 볼 수 있습니다.")
       +(sbAuthPending?" 다시 연결을 시도하고 있어요.":"")
-      +(sbPartialLoad?" 일부 정보도 불러오지 못했습니다.":"")
+      +(sbPartialLoad?" 일부 정보도 불러오지 못했습니다."+sbPartialErrorHtml():"")
       +' <button class="btn sm" id="sbRetry">다시 연결</button>'
       +(!currentUser?' <button class="btn sm" id="sbLogin">로그인</button>':"");
   }else if(sbStatus==="empty"){
@@ -9255,8 +9269,17 @@ function updateSbNotice(){
         +' <button class="btn sm" id="sbNoticeMgr">게시판관리 열기</button>'
       :"<b>아직 등록된 내용이 없습니다.</b> 다른 메뉴를 둘러보세요.";
   }else if(sbPartialLoad){
-    html="<b>⚠ 일부 정보를 불러오지 못했습니다.</b> 게시판은 볼 수 있지만 글 목록·사진·배너·설정 일부가 빠져 있어요."
-      +(sbIsAdmin?" 잘못 저장되지 않도록 자동 저장은 멈췄습니다.":"")
+    html="<b>⚠ 일부 정보를 불러오지 못했습니다.</b>"+sbPartialErrorHtml()
+      +" 게시판은 볼 수 있지만 해당 정보가 빠져 있어요."
+      +(sbIsAdmin?" 잘못 저장되지 않도록 자동 저장은 멈췄고, 복구되면 자동으로 다시 켜집니다.":"")
+      +" 자동으로 다시 시도하고 있어요."
+      +' <button class="btn sm" id="sbRetry">다시 연결</button>';
+  }else if(sbCountErrors.length){
+    html="<b>⚠ 항목 개수 일부를 불러오지 못했습니다.</b> 실패한 조회: <b>"
+      +esc(sbCountErrors.map(function(e){return e.label}).join(" · "))+"</b>."
+      +" 게시판과 글은 정상이며 자동 저장도 켜져 있어요. 개수는 자동으로 다시 셉니다."
+      +(sbIsAdmin?' <span style="opacity:.75;font-size:12.5px">'
+        +esc(sbCountErrors.map(function(e){return e.message}).join(" / "))+"</span>":"")
       +' <button class="btn sm" id="sbRetry">다시 연결</button>';
   }else if(sbStatus==="error"&&isOwner){
     html="<b>⚠ Supabase 동기화에 실패했습니다.</b> 편집 내용은 아직 서버에 저장되지 않았을 수 있습니다. "
@@ -9968,7 +9991,10 @@ function sbDeleteMissing(table,known,currentIds){
 var sbLastFailures=[];
 function pushAll(force,silent){
   if(typeof sbAnonMode!=="undefined"&&(sbAnonMode||sbPartialLoad||sbProvisionalPublic)){
-    sbLastFailures=[{table:"연결",name:"",message:"게시판을 완전히 불러오지 못해 저장을 멈췄습니다. 다시 연결한 뒤 저장해주세요"}];
+    sbLastFailures=[{table:"연결",name:"",message:"게시판을 완전히 불러오지 못해 저장을 멈췄습니다"
+      +(sbPartialErrors.length?" (실패한 조회: "
+        +sbPartialErrors.map(function(e){return e.label}).join(" · ")+")":"")
+      +". 복구되면 자동 저장이 다시 켜집니다"}];
     if(!silent)toast(sbLastFailures[0].message);
     return Promise.resolve(false);
   }
@@ -10045,7 +10071,11 @@ function pushAll(force,silent){
 }
 function scheduleSync(){
   if(sbApplying||!sbSeeded||!isOwner||!sbClient)return;
-  if(typeof sbAnonMode!=="undefined"&&(sbAnonMode||sbPartialLoad||sbProvisionalPublic))return;
+  if(typeof sbAnonMode!=="undefined"&&(sbAnonMode||sbPartialLoad||sbProvisionalPublic)){
+    /* 부분 로드 중 편집은 복구되는 즉시 자동 저장되게 표시해 둡니다 */
+    if(sbPartialLoad)sbSyncPendingWhilePartial=true;
+    return;
+  }
   clearTimeout(sbTimer);
   sbTimer=setTimeout(function(){pushAll(false)},900);
 }
@@ -10413,6 +10443,46 @@ function staleAllowedRows(g,b,ph,bn,st){
   (bn||[]).forEach(function(r){check("banners",r,bannerItems[r.id]&&bannerItems[r.id].vis)});
   return out;
 }
+/* 항목 개수만 실패한 경우 전체를 다시 불러오지 않고 개수만 다시 셉니다.
+   개수는 표시용이라 실패해도 자동 저장을 막지 않습니다. */
+var sbRecountTimer=null,sbRecountCount=0;
+function sbScheduleRecount(){
+  if(sbRecountCount>=3)return;
+  clearTimeout(sbRecountTimer);
+  sbRecountTimer=setTimeout(function(){
+    sbRecountCount++;
+    var client=sbReadClient();if(!client)return;
+    var defs=[];
+    games.forEach(function(g){g.order.forEach(function(k){
+      var b=g.boards[k];
+      if(b&&b.imported&&b.sbId)defs.push(b);
+    })});
+    var errors=[],next=0;
+    function worker(){
+      if(next>=defs.length)return Promise.resolve();
+      var b=defs[next++];
+      return sbWithTimeout(
+        client.from("entries").select("id",{count:"exact",head:true}).eq("board_id",b.sbId),
+        SB_QUERY_TIMEOUT_MS,"entries 개수 조회")
+        .then(function(res){
+          if(res.error)throw sbMakeError("entries 개수",res.error);
+          b.totalCount=res.count||0;
+        },function(err){
+          errors.push({label:"항목 개수("+(b.label||b.sbId)+")",
+            message:String((err&&err.message)||err||"읽기 실패")});
+        })
+        .then(worker);
+    }
+    var workers=[];
+    for(var w=0;w<Math.min(4,defs.length);w++)workers.push(worker());
+    Promise.all(workers).then(function(){
+      sbCountErrors=errors;
+      if(!errors.length)sbRecountCount=0;
+      updateSbNotice();render();
+      if(errors.length)sbScheduleRecount();
+    });
+  },20000);
+}
 function loadRemote(attempt,opts){
   attempt=attempt||0;opts=opts||{};
   var client=opts.client||sbClient;
@@ -10432,33 +10502,58 @@ function loadRemote(attempt,opts){
     }
     return Promise.resolve(false);
   }
-  function sel(table,order,apply){
-    /* PostgREST 기본 1,000건 제한을 넘기 위해 1,000건씩 나눠 읽습니다.
-       entries 전체는 여기서 읽지 않습니다(아래 참조). */
+  var SB_COLS={
+    games:"id,name,visibility,allowed_emails,sort_order,config",
+    boards:"id,name,category,visibility,allowed_emails,sort_order,config",
+    entries:"id,board_id,title,body,data,sort_order",
+    photos:"id,title,year,taken_on,place,event,image_url,storage_path,visibility,allowed_emails,data",
+    banners:"id,title,image_url,link_type,link_target,visibility,allowed_emails,sort_order",
+    site_settings:"key,value,visibility,allowed_emails"};
+  function sel(table,order,apply,pageSize){
+    /* 필요한 컬럼만, 나눠서 읽습니다. 글 목록·사진처럼 행이 많은
+       테이블은 500건씩 끊어 한 번의 응답이 커서 시간 초과되는 일을
+       줄입니다. entries 전체(가져온 게시판)는 여기서 읽지 않습니다. */
+    pageSize=pageSize||1000;
     var all=[],from=0;
     function page(){
-      var q=client.from(table).select("*");
+      var q=client.from(table).select(SB_COLS[table]||"*");
       if(apply)q=apply(q);
-      if(order)q=q.order("sort_order",{ascending:true}).order("id",{ascending:true});
+      if(order===1)q=q.order("sort_order",{ascending:true}).order("id",{ascending:true});
+      else if(order===2)q=q.order("id",{ascending:true});
       else if(table==="site_settings")q=q.order("key",{ascending:true});
-      return sbWithTimeout(q.range(from,from+999),SB_QUERY_TIMEOUT_MS,table+" 조회")
+      return sbWithTimeout(q.range(from,from+pageSize-1),SB_QUERY_TIMEOUT_MS,table+" 조회")
         .then(function(res){
           if(res.error)throw sbMakeError(table,res.error);
           var rows=res.data||[];
           all=all.concat(rows);
-          if(rows.length<1000)return all;
-          from+=1000;
+          if(rows.length<pageSize)return all;
+          from+=pageSize;
           return page();
         });
     }
     return page();
   }
+  function sbRetryable(err){
+    var msg=String((err&&err.message)||err||"");
+    return sbClassifyError(err)==="network"
+      ||/시간 초과|timeout|timed out|statement timeout|canceling statement|502|503|504|429|too many/i.test(msg);
+  }
   /* 글 목록·사진·배너·설정은 실패해도 게시판 자체는 보여줍니다.
-     대신 부분 로드로 표시해 자동 저장이 부분 데이터로 덮어쓰지 않게 합니다. */
-  function optionalSel(table,order,apply){
-    return sel(table,order,apply).then(
-      function(rows){return {rows:rows,error:null}},
-      function(err){return {rows:[],error:err}});
+     대신 부분 로드로 표시해 자동 저장이 부분 데이터로 덮어쓰지 않게 하고,
+     일시적인 실패(연결·시간 초과·서버 과부하)는 그 조회만 다시 시도합니다. */
+  function optionalSel(table,label,order,apply,pageSize){
+    function attempt(n){
+      return sel(table,order,apply,pageSize).then(
+        function(rows){return {rows:rows,error:null,label:label}},
+        function(err){
+          if(n<2&&sbRetryable(err))
+            return new Promise(function(resolve){setTimeout(resolve,n?2200:900)})
+              .then(function(){return attempt(n+1)});
+          err.sbLabel=label;
+          return {rows:[],error:err,label:label};
+        });
+    }
+    return attempt(0);
   }
   function isImportedBoardRow(r){
     var c=sbConfig(r);
@@ -10466,30 +10561,76 @@ function loadRemote(attempt,opts){
   }
   /* 게임·게시판만 핵심 조회입니다. 가져온 게시판의 항목은 여기서 읽지 않고
      게시판별 개수(count)만 받아 목록을 열 때 50건씩 가져옵니다. */
-  var job=Promise.all([sel("games",1),sel("boards",1),optionalSel("photos",0),optionalSel("banners",1),optionalSel("site_settings",0)])
+  var job=Promise.all([sel("games",1),sel("boards",1),
+      optionalSel("photos","사진(photos)",2,null,500),
+      optionalSel("banners","배너(banners)",1),
+      optionalSel("site_settings","설정(site_settings)",0)])
     .then(function(all){
       var g=all[0],b=all[1],p=all[2].rows,bn=all[3].rows,st=all[4].rows;
       var partialErrors=[all[2].error,all[3].error,all[4].error].filter(Boolean);
-      var importedIds=b.filter(isImportedBoardRow).map(function(r){return r.id});
+      var importedRows=b.filter(isImportedBoardRow);
+      var importedIds=importedRows.map(function(r){return r.id});
       var plainIds=b.filter(function(r){return !isImportedBoardRow(r)}).map(function(r){return r.id});
-      var entriesJob=plainIds.length
-        ?optionalSel("entries",1,function(q){return q.in("board_id",plainIds)})
-        :Promise.resolve({rows:[],error:null});
-      var countsJob=Promise.all(importedIds.map(function(id){
-        return sbWithTimeout(
-          client.from("entries").select("id",{count:"exact",head:true}).eq("board_id",id),
-          SB_QUERY_TIMEOUT_MS,"entries 개수 조회")
-          .then(function(res){
-            /* 개수 조회 하나가 실패해도 게시판 목록 전체를 막지 않습니다 */
-            if(res.error)return {id:id,count:0,error:sbMakeError("entries 개수",res.error)};
-            return {id:id,count:res.count||0};
-          },function(err){return {id:id,count:0,error:err}});
-      }));
+      /* 글 목록: 게시판 ID를 한 번에 모두 넣으면 폴더 업로드로 게시판이
+         수백 개가 됐을 때 조회 주소가 너무 길어져 실패합니다(414).
+         게시판 40개씩 끊어 차례로 불러오고, 한 묶음이 실패해도
+         성공한 묶음의 글은 보여줍니다. */
+      var entriesJob=(function(){
+        var rows=[],firstError=null,chain=Promise.resolve();
+        for(var i=0;i<plainIds.length;i+=40){
+          (function(chunk){
+            chain=chain.then(function(){
+              return optionalSel("entries","글 목록(entries)",1,
+                function(q){return q.in("board_id",chunk)},500)
+                .then(function(r){
+                  rows=rows.concat(r.rows);
+                  if(r.error&&!firstError)firstError=r.error;
+                });
+            });
+          })(plainIds.slice(i,i+40));
+        }
+        return chain.then(function(){return {rows:rows,error:firstError}});
+      })();
+      /* 항목 개수: 게시판 수만큼 한꺼번에 몰아 조회하면 서버가 과부하로
+         일부를 시간 초과시킵니다. 4개씩만 동시에 세고, 실패하면 한 번
+         더 시도합니다. 개수 실패는 표시용 숫자 문제일 뿐이라 자동
+         저장을 막지 않고, 배너에 어느 게시판인지 따로 표시합니다. */
+      var countsJob=(function(){
+        var results=new Array(importedRows.length),next=0;
+        function countOne(row,n){
+          return sbWithTimeout(
+            client.from("entries").select("id",{count:"exact",head:true}).eq("board_id",row.id),
+            SB_QUERY_TIMEOUT_MS,"entries 개수 조회")
+            .then(function(res){
+              if(res.error)throw sbMakeError("entries 개수",res.error);
+              return {id:row.id,count:res.count||0};
+            })
+            .catch(function(err){
+              if(n<1&&sbRetryable(err))
+                return new Promise(function(resolve){setTimeout(resolve,1200)})
+                  .then(function(){return countOne(row,n+1)});
+              err.sbLabel="항목 개수("+(row.name||row.id)+")";
+              return {id:row.id,count:0,error:err};
+            });
+        }
+        function worker(){
+          if(next>=importedRows.length)return Promise.resolve();
+          var idx=next++;
+          return countOne(importedRows[idx],0).then(function(r){
+            results[idx]=r;return worker();
+          });
+        }
+        var workers=[];
+        for(var w=0;w<Math.min(4,importedRows.length);w++)workers.push(worker());
+        return Promise.all(workers).then(function(){return results});
+      })();
       return Promise.all([entriesJob,countsJob]).then(function(ec){
         if(ec[0].error)partialErrors.push(ec[0].error);
-        ec[1].forEach(function(c){if(c.error)partialErrors.push(c.error)});
+        var countErrors=ec[1].filter(function(c){return c&&c.error})
+          .map(function(c){return c.error});
         return {g:g,b:b,e:ec[0].rows,p:p,bn:bn,st:st,counts:ec[1],
-          importedIds:importedIds,partialErrors:partialErrors};
+          importedIds:importedIds,partialErrors:partialErrors,
+          countErrors:countErrors};
       });
     })
     .then(function(r){
@@ -10521,7 +10662,18 @@ function loadRemote(attempt,opts){
         }
         sbRetryAttempt=0;sbRetryNote="";
         sbLastErrorKind="";sbLastErrorMessage="";
+        var sbWasPartial=sbPartialLoad;
         sbPartialLoad=!!r.partialErrors.length;
+        sbPartialErrors=r.partialErrors.map(function(e){
+          return {label:e.sbLabel||"일부 정보",
+            message:String((e&&e.message)||e||"읽기 실패")}});
+        sbCountErrors=(r.countErrors||[]).map(function(e){
+          return {label:e.sbLabel||"항목 개수",
+            message:String((e&&e.message)||e||"읽기 실패")}});
+        if(sbPartialErrors.length&&window.console&&console.warn)
+          console.warn("[부분 로드] 실패한 조회:",sbPartialErrors);
+        if(sbCountErrors.length&&window.console&&console.warn)
+          console.warn("[항목 개수] 실패한 조회:",sbCountErrors);
         if(provisional){
           if(!sbAuthPending&&!currentUser&&(sbSessionExpired||sbHadSession)){
             /* 로그인 확인이 이미 무효 세션으로 끝난 뒤 도착한 전체공개
@@ -10542,6 +10694,30 @@ function loadRemote(attempt,opts){
         updateOwnerUI();
       }finally{sbApplying=false}
       updateSbNotice();
+      /* 부분 로드 복구: 실패한 조회가 있으면 간격을 늘려가며 자동으로
+         다시 불러오고, 모두 복구되면 배너를 내리고 자동 저장을 다시
+         켭니다(부분 로드 중 편집이 있었으면 그때 저장합니다). */
+      if(sbPartialLoad&&!provisional){
+        if(sbPartialRetryCount<3){
+          clearTimeout(sbPartialRetryTimer);
+          var partialDelay=[15000,30000,60000][sbPartialRetryCount++];
+          sbPartialRetryTimer=setTimeout(function(){
+            if(sbPartialLoad&&!sbAnonMode&&sbHasFullData)loadRemote();
+            else if(sbPartialLoad&&sbAnonMode)initSupabase(true);
+          },partialDelay);
+        }
+      }else if(!sbPartialLoad){
+        clearTimeout(sbPartialRetryTimer);
+        if(sbCountErrors.length&&!provisional)sbScheduleRecount();
+        if(sbWasPartial&&!provisional&&!anonymous){
+          sbPartialRetryCount=0;
+          if(isOwner)toast("정보를 모두 불러왔어요 — 자동 저장이 다시 켜졌습니다");
+          if(sbSyncPendingWhilePartial){
+            sbSyncPendingWhilePartial=false;
+            setTimeout(function(){scheduleSync()},400);
+          }
+        }
+      }
       /* 사진 게시판 권한자공개 전환을 관리자 로그인 상태에서 DB에도 저장합니다 */
       if(sbTravelMigrationPending&&isOwner&&sbSeeded){
         sbTravelMigrationPending=false;
@@ -10894,6 +11070,8 @@ function sbRunAuthTrack(isRetry){
 function initSupabase(retry,attempt){
   attempt=attempt||0;
   if(sbInitStarted&&!retry)return;
+  if(retry){sbPartialRetryCount=0;sbRecountCount=0;
+    clearTimeout(sbPartialRetryTimer);clearTimeout(sbRecountTimer)}
   if(!window.supabase||!window.supabase.createClient){
     /* 라이브러리(CDN) 로드 자체가 일시적으로 실패한 경우도
        자동 재시도에 포함해, 오류를 바로 띄우지 않습니다. */
