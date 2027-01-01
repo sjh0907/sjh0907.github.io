@@ -393,6 +393,21 @@ span.st{display:inline-block}
 .travel-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .travel-tabs button .cnt{font-size:12px;opacity:.75;margin-left:5px}
 .photo-more{display:flex;justify-content:center;margin:22px 0 6px}
+/* 폴더 업로드: 드롭 영역 / 미리보기 / 진행률 */
+.folder-drop{border:1.5px dashed var(--brass);background:var(--panel2);border-radius:12px;padding:16px;margin:0 0 16px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.55}
+.folder-drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.folder-drop.drag{background:var(--chip);border-style:solid;outline:2px solid var(--brass);outline-offset:-2px}
+.folder-drop[hidden],#folderUploadBtn[hidden]{display:none!important}
+.folder-preview{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.folder-preview .fp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 14px;border-top:1px solid var(--line);font-size:14px}
+.folder-preview .fp-row:first-child{border-top:0}
+.folder-preview .fp-name{flex:1;min-width:160px;font-weight:800;word-break:keep-all}
+.folder-preview .fp-meta{color:var(--muted);font-size:12.5px}
+.folder-preview select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 9px;font-weight:700;font-size:13px}
+.folder-progress{margin:16px 0 4px}
+.folder-progress .bar{height:12px}
+.folder-progress .fp-status{font-size:14px;font-weight:700;margin:0 0 8px}
+.folder-progress .fp-file{color:var(--muted);font-size:12.5px;margin:8px 0 0;word-break:break-all}
 .compress-info{grid-column:1/-1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--muted);display:none}
 .compress-info.show{display:block}
 .compress-info b{color:var(--ink)}
@@ -663,11 +678,18 @@ table.joy-kind tbody tr:hover{background:none}
 .joy-list .joy-tag{color:var(--muted);font-weight:700}
 .joy-list .joy-cond{color:var(--muted)}
 .joy-sec .link-item,.joy-row .link-item,table.joy-kind .link-item{color:#1d5fa8;text-decoration:none;font-weight:700}
+/* 직업 전문 스킬: 우대 스킬과 구분되게 굵은 황동색 알약으로 강조 */
+.link-item.expert-skill,.expert-skill{color:var(--brass2);font-weight:900;background:#f6e8c8;border:1px solid var(--brass);border-radius:99px;padding:1px 9px;line-height:1.7;white-space:nowrap}
+@media(prefers-color-scheme:dark){.link-item.expert-skill,.expert-skill{color:#f0cd82;background:#453410}}
 .guide-photos figure{margin:0 0 14px}
 .guide-photos img{width:100%;border-radius:12px;display:block}
 .ext-link{color:#1d5fa8;font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .ext-link:hover{color:var(--brass2)}
 @media(prefers-color-scheme:dark){.ext-link{color:#7db8ec}}
+/* 라그마야 링크: 목록 이름 옆 작은 알약 + 상세 하단 버튼 */
+a.ragmaya-link{display:inline-block;margin-left:7px;padding:2px 9px;border:1px solid var(--brass);border-radius:99px;font-size:11.5px;font-weight:800;line-height:1.5;color:var(--brass2);text-decoration:none;white-space:nowrap;vertical-align:2px;background:var(--panel2)}
+a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
+@media(prefers-color-scheme:dark){a.ragmaya-link{color:var(--brass)}a.ragmaya-link:hover{color:#16222e}}
 .joy-sec .link-item:hover,.joy-row .link-item:hover,table.joy-kind .link-item:hover{text-decoration:underline;text-underline-offset:3px}
 @media(prefers-color-scheme:dark){.joy-sec .link-item,.joy-row .link-item,table.joy-kind .link-item{color:#7db8ec}}
 .joy-sec ol.steps{font-size:15px;line-height:1.85}
@@ -676,6 +698,11 @@ table.joy-kind tbody tr:hover{background:none}
 .joy-sec .detail-body p{margin:0 0 12px}
 .joy-sec .detail-body .prog-head{margin:20px 0 6px;padding-bottom:4px;border-bottom:1px dotted var(--line)}
 .joy-loading{padding:34px 10px;text-align:center;color:var(--muted);font-size:14.5px}
+/* 관리자 노트: 상세 아래 작은 메모 (관리자 로그인 시에만 DOM에 넣습니다) */
+.admin-note{margin-top:18px;background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:11px 14px;font-size:12.5px;color:var(--muted)}
+.admin-note b{display:block;font-size:12px;color:var(--ink);margin-bottom:5px}
+.admin-note ul{margin:0;padding-left:17px}
+.admin-note li{margin:3px 0;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:640px){
   .joy-info{grid-template-columns:1fr}
   .joy-row .jl{flex-basis:84px}
@@ -900,10 +927,16 @@ table.joy-kind tbody tr:hover{background:none}
     <div class="view-head">
       <div><h1><span id="travelTitle">사진 게시판</span> <span id="travelVis"></span></h1><p><b>연도 · 날짜 · 장소 · 사건</b>별로 정리된 사진입니다. 아래 필터와 검색으로 원하는 사진을 찾아보세요.</p></div>
       <span class="sp"></span>
+      <button class="btn" id="folderUploadBtn" hidden>📁 폴더 업로드</button>
       <button class="btn brass" id="addPhoto" hidden>＋ 사진 등록</button>
+      <input type="file" id="folderUploadInput" webkitdirectory directory multiple hidden aria-label="업로드할 사진 폴더 선택">
     </div>
     <section style="padding-top:16px" aria-labelledby="photo-h">
       <div class="travel-tabs" id="travelTabs" role="tablist" aria-label="사진 게시판 목록"></div>
+      <div class="folder-drop" id="folderDrop" hidden>
+        <b>정리된 사진 폴더를 그대로 끌어다 놓으세요</b>
+        <span>하위 폴더마다 사진 게시판이 자동 생성되고(같은 이름 게시판이 있으면 그곳에 추가), 이미 올린 사진은 중복으로 건너뜁니다. 눌러서 폴더를 고를 수도 있습니다.</span>
+      </div>
       <div class="sec-head"><h2 id="photo-h" style="font-size:20px">사진 자동 정리</h2><p>기준을 고르면 그 기준으로 다시 묶어서 보여줍니다.</p></div>
       <div class="rule"></div>
       <div class="photo-summary" id="photoSummary"></div>
@@ -2236,13 +2269,168 @@ function visitorText(t){
   t=String(t||"");
   if(isOwner)return t;
   var parts=t.match(/[^.!?]+[.!?]?/g)||[];
-  return parts.map(function(x){return x.trim()}).filter(function(x){
+  var out=parts.map(function(x){return x.trim()}).filter(function(x){
     return x&&!/관리자|게시판관리|Supabase|동기화|가져오기|공개 범위|공개용|비공개|권한자|전체공개|업로드|백업|등록하면|등록해|수정·삭제|편집|읽기만/.test(x);
   }).join(" ");
+  out=splitWorkNotes(out).clean;
+  return out==="-"?"":out;
 }
 function visitorLabel(t){
   t=String(t||"");
-  return isOwner?t:t.replace(/\s*·\s*(비공개 백업|공개)\s*$/,"").trim();
+  return isOwner?t:cleanWorkNoteText(t.replace(/\s*·\s*(비공개 백업|공개)\s*$/,"").trim());
+}
+/* ===== 작업 메모(확인 필요 등) 처리 =====
+   '확인 필요' 같은 작업 문구는 비로그인 방문자와 일반 사용자에게
+   보여주지 않습니다. 괄호 안 작업 문구와, 작업 문구가 포함된
+   절·문장만 빼고 나머지 값은 그대로 보여주며, 남는 값이 없으면
+   '-'로 표기합니다. 관리자(isOwner)는 원본을 그대로 보고, 빠진
+   작업 문구는 상세 아래 작은 '관리자 노트'에 모아 봅니다.
+   adminNote 필드는 일반 행에 넣지 않고 관리자 노트에만 넣습니다. */
+var WORK_NOTE_RE=/확인\s*필요|미확인|확인\s*중|추후\s*확인|검증\s*필요/;
+function isAdminNoteKey(k){
+  return /^(adminNote|admin_note|관리자\s*노트|관리자\s*메모)$/i.test(String(k||"").trim());
+}
+function splitWorkNotes(value){
+  var s=String(value==null?"":value);
+  if(!WORK_NOTE_RE.test(s))return {clean:s,notes:[]};
+  var notes=[];
+  function addNote(phrase){
+    phrase=String(phrase||"").trim().replace(/^\d+[.)]\s*/,"")
+      .replace(/^[,·\/;:\-–—\s]+/,"").replace(/[.,;·\/\s]+$/,"");
+    if(phrase&&notes.indexOf(phrase)<0)notes.push(phrase);
+  }
+  /* 1) 괄호 안 작업 문구만 제거: "증가(수치 확인 필요)" → "증가" */
+  var prev;
+  do{
+    prev=s;
+    s=s.replace(/\(([^()]*)\)|（([^（）]*)）|\[([^\[\]]*)\]/g,function(m,a,b,c){
+      var inner=(a!=null?a:(b!=null?b:c))||"";
+      if(WORK_NOTE_RE.test(inner)){addNote(inner);return ""}
+      return m;
+    });
+  }while(s!==prev&&WORK_NOTE_RE.test(s));
+  /* 2) 작업 문구가 포함된 절·문장만 제거 */
+  if(WORK_NOTE_RE.test(s)){
+    var DOT="\u0001",COMMA="\u0002";
+    /* 소수점·천 단위 쉼표·줄머리 단계 번호(1. 2.)는 문장 구분자가 아닙니다 */
+    var work=s.replace(/(^|\n)(\s*\d+)\.(\s)/g,"$1$2"+DOT+"$3")
+      .replace(/(\d)\.(\d)/g,"$1"+DOT+"$2")
+      .replace(/(\d),(\d)/g,"$1"+COMMA+"$2");
+    var parts=work.split(/([.!?。;]+|\n+)/),kept=[];
+    for(var i=0;i<parts.length;i+=2){
+      var sentence=parts[i]||"",delim=parts[i+1]||"";
+      if(!WORK_NOTE_RE.test(sentence)){kept.push(sentence+delim);continue}
+      var toks=sentence.split(/(,|\s·\s|\s\/\s|\s—\s|\s-\s)/);
+      var keptClauses=[];
+      for(var j=0;j<toks.length;j+=2){
+        var clause=toks[j]||"",sep=j>0?(toks[j-1]||", "):"";
+        if(WORK_NOTE_RE.test(clause)){addNote(clause.split(DOT).join(".").split(COMMA).join(","));continue}
+        if(clause.trim())keptClauses.push({text:clause,sep:sep});
+      }
+      if(!keptClauses.length)continue;
+      var joined=keptClauses.map(function(c,idx){
+        return (idx===0?"":(c.sep||", "))+c.text;
+      }).join("");
+      kept.push(joined+delim);
+    }
+    s=kept.join("").split(DOT).join(".").split(COMMA).join(",");
+  }
+  s=s.replace(/\(\s*\)|\[\s*\]/g,"")
+    .replace(/[ \t]+/g," ")
+    .replace(/ +([.,!?;:])/g,"$1")
+    .replace(/\.{2,}/g,".")
+    .split("\n").map(function(line){return line.trim()}).join("\n")
+    .replace(/\n{3,}/g,"\n\n")
+    .replace(/^[,·\/;:\-–—\s]+/,"")
+    .replace(/[,·\/;:\-–—\s]+$/,"")
+    .trim();
+  if(!s||/^[.,!?;:·\/\-–—\s]+$/.test(s))s="-";
+  return {clean:s,notes:notes};
+}
+function cleanWorkNoteText(value){
+  var s=String(value==null?"":value);
+  return isOwner?s:splitWorkNotes(s).clean;
+}
+function cleanWorkNoteFormatted(formatted){
+  if(!formatted||isOwner||!WORK_NOTE_RE.test(formatted.text||""))return formatted;
+  var clean=splitWorkNotes(formatted.text).clean;
+  return {text:clean,html:esc(clean).replace(/\n/g,"<br>")};
+}
+/* 상세 아래 관리자 노트에 모을 문구: adminNote 필드 + 각 값에서
+   추출한 작업 문구를 '라벨: 문구' 형태로 모읍니다. */
+function collectAdminNotes(b,r,spec,base){
+  if(!isOwner||!r)return [];
+  var notes=[],seen={};
+  function add(label,phrase){
+    phrase=String(phrase||"").trim().replace(/[.,;]+$/,"");
+    if(!phrase)return;
+    var line=label?label+": "+phrase:phrase;
+    if(seen[line])return;
+    seen[line]=1;notes.push(line);
+  }
+  function scanText(label,text){
+    var s=String(text==null?"":text);
+    if(!WORK_NOTE_RE.test(s))return;
+    splitWorkNotes(s).notes.forEach(function(n){add(label,n)});
+  }
+  function scan(label,value){scanText(label,scalarText(value))}
+  var adminVals=[];
+  if(r.adminNote!=null)adminVals.push(r.adminNote);
+  if(r.extra&&typeof r.extra==="object")
+    Object.keys(r.extra).forEach(function(k){
+      if(isAdminNoteKey(k))adminVals.push(r.extra[k]);
+    });
+  if(r.fields&&typeof r.fields==="object")
+    Object.keys(r.fields).forEach(function(k){
+      if(isAdminNoteKey(k))adminVals.push(r.fields[k]);
+    });
+  adminVals.forEach(function(v){
+    String(scalarText(v)).split(/\n+/).forEach(function(line){
+      add("관리자 메모",line);
+    });
+  });
+  scan("이름",r.name);
+  if(spec){
+    var scanned={};
+    (spec.detail||[]).concat(spec.body||[]).forEach(function(pair){
+      if(scanned[pair[0]]||isAdminNoteKey(pair[0]))return;
+      scanned[pair[0]]=1;
+      scanText(pair[1],joyFormat(base,r,pair[0]).text);
+    });
+    scan("메모",r.memo);
+    scan("본문",r.steps);
+  }else{
+    var stepsLabel=state.board==="wiki"||state.board==="city"||state.board==="quest-guide"?"본문"
+      :state.board==="ro-notice"?"내용·참여 방법"
+      :state.board==="ro-job"?"레벨링 루트·진행 단계"
+      :state.board==="ro-char"?"체크리스트":"진행 단계";
+    var sectionLabels={steps:stepsLabel,predict:"강화 예측",memo:"메모"};
+    var fieldKeys={};
+    (b.fields||[]).forEach(function(f){
+      fieldKeys[f[0]]=1;
+      if(f[0]==="name"||isAdminNoteKey(f[0])||isAdminNoteKey(f[1]))return;
+      scan(sectionLabels[f[0]]||f[1],r[f[0]]);
+    });
+    if(r.extra&&typeof r.extra==="object")
+      Object.keys(r.extra).forEach(function(h){
+        if(isStatusHeader(h)||h==="ragmayaUrl"||isAdminNoteKey(h))return;
+        scan(h,r.extra[h]);
+      });
+    ["steps","predict","memo"].forEach(function(k){
+      if(!fieldKeys[k])scan(sectionLabels[k],r[k]);
+    });
+    scan("특징",r.feature);
+    if(r.boost)scan("부스팅",String(r.boost)+(r.boostVal?" "+r.boostVal:""));
+  }
+  return notes;
+}
+function adminNoteHtml(b,r,spec,base){
+  if(!isOwner)return ""; /* 비관리자 DOM에는 아예 넣지 않습니다 */
+  var notes=collectAdminNotes(b,r,spec,base);
+  if(!notes.length)return "";
+  return '<div class="admin-note"><b>관리자 노트</b><ul>'
+    +notes.map(function(n){return "<li>"+esc(n)+"</li>"}).join("")
+    +"</ul></div>";
 }
 function lockedHtml(obj,title){
   var v=normalizeVisibility(obj&&obj.visibility);
@@ -2278,7 +2466,7 @@ var RO_BOARDS={
     schema:[["name","제목: 공지·점검·이벤트 제목"],["cat","구분: 공지/점검/이벤트/업데이트"],["start","시작일: 예) 2026-12-31"],["end","종료일: 이벤트·점검 종료일"],["state","진행 상태: 예정/진행중/종료/상시"],["reward","보상·혜택: 참여 보상 등"]],
     refs:[],rows:[]},
   "ro-item":{label:"아이템 DB",icon:"⚔",group:"데이터베이스",baseKey:"ro-item",visibility:"public",allowedUsers:[],
-    desc:"장비·카드·소비품·기타 아이템을 부위·착용 직업·착용 레벨·슬롯으로 거르는 데이터베이스입니다. 상세에서 효과·스탯·획득처를 봅니다.",
+    desc:"장비·카드·소비품·기타 아이템을 부위·착용 직업·착용 레벨·슬롯으로 거르는 데이터베이스입니다. 상세에서 효과·스탯·획득처를 보고, 아이템마다 이름 옆·상세 아래 라그마야 링크로 라그마야 아이템 DB를 새 창에서 확인할 수 있습니다.",
     cats:["장비","카드","소비품","기타"],
     filters:[["cat","분류"],["part","부위"],["job","착용 직업"],["reqLevel","착용 레벨"],["slot","슬롯"]],
     cols:[["name","아이템명"],["cat","분류","pill"],["part","부위","ctr"],["job","착용 직업"],["reqLevel","착용 레벨","num"],["slot","슬롯","ctr"]],
@@ -2289,10 +2477,10 @@ var RO_BOARDS={
       ["atkDef","공격력·방어력","text"],["effect","효과","textarea"],["stats","스탯·옵션","textarea"],
       ["obtain","획득처","text"],["dropFrom","드롭 몬스터","text"],["price","가격·판매처","text"],
       ["memo","메모","textarea"]],
-    schema:[["name","아이템명"],["cat","분류: 장비/카드/소비품/기타"],["part","부위: 무기/방패/투구/갑옷/걸칠것/신발/액세서리"],["job","착용 직업: 착용 가능한 직업·계열"],["reqLevel","착용 레벨: 최소 착용 레벨"],["slot","슬롯: 카드 슬롯 수 0~4"],["effect","효과: 아이템 효과 설명"],["stats","스탯·옵션: 능력치와 옵션"],["obtain","획득처: 상점·퀘스트·제작 등"],["dropFrom","드롭 몬스터: 몬스터 이름을 적으면 몬스터 DB로 연결"]],
+    schema:[["name","아이템명"],["cat","분류: 장비/카드/소비품/기타"],["part","부위: 무기/방패/투구/갑옷/걸칠것/신발/액세서리"],["job","착용 직업: 착용 가능한 직업·계열"],["reqLevel","착용 레벨: 최소 착용 레벨"],["slot","슬롯: 카드 슬롯 수 0~4"],["effect","효과: 아이템 효과 설명"],["stats","스탯·옵션: 능력치와 옵션"],["obtain","획득처: 상점·퀘스트·제작 등"],["dropFrom","드롭 몬스터: 몬스터 이름을 적으면 몬스터 DB로 연결"],["ragmayaUrl","라그마야 링크: 비워두면 아이템 ID·이름으로 자동 생성"]],
     refs:["obtain","dropFrom"],rows:[]},
   "ro-monster":{label:"몬스터 DB",icon:"☠",group:"데이터베이스",baseKey:"ro-monster",visibility:"public",allowedUsers:[],
-    desc:"몬스터를 레벨·종족·속성·크기·출현 맵으로 거르는 데이터베이스입니다. 드롭 아이템과 출현 맵은 해당 게시판 항목으로 연결됩니다.",
+    desc:"몬스터를 레벨·종족·속성·크기·출현 맵으로 거르는 데이터베이스입니다. 드롭 아이템과 출현 맵은 해당 게시판 항목으로 연결되고, 몬스터마다 이름 옆·상세 아래 라그마야 링크로 라그마야 몬스터 DB를 새 창에서 확인할 수 있습니다.",
     cats:["일반 몬스터","미니보스","MVP 보스","기타"],
     filters:[["cat","구분"],["level","레벨"],["race","종족"],["element","속성"],["size","크기"],["map","출현 맵"]],
     cols:[["name","몬스터명"],["cat","구분","pill"],["level","레벨","num"],["race","종족","ctr"],["element","속성","ctr"],["size","크기","ctr"],["map","출현 맵"]],
@@ -2304,7 +2492,7 @@ var RO_BOARDS={
       ["hp","HP","text"],["exp","경험치 (Base/Job)","text"],
       ["drops","드롭 아이템","text"],["dropMemo","드롭률 메모","text"],["map","출현 맵","text"],
       ["memo","메모","textarea"]],
-    schema:[["name","몬스터명"],["cat","구분: 일반 몬스터/미니보스/MVP 보스"],["level","레벨"],["race","종족: 무형/불사/동물/식물/곤충/어패류/악마/인간형/천사/용족"],["element","속성: 무/수/지/화/풍/독/성/암/염/불사"],["size","크기: 소형/중형/대형"],["drops","드롭 아이템: 아이템 이름을 쉼표로 구분하면 아이템 DB로 연결"],["map","출현 맵: 맵 이름을 쉼표로 구분하면 맵 DB로 연결"]],
+    schema:[["name","몬스터명"],["cat","구분: 일반 몬스터/미니보스/MVP 보스"],["level","레벨"],["race","종족: 무형/불사/동물/식물/곤충/어패류/악마/인간형/천사/용족"],["element","속성: 무/수/지/화/풍/독/성/암/염/불사"],["size","크기: 소형/중형/대형"],["drops","드롭 아이템: 아이템 이름을 쉼표로 구분하면 아이템 DB로 연결"],["map","출현 맵: 맵 이름을 쉼표로 구분하면 맵 DB로 연결"],["ragmayaUrl","라그마야 링크: 비워두면 몬스터 ID·이름으로 자동 생성"]],
     refs:["drops","map"],rows:[]},
   "ro-map":{label:"맵 DB",icon:"🗺",group:"데이터베이스",baseKey:"ro-map",visibility:"public",allowedUsers:[],
     desc:"마을·필드·던전 맵을 구분해 정리하는 데이터베이스입니다. 출현 몬스터는 몬스터 DB 항목으로 연결됩니다.",
@@ -2789,7 +2977,18 @@ function filtered(){
   joyPrepareBoard(b);
   var rows=data[state.board].slice();
   Object.keys(state.filters).forEach(function(k){
-    if(state.filters[k])rows=rows.filter(function(r){return rowValue(b,r,k)===state.filters[k]});
+    if(!state.filters[k])return;
+    if(k==="jobSkill"){
+      /* 직업 스킬 필터: 전문·우대 스킬 이름 중 하나라도 맞으면 남깁니다 */
+      var base=joyBaseKey(b),want=state.filters[k];
+      rows=rows.filter(function(r){
+        var names=(joyValueByKey(base,r,"expert_skills")+", "+joyValueByKey(base,r,"preferred_skills"))
+          .split(/\s*,\s*/);
+        return names.indexOf(want)>-1;
+      });
+      return;
+    }
+    rows=rows.filter(function(r){return rowValue(b,r,k)===state.filters[k]});
   });
   if(state.status&&!joySpecFor(b)&&boardUsesStatus(b))rows=rows.filter(function(r){return r.status===state.status});
   if(state.q){var q=state.q.toLowerCase();
@@ -2835,11 +3034,11 @@ var JOY_VIEW={
     body:[["description","설명","para"],["strategy","공략","steps"]],
     searchExtra:["discovery"]},
   job:{catKey:"category",catLabel:"분류",
-    cols:[["name","직업명","name"],["category","분류","pill"],["preferred_skills","우대 스킬"]],
-    filters:[["category","분류"]],
-    detail:[["category","분류"],["cost","전직 비용"],["preferred_skills","우대 스킬"],["requirements","전직 조건"],["reference_letter","추천서"]],
+    cols:[["name","직업명","name"],["category","분류","pill"],["expert_skills","전문 스킬"],["preferred_skills","우대 스킬"]],
+    filters:[["category","분류"],["jobSkill","스킬"]],
+    detail:[["category","분류"],["cost","전직 비용"],["expert_skills","전문 스킬"],["preferred_skills","우대 스킬"],["requirements","전직 조건"],["reference_letter","추천서"]],
     body:[["description","설명","para"]],
-    searchExtra:["preferred_skills"]},
+    searchExtra:["expert_skills","preferred_skills"]},
   equipment:{catKey:"part",catLabel:"부위",
     cols:[["name","장비품명","name"],["part","부위","pill"],["skills","부스팅 스킬"],["attack_power","공격력","num"],["defense_power","방어력","num"],["durability","내구도","num"]],
     filters:[["part","부위"]],
@@ -2897,7 +3096,7 @@ var JOY_DICT_LABELS={
 };
 var JOY_REF_HINT={destination:["city","discovery"],discovery:["discovery"],discovery_location:["quest","chart","city","wreck"],
   preceding_discovery_quest:["discovery","quest"],previous_continuous_quest_id:["quest"],preceding:["discovery","quest","chart"],
-  skills:["skill"],additional_skills:["skill"],preferred_skills:["skill"],
+  skills:["skill"],additional_skills:["skill"],preferred_skills:["skill"],expert_skills:["skill"],
   flag_quest_id:["quest"],reference_letter:["consumable"],recipe_book_id:["consumable"]};
 var JOY_NAME_LIST={location:1,consumables:1,trade_goods:1,equipment:1,recipebook:1,aux_sail:1,
   ship_material:1,cannon:1,special_equipment:1,additional_armor:1,figurehead:1,emblem:1,ship_decoration:1};
@@ -3079,8 +3278,70 @@ function joyFlatten(v,out){
   else if(v!=null&&v!=="")out.push(v);
   return out;
 }
+/* 직업 전문·우대 스킬: fields.expert_skills / preferred_skills는
+   스킬 sourceId 배열입니다(문자열·이름 목록으로 들어와도 읽습니다).
+   이름은 스킬 게시판 항목에서 찾아 링크로 바꾸고, 숫자 ID는
+   이름을 찾지 못하면 화면에 내보내지 않습니다. 우대 스킬에서는
+   전문 스킬을 빼고 나머지를 전부 보여줍니다. */
+function joySkillEntries(v){
+  v=joyParse(v);
+  var out=[];
+  function push(id,name){
+    id=(id==null||id==="")?null:String(id);
+    name=name?String(name).trim():"";
+    if(id&&!/^\d+$/.test(id)){if(!name)name=id;id=null}
+    if(!id&&!name)return;
+    out.push({id:id,name:name});
+  }
+  if(Array.isArray(v)){
+    v.forEach(function(it){
+      if(it&&typeof it==="object")push(it.id!=null?it.id:it.ref,it.name);
+      else if(typeof it==="string"&&it.indexOf(",")>-1)
+        it.split(/\s*,\s*/).forEach(function(x){push(x,"")});
+      else push(it,"");
+    });
+  }else if(v&&typeof v==="object"){
+    Object.keys(v).forEach(function(k){push(k,"")});
+  }else if(typeof v==="string"&&v.trim()){
+    v.split(/\s*,\s*/).forEach(function(x){push(x.trim(),"")});
+  }else if(typeof v==="number")push(v,"");
+  return out;
+}
+function joyJobSkillFormat(row,field){
+  var f=(row&&row.fields)||{};
+  var expert=joySkillEntries(f.expert_skills);
+  var expertIds={},expertNames={};
+  expert.forEach(function(e){
+    if(e.id)expertIds[e.id]=1;
+    if(e.name)expertNames[e.name]=1;
+  });
+  var entries=field==="expert_skills"?expert:joySkillEntries(f.preferred_skills)
+    .filter(function(e){
+      return !(e.id&&expertIds[e.id])&&!(e.name&&expertNames[e.name]);
+    });
+  var seen={},parts=[];
+  entries.forEach(function(e){
+    var key=e.id?("id:"+e.id):("name:"+e.name);
+    if(seen[key])return;
+    seen[key]=1;
+    var part=e.id?joyRefParts(e.id,["skill"]):null;
+    if(!part&&e.name)part=joyTextPart(e.name);
+    if(!part)return; /* 이름을 못 찾은 ID는 숫자로 보여주지 않습니다 */
+    if(field==="expert_skills"){
+      part={text:part.text,
+        html:part.html.indexOf('class="link-item"')>-1
+          ?part.html.replace('class="link-item"','class="link-item expert-skill"')
+          :'<span class="expert-skill">'+part.html+"</span>"};
+    }
+    parts.push(part);
+  });
+  return {text:joyCleanText(parts.map(function(p){return p.text}).join(", ")),
+    html:parts.map(function(p){return p.html}).join(", ")};
+}
 /* fields 한 칸을 사람이 읽는 문구(와 링크 HTML)로 바꿉니다 */
 function joyFormat(baseKey,row,field){
+  if(baseKey==="job"&&(field==="expert_skills"||field==="preferred_skills"))
+    return joyJobSkillFormat(row,field);
   var raw=row&&row.fields?row.fields[field]:(row?row[field]:null);
   if(field==="shipClass"){
     var c=joyParse(row&&row.fields?row.fields.category:null);
@@ -3309,7 +3570,9 @@ function joyFormat(baseKey,row,field){
 function joyFieldText(baseKey,row,field){return joyFormat(baseKey,row,field).text}
 function joyValueByKey(baseKey,row,key){
   if(!row)return "";
-  var cache=joyTextCache?joyTextCache.get(row):null;
+  /* 직업 스킬 이름은 참조를 불러온 뒤에야 정해지므로 캐시하지 않습니다 */
+  var noCache=(key==="expert_skills"||key==="preferred_skills");
+  var cache=(!noCache&&joyTextCache)?joyTextCache.get(row):null;
   if(cache&&cache[key]!=null)return cache[key];
   var out="";
   var f=row.fields||{};
@@ -3344,7 +3607,7 @@ function joyValueByKey(baseKey,row,key){
     out=Array.isArray(rs)&&rs.length?(rs[0].name||""):"";
   }
   else out=joyFieldText(baseKey,row,key);
-  if(joyTextCache){
+  if(joyTextCache&&!noCache){
     if(!cache){cache={};joyTextCache.set(row,cache)}
     cache[key]=out;
   }
@@ -3453,6 +3716,13 @@ function srvSourceField(key){return SRV_FIELD_MAP[key]||key}
 function srvEscapeLike(v){return String(v).replace(/[%_\\]/g,"")}
 function applySrvFilter(q,b,key,val){
   var spec=joySpecFor(b);
+  if(key==="jobSkill"){
+    /* 스킬 이름 → sourceId로 바꿔 전문·우대 스킬 배열 포함 여부로 거릅니다 */
+    var sid=b._srv&&b._srv.jobSkillIds?b._srv.jobSkillIds[val]:null;
+    if(sid!=null&&/^\d+$/.test(String(sid)))
+      return q.or("data->fields->expert_skills.cs.["+sid+"],data->fields->preferred_skills.cs.["+sid+"]");
+    return q.ilike("data->fields->>preferred_skills","%"+srvEscapeLike(val)+"%");
+  }
   if(key==="cat"&&spec&&spec.catKey!=="cat")key=spec.catKey;
   var field=srvSourceField(key),col="data->fields->>"+field;
   if(key==="part"){
@@ -3529,8 +3799,12 @@ function collectRefs(rows){
       });
       return;
     }
-    if((key==="id"||key==="ref"||key==="sourceId")&&/^\d+$/.test(String(v))&&Number(v)>0)
-      ids[String(v)]=1;
+    /* preferred_skills·expert_skills처럼 참조 ID 배열인 칸은
+       숫자 원소도 이름 조회 대상에 넣습니다 (예전에는 빠져서
+       직업 우대 스킬 이름이 비어 보였습니다) */
+    if((key==="id"||key==="ref"||key==="sourceId"||JOY_REF_HINT[key])
+        &&/^\d+$/.test(String(v).trim())&&Number(v)>0)
+      ids[String(v).trim()]=1;
     else if(typeof v==="string"&&/^\d{2,}$/.test(v.trim()))ids[v.trim()]=1;
   }
   (rows||[]).forEach(function(r){
@@ -3548,10 +3822,12 @@ function collectRefs(rows){
 function prefetchRefs(rows){
   if(typeof sbClient==="undefined"||!sbClient)return Promise.resolve();
   var refs=collectRefs(rows);
+  /* 직업 목록 한 페이지(50건)의 전문·우대 스킬만 해도 수백 개라
+     상한으로 자르지 않고 200개씩 나눠 조회합니다 */
   var ids=refs.ids.filter(function(id){
-    return !joyRefCache.bySource[id]&&!joyRefCache.missingSource[id]}).slice(0,400);
+    return !joyRefCache.bySource[id]&&!joyRefCache.missingSource[id]});
   var names=refs.names.filter(function(n){
-    return !joyRefCache.byName[n]&&!joyRefCache.missingName[n]}).slice(0,200);
+    return !joyRefCache.byName[n]&&!joyRefCache.missingName[n]});
   var jobs=[];
   function store(list){
     (list||[]).forEach(function(e){
@@ -3566,14 +3842,16 @@ function prefetchRefs(rows){
         (joyRefCache.byName[e.title]=joyRefCache.byName[e.title]||[]).push(entry);
     });
   }
-  if(ids.length)jobs.push(
-    sbClient.from("entries").select("id,board_id,title,sid:data->sourceId")
-      .in("data->>sourceId",ids)
+  for(var ci=0;ci<ids.length;ci+=200)(function(chunk){
+    jobs.push(sbClient.from("entries").select("id,board_id,title,sid:data->sourceId")
+      .in("data->>sourceId",chunk)
       .then(function(res){if(!res.error)store(res.data)},function(){}));
-  if(names.length)jobs.push(
-    sbClient.from("entries").select("id,board_id,title,sid:data->sourceId")
-      .in("title",names)
+  })(ids.slice(ci,ci+200));
+  for(var cn=0;cn<names.length;cn+=200)(function(chunk){
+    jobs.push(sbClient.from("entries").select("id,board_id,title,sid:data->sourceId")
+      .in("title",chunk)
       .then(function(res){if(!res.error)store(res.data)},function(){}));
+  })(names.slice(cn,cn+200));
   return Promise.all(jobs).then(function(){
     ids.forEach(function(id){if(!joyRefCache.bySource[id])joyRefCache.missingSource[id]=1});
     names.forEach(function(n){if(!joyRefCache.byName[n])joyRefCache.missingName[n]=1});
@@ -3604,6 +3882,30 @@ function ensureBoardMeta(k){
       srv.catCounts[val]=res.error?0:(res.count||0);
     },function(){srv.catCounts[val]=0});
   });
+  if(joyBaseKey(b)==="job"){
+    /* 직업 스킬 필터 선택지: 같은 공개 범위의 스킬 게시판 이름 목록.
+       이름→sourceId 대응을 함께 저장해 서버 필터에 씁니다. */
+    var skillKey=joyBoardKeyForBase("skill",normalizeVisibility(b.visibility));
+    var skillDef=skillKey?curGame.boards[skillKey]:null;
+    if(skillDef&&skillDef.sbId){
+      jobs.push(sbClient.from("entries")
+        .select("id,title,sid:data->sourceId").eq("board_id",skillDef.sbId)
+        .order("title",{ascending:true}).limit(1000)
+        .then(function(res){
+          if(res.error)return;
+          srv.jobSkillIds={};
+          var names=[];
+          (res.data||[]).forEach(function(e){
+            if(!e.title||e.sid==null)return;
+            if(srv.jobSkillIds[e.title]==null)names.push(e.title);
+            srv.jobSkillIds[e.title]=e.sid;
+            joyRegisterRef(skillKey,{id:String(e.id),name:e.title,sourceId:e.sid});
+          });
+          srv.filterOpts.jobSkill=names.sort(function(a,c){
+            return String(a).localeCompare(String(c),"ko")});
+        },function(){}));
+    }
+  }
   Promise.all(jobs).then(function(){
     srv.metaState="done";
     if(state.board===k){renderSide();renderFilters()}
@@ -3617,12 +3919,32 @@ function fetchServerPage(k){
   if(srv.loading&&srv.sig===sig)return;
   if(srv.loadedSig===sig&&!srv.error)return;
   srv.loading=true;srv.error="";srv.sig=sig;
-  var q=sbClient.from("entries").select("*",{count:"exact"}).eq("board_id",b.sbId);
-  Object.keys(state.filters).forEach(function(key){
-    if(state.filters[key])q=applySrvFilter(q,b,key,state.filters[key]);
-  });
-  if(state.q){
-    var term=srvEscapeLike(state.q).replace(/[,()"]/g," ").trim();
+  var term=state.q?srvEscapeLike(state.q).replace(/[,()"]/g," ").trim():"";
+  /* 직업 게시판에서 스킬 이름으로 검색하면, 같은 공개 범위의 스킬
+     게시판에서 이름이 맞는 스킬 sourceId를 먼저 찾아 전문·우대
+     스킬 배열 포함 여부로 함께 검색합니다. */
+  var prepare=Promise.resolve([]);
+  if(term&&joyBaseKey(b)==="job"){
+    if(/^\d+$/.test(term))prepare=Promise.resolve([term]);
+    else{
+      var skillKey=joyBoardKeyForBase("skill",normalizeVisibility(b.visibility));
+      var skillDef=skillKey?curGame.boards[skillKey]:null;
+      if(skillDef&&skillDef.sbId)
+        prepare=sbClient.from("entries").select("sid:data->sourceId")
+          .eq("board_id",skillDef.sbId).ilike("title","%"+term+"%").limit(30)
+          .then(function(res){
+            if(res.error)return [];
+            return (res.data||[]).map(function(e){return e.sid})
+              .filter(function(x){return x!=null&&/^\d+$/.test(String(x))});
+          },function(){return []});
+    }
+  }
+  prepare.then(function(skillIds){
+    if(srv.sig!==sig)return null;
+    var q=sbClient.from("entries").select("*",{count:"exact"}).eq("board_id",b.sbId);
+    Object.keys(state.filters).forEach(function(key){
+      if(state.filters[key])q=applySrvFilter(q,b,key,state.filters[key]);
+    });
     if(term){
       var spec=joySpecFor(b),cols=["title","body"],seenCol={title:1,body:1};
       var fieldKeys=[];
@@ -3632,6 +3954,9 @@ function fetchServerPage(k){
       }
       fieldKeys.forEach(function(key){
         if(key==="name")return;
+        /* 숫자 검색어일 때 스킬 ID 배열 텍스트 부분일치로 엉뚱한
+           직업이 걸리지 않게, 전문·우대 칸은 cs 조건으로만 검색 */
+        if(/^\d+$/.test(term)&&(key==="expert_skills"||key==="preferred_skills"))return;
         var field=srvSourceField(key);
         if(/^[A-Za-z_][A-Za-z0-9_]*$/.test(field)&&!seenCol[field]){
           seenCol[field]=1;cols.push("data->fields->>"+field);
@@ -3639,15 +3964,19 @@ function fetchServerPage(k){
       });
       var ors=cols.map(function(c){return c+".ilike.*"+term+"*"});
       if(/^\d+$/.test(term))ors.push("data->>sourceId.eq."+term);
+      (skillIds||[]).forEach(function(sid){
+        ors.push("data->fields->expert_skills.cs.["+sid+"]");
+        ors.push("data->fields->preferred_skills.cs.["+sid+"]");
+      });
       q=q.or(ors.join(","));
     }
-  }
-  var sortCol=srvSortColumn(b);
-  if(sortCol)q=q.order(sortCol,{ascending:state.sortDir>=0,nullsFirst:false});
-  q=q.order("sort_order",{ascending:true}).order("id",{ascending:true});
-  var from=(state.page-1)*state.perPage;
-  q.range(from,from+state.perPage-1).then(function(res){
-    if(srv.sig!==sig)return;
+    var sortCol=srvSortColumn(b);
+    if(sortCol)q=q.order(sortCol,{ascending:state.sortDir>=0,nullsFirst:false});
+    q=q.order("sort_order",{ascending:true}).order("id",{ascending:true});
+    var from=(state.page-1)*state.perPage;
+    return q.range(from,from+state.perPage-1);
+  }).then(function(res){
+    if(!res||srv.sig!==sig)return;
     if(res.error)throw new Error(res.error.message||res.error.code||"목록 조회 실패");
     var rows=(res.data||[]).map(function(e){return entryToRow(e,b)});
     var total=res.count!=null?res.count:rows.length;
@@ -3840,6 +4169,21 @@ function renderJoyNav(){
 }
 function filterOptions(b,key){
   joyPrepareBoard(b);
+  if(key==="jobSkill"){
+    /* 직업 스킬 필터: 스킬 이름 하나씩이 선택지입니다 */
+    var srvOpts=(b._srv&&b._srv.filterOpts&&b._srv.filterOpts.jobSkill)||[];
+    if(srvOpts.length)return srvOpts.slice();
+    var seenSkill={},skillNames=[];
+    (data[state.board]||[]).forEach(function(r){
+      (joyValueByKey(joyBaseKey(b),r,"expert_skills")+", "
+        +joyValueByKey(joyBaseKey(b),r,"preferred_skills"))
+        .split(/\s*,\s*/).forEach(function(n){
+          n=n.trim();
+          if(n&&!seenSkill[n]){seenSkill[n]=1;skillNames.push(n)}
+        });
+    });
+    return skillNames.sort(function(a,c){return a.localeCompare(c,"ko")});
+  }
   if(isServerBoard(b)){
     var opts=((b._srv&&b._srv.filterOpts&&b._srv.filterOpts[key])||[]).slice();
     var knownOpts=(JOY_FILTER_OPTIONS[joyBaseKey(b)]||{})[key];
@@ -4039,33 +4383,41 @@ function renderTable(){
   var noArr=state.sortKey==="__no"?'<span class="arr">'+(state.sortDir>0?"▲":"▼")+"</span>":"";
   var head='<th data-sort="__no">번호'+noArr+"</th>"+b.cols.map(function(c){
     var arr=state.sortKey===c[0]?'<span class="arr">'+(state.sortDir>0?"▲":"▼")+"</span>":"";
-    return '<th data-sort="'+esc(c[0])+'">'+esc(c[1])+arr+"</th>"}).join("");
-  var linkable={destination:1,discovery:1,location:1,preferred_skills:1,skills:1,
+    var headLabel=(isAdminNoteKey(c[0])||isAdminNoteKey(c[1]))&&!isOwner?"-":cleanWorkNoteText(c[1]);
+    return '<th data-sort="'+esc(c[0])+'">'+esc(headLabel)+arr+"</th>"}).join("");
+  var linkable={destination:1,discovery:1,location:1,preferred_skills:1,expert_skills:1,skills:1,
     ingredients:1,success:1,required_Skill:1,usage_Effect:1,chartDest:1};
   var body=pageRows.map(function(r,i){
     var tds=b.cols.map(function(c){
-      var key=c[0],label=c[1],type=c[2]||"";
+      var key=c[0],type=c[2]||"";
+      var label=(isAdminNoteKey(key)||isAdminNoteKey(c[1]))&&!isOwner?"-":cleanWorkNoteText(c[1]);
       var v=rowValue(b,r,key);
-      if(key==="name"||type==="name")
+      /* adminNote 열은 비관리자에게 내용을 보여주지 않습니다 */
+      if(isAdminNoteKey(key)||isAdminNoteKey(c[1]))v=isOwner?v:"-";
+      else v=cleanWorkNoteText(v);
+      if(key==="name"||type==="name"){
+        var memoText=(!spec&&r.memo&&!joyLooksJson(r.memo))?cleanWorkNoteText(r.memo):"";
         return '<td class="name" data-l="'+esc(label)+'">'+esc(v||"—")
           +(r.ex?'<span class="ex-pill">예시</span>':"")
-          +(!spec&&r.memo&&!joyLooksJson(r.memo)?'<span class="sub">'+extTextHtml(String(r.memo).length>90?String(r.memo).slice(0,90)+"…":r.memo)+"</span>":"")
+          +ragmayaLinkHtml(b,r)
+          +(memoText?'<span class="sub">'+extTextHtml(memoText.length>90?memoText.slice(0,90)+"…":memoText)+"</span>":"")
           +"</td>";
+      }
       if(key==="__check"){
         var checked=r.status==="완료";
         return '<td class="ctr" data-l="체크">'
-          +(isOwner?'<button class="check-toggle'+(checked?" on":"")+'" data-check="'+esc(r.id)+'" aria-pressed="'+checked+'" aria-label="'+esc(r.name||"항목")+' 체크 '+(checked?"해제":"하기")+'" title="눌러서 체크">'+(checked?"☑":"☐")+"</button>"
+          +(isOwner?'<button class="check-toggle'+(checked?" on":"")+'" data-check="'+esc(r.id)+'" aria-pressed="'+checked+'" aria-label="'+esc(cleanWorkNoteText(r.name||"항목"))+' 체크 '+(checked?"해제":"하기")+'" title="눌러서 체크">'+(checked?"☑":"☐")+"</button>"
             :'<span class="check-toggle'+(checked?" on":"")+'" aria-hidden="true">'+(checked?"☑":"☐")+"</span>")+"</td>";
       }
       if(key==="status")
         return '<td class="ctr" data-l="'+esc(label)+'">'
-          +((isOwner&&!b.imported)?'<button class="st '+stClass(r.status)+'" data-cycle="'+esc(r.id)+'" title="눌러서 상태 변경">'+esc(r.status)+"</button>"
-            :'<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>")+"</td>";
+          +((isOwner&&!b.imported)?'<button class="st '+stClass(r.status)+'" data-cycle="'+esc(r.id)+'" title="눌러서 상태 변경">'+esc(cleanWorkNoteText(r.status))+"</button>"
+            :'<span class="st '+stClass(r.status)+'">'+esc(cleanWorkNoteText(r.status))+"</span>")+"</td>";
       if(!v)return '<td class="'+(type==="num"?"num":type==="ctr"||type==="pill"?"ctr":"")+'" data-l="'+esc(label)+'">—</td>';
       if(type==="pill"||key==="cat")
         return '<td class="ctr" data-l="'+esc(label)+'"><span class="cat-pill">'+esc(v)+"</span></td>";
       if(spec&&linkable[key]){
-        var html=joyFormat(joyBaseKey(b),r,key).html;
+        var html=cleanWorkNoteFormatted(joyFormat(joyBaseKey(b),r,key)).html;
         return '<td data-l="'+esc(label)+'">'+(html||esc(v))+"</td>";
       }
       return '<td class="'+(type==="num"?"num":type==="ctr"?"ctr":"")+'" data-l="'+esc(label)+'">'+extTextHtml(v)+"</td>";
@@ -4330,6 +4682,13 @@ function renderPhotos(){
   renderHomePhotos();
   var addBtn=$("addPhoto");
   if(addBtn)addBtn.hidden=!uploadableTravelBoards().length;
+  /* 폴더 업로드: 관리자는 새 게시판까지 만들고, 권한자는 기존
+     권한자공개 게시판에 맞는 폴더만 등록할 수 있습니다 */
+  var canFolder=isOwner||uploadableTravelBoards().length>0;
+  var folderBtn=$("folderUploadBtn");
+  if(folderBtn)folderBtn.hidden=!canFolder;
+  var folderDropEl=$("folderDrop");
+  if(folderDropEl)folderDropEl.hidden=!canFolder;
   var title=$("travelTitle");if(title)title.textContent=travelBoard.label||"사진 게시판";
   var tv=$("travelVis");if(tv)tv.innerHTML=photoVisBadge(travelBoard)
     +(isOwner?' '+visBadge(travelBoard,true):"");
@@ -4465,6 +4824,7 @@ function setBoard(k){
 function openModal(html){$("modal").classList.remove("wide");$("modal").innerHTML=html;$("overlay").classList.add("open")}
 function closeModal(){
   if(typeof sbImporting!=="undefined"&&sbImporting){toast("데이터를 가져오는 중입니다 — 완료될 때까지 창을 닫지 마세요");return}
+  if(typeof folderUploading!=="undefined"&&folderUploading){toast("폴더 업로드 중입니다 — 멈추려면 중단 버튼을 눌러주세요");return}
   $("overlay").classList.remove("open");
 }
 $("overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
@@ -4677,8 +5037,9 @@ function findItemByName(name){
   return {board:hit.board,row:hit.row};
 }
 function linkedValue(v){
-  /* "A · B, C"처럼 적힌 참조 값을 항목별 링크로 바꿉니다 */
-  var parts=String(v).split(/(\s*[·,\/]\s*|\n+)/);
+  /* "A · B, C"처럼 적힌 참조 값을 항목별 링크로 바꿉니다.
+     비관리자에게는 작업 문구를 먼저 빼고 연결합니다. */
+  var parts=cleanWorkNoteText(v).split(/(\s*[·,\/]\s*|\n+)/);
   return parts.map(function(part){
     if(/^(\s*[·,\/]\s*|\n+)$/.test(part))return esc(part);
     var hit=findItemByName(part);
@@ -4699,7 +5060,54 @@ function linkifyUrls(v){
   });
 }
 function extTextHtml(v){
+  v=cleanWorkNoteText(v);
   return (typeof curGame!=="undefined"&&isRoGame(curGame))?linkifyUrls(v):esc(v);
+}
+/* ===== 라그마야 링크 (아이템 DB·몬스터 DB 항목마다) =====
+   데이터 복사가 아니라 링크만 연결합니다. 항목에 ragmayaUrl이 저장돼
+   있으면 그 주소를 쓰고, 없으면 항목 ID(sourceId·출처 URL 속 번호)로
+   라그마야 상세(/v2/item/번호, /v2/monster/번호)로 바로 연결합니다.
+   ID를 알 수 없는 항목은 이름으로 라그마야 DB 검색을 엽니다. */
+function ragmayaKind(b){
+  if(!b)return "";
+  if(b.baseKey==="ro-item")return "item";
+  if(b.baseKey==="ro-monster")return "monster";
+  return "";
+}
+function ragmayaLink(b,r){
+  var kind=ragmayaKind(b);
+  if(!kind||!r||typeof curGame==="undefined"||!isRoGame(curGame))return null;
+  var name=String(r.name||"").trim();
+  var stored=String(r.ragmayaUrl||(r.extra&&r.extra.ragmayaUrl)||"").trim();
+  var sm=stored.match(/^https:\/\/ragmaya\.kr\/v2\/(item|monster)(?:\/(\d+))?([?#].*)?$/);
+  if(sm&&sm[1]===kind){
+    if(sm[2])return {url:stored,direct:true};
+    if(sm[3])return {url:stored,direct:false};
+    /* 검색어 없는 DB 주소만 저장된 경우 이름 검색으로 바꿉니다 */
+    if(name)return {url:"https://ragmaya.kr/v2/"+kind+"?q="+encodeURIComponent(name),direct:false};
+    return {url:stored,direct:false};
+  }
+  var id="",sid=String(r.sourceId||"").trim();
+  if(/^\d+$/.test(sid))id=sid;
+  else{
+    var tm=sid.match(/-(\d{3,})$/);
+    if(tm)id=tm[1];
+  }
+  if(!id&&r.sourceUrl){
+    var um=String(r.sourceUrl).match(/(?:divine-pride\.net\/database\/(?:item|monster)|ratemyragnarok\.com\/database\/(?:items|monsters))\/(\d+)/)
+      ||String(r.sourceUrl).match(/ro\.inven\.co\.kr\/dataninfo\/(?:monster|item)\/detail\.php\?code=(\d+)/);
+    if(um)id=um[1];
+  }
+  if(id)return {url:"https://ragmaya.kr/v2/"+kind+"/"+id,direct:true};
+  if(!name)return null;
+  return {url:"https://ragmaya.kr/v2/"+kind+"?q="+encodeURIComponent(name),direct:false};
+}
+function ragmayaLinkHtml(b,r){
+  var rag=ragmayaLink(b,r);
+  if(!rag)return "";
+  return '<a class="ragmaya-link ext-link" href="'+esc(rag.url)
+    +'" target="_blank" rel="noopener noreferrer" title="라그마야에서 '
+    +esc(cleanWorkNoteText(r.name||""))+(rag.direct?" 보기":" 검색")+' (새 창)">라그마야 ↗</a>';
 }
 /* 상세에서 직접 참조하는 항목들(선행 퀘스트·발견물·보상 아이템 등) */
 function joyDirectRefs(boardKey,r){
@@ -4784,6 +5192,8 @@ function detailBodyHtml(text,mode){
   var s=String(text||"").replace(/\r\n?/g,"\n").replace(/\\,/g,",").trim();
   if(joyLooksJson(s))s=scalarText(s);
   s=joyCleanText(s);
+  /* 메모·본문 등 상세 본문의 작업 문구는 비관리자에게 보여주지 않습니다 */
+  s=cleanWorkNoteText(s);
   if(!s||s==="None"||s==="null")return "";
   if(mode==="steps"){
     /* 번호가 붙은 줄이 단계 시작이고, 번호 없는 줄은 앞 단계의 이어지는
@@ -4846,7 +5256,7 @@ function joySourceId(r){
   return (r.fields&&r.fields.id!=null)?String(r.fields.id):"";
 }
 function joyBoardLabel(b){
-  return String((b&&b.label)||"").replace(/\s*·\s*(비공개 백업|공개)\s*$/,"").trim();
+  return cleanWorkNoteText(String((b&&b.label)||"").replace(/\s*·\s*(비공개 백업|공개)\s*$/,"").trim());
 }
 function joySameVisKeys(vis){
   return Object.keys(curGame.boards||{}).filter(function(k){
@@ -5124,15 +5534,15 @@ function joyQuestLine(entry,currentSid){
   var skills=joySkillDictHtml(f.skills);
   var cond=[];
   if(f.difficulty)cond.push("★"+f.difficulty);
-  if(skills)cond.push(skills.html);
+  if(skills)cond.push(cleanWorkNoteFormatted(skills).html);
   var nameHtml=(sid===currentSid)
-    ?esc(row.name)
+    ?esc(cleanWorkNoteText(row.name))
     :'<button class="link-item" data-link-board="'+esc(entry.board)
-      +'" data-link-id="'+esc(row.id)+'">'+esc(row.name)+"</button>";
+      +'" data-link-id="'+esc(row.id)+'">'+esc(cleanWorkNoteText(row.name))+"</button>";
   return '<li'+(sid===currentSid?' class="cur"':"")+">"
-    +(f.series?esc(f.series)+" | ":"")+nameHtml
+    +(f.series?esc(cleanWorkNoteText(f.series))+" | ":"")+nameHtml
     +(cond.length?' <span class="joy-cond">('+cond.join(" ")+")</span>":"")
-    +(f.location?" - "+esc(f.location):"")+"</li>";
+    +(f.location?" - "+esc(cleanWorkNoteText(f.location)):"")+"</li>";
 }
 function joyRelatedLine(entry){
   var row=entry.row,f=row.fields||{};
@@ -5141,29 +5551,29 @@ function joyRelatedLine(entry){
     var skills=joySkillDictHtml(f.skills);
     var cond=[];
     if(f.difficulty)cond.push("★"+f.difficulty);
-    if(skills)cond.push(skills.html);
-    return '<li><span class="joy-tag">['+esc(label)+"]</span> "
-      +(f.series?esc(f.series)+" | ":"")
+    if(skills)cond.push(cleanWorkNoteFormatted(skills).html);
+    return '<li><span class="joy-tag">['+esc(cleanWorkNoteText(label))+"]</span> "
+      +(f.series?esc(cleanWorkNoteText(f.series))+" | ":"")
       +'<button class="link-item" data-link-board="'+esc(entry.board)
-      +'" data-link-id="'+esc(row.id)+'">'+esc(row.name)+"</button>"
+      +'" data-link-id="'+esc(row.id)+'">'+esc(cleanWorkNoteText(row.name))+"</button>"
       +(cond.length?' <span class="joy-cond">('+cond.join(" ")+")</span>":"")
-      +(f.location?" - "+esc(f.location):"")+"</li>";
+      +(f.location?" - "+esc(cleanWorkNoteText(f.location)):"")+"</li>";
   }
   if(entry.base==="chart"){
     var dest=joyRefEntry(f.destination,["city","discovery"]);
     var cond2=[];
-    if(f.required_skill)cond2.push(esc(f.required_skill));
-    if(dest)cond2.push(esc(dest.row.name));
-    else if(JOY_REF_NAMES[String(f.destination)])cond2.push(esc(JOY_REF_NAMES[String(f.destination)]));
-    return '<li><span class="joy-tag">['+esc(label)+"]</span> "
+    if(f.required_skill)cond2.push(esc(cleanWorkNoteText(f.required_skill)));
+    if(dest)cond2.push(esc(cleanWorkNoteText(dest.row.name)));
+    else if(JOY_REF_NAMES[String(f.destination)])cond2.push(esc(cleanWorkNoteText(JOY_REF_NAMES[String(f.destination)])));
+    return '<li><span class="joy-tag">['+esc(cleanWorkNoteText(label))+"]</span> "
       +'<button class="link-item" data-link-board="'+esc(entry.board)
-      +'" data-link-id="'+esc(row.id)+'">'+esc(row.name)+"</button>"
+      +'" data-link-id="'+esc(row.id)+'">'+esc(cleanWorkNoteText(row.name))+"</button>"
       +(cond2.length?' <span class="joy-cond">('+cond2.join(" - ")+")</span>":"")
-      +(f.library?" - "+esc(f.library):"")+"</li>";
+      +(f.library?" - "+esc(cleanWorkNoteText(f.library)):"")+"</li>";
   }
-  return '<li><span class="joy-tag">['+esc(label)+"]</span> "
+  return '<li><span class="joy-tag">['+esc(cleanWorkNoteText(label))+"]</span> "
     +'<button class="link-item" data-link-board="'+esc(entry.board)
-    +'" data-link-id="'+esc(row.id)+'">'+esc(row.name)+"</button></li>";
+    +'" data-link-id="'+esc(row.id)+'">'+esc(cleanWorkNoteText(row.name))+"</button></li>";
 }
 function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   extras=extras||{chain:[],related:[],discovery:null,bySource:{}};
@@ -5172,14 +5582,23 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   var info=[],tables=[],bodySecs=[];
   function F(field){used[field]=1;return joyFormat(base,r,field)}
   function addInfo(label,formatted,full){
+    if(isAdminNoteKey(label))return;
+    formatted=cleanWorkNoteFormatted(formatted);
     if(formatted&&formatted.text)info.push({label:label,html:formatted.html,full:!!full});
   }
-  function fieldInfo(field,label,full){addInfo(label,F(field),full)}
+  function fieldInfo(field,label,full){
+    if(isAdminNoteKey(field)){used[field]=1;return}
+    addInfo(label,F(field),full);
+  }
   function textInfo(label,text,full){
+    text=cleanWorkNoteText(text);
     if(text)info.push({label:label,html:esc(text),full:!!full});
   }
   function addTable(title,rows){
-    rows=(rows||[]).filter(function(x){return x&&x.text});
+    rows=(rows||[]).filter(function(x){return x&&x.text}).map(function(x){
+      var c=cleanWorkNoteFormatted({text:x.text,html:x.html});
+      return {kind:x.kind,text:c.text,html:c.html};
+    }).filter(function(x){return x.text});
     if(rows.length)tables.push({title:title,rows:rows});
   }
   function row(kind,formatted){
@@ -5230,18 +5649,20 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
     if(f.location){
       used.location=1;
       var locHit=findItemByName(String(f.location).split(/\s*,\s*/)[0]);
-      info.push({label:"의뢰 장소",html:locHit
+      var locText=cleanWorkNoteText(f.location);
+      info.push({label:"의뢰 장소",html:(locHit&&locText!=="-")
         ?'<button class="link-item" data-link-board="'+esc(locHit.board)
-          +'" data-link-id="'+esc(locHit.row.id)+'">'+esc(f.location)+"</button>"
-        :esc(f.location)});
+          +'" data-link-id="'+esc(locHit.row.id)+'">'+esc(locText)+"</button>"
+        :esc(locText)});
     }
     addInfo("목적지",destFormatted());
     if(f.discovery){
       used.discovery=1;
       var dref=joyRefParts(f.discovery,["discovery"]);
       if(dref){
-        var dcat=disc&&disc.row.fields?disc.row.fields.category:"";
-        info.push({label:"발견물",html:(dcat?"["+esc(dcat)+"] ":"")+dref.html});
+        var dcat=disc&&disc.row.fields?cleanWorkNoteText(disc.row.fields.category):"";
+        info.push({label:"발견물",html:(dcat&&dcat!=="-"?"["+esc(dcat)+"] ":"")
+          +cleanWorkNoteFormatted(dref).html});
       }
     }
     fieldInfo("era","시대");
@@ -5428,8 +5849,11 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
     fieldInfo("category","분류");
     addInfo("전직 비용",F("cost"));
     fieldInfo("reference_letter","추천서");
+    /* 전문 스킬(강조 링크)과, 전문을 제외한 우대 스킬 전부를 나눠 표시.
+       expert_skills가 없는 직업은 우대 스킬만 전부 나옵니다. */
+    addInfo("전문 스킬",F("expert_skills"),true);
+    addInfo("우대 스킬",F("preferred_skills"),true);
     addTable("필요",[
-      row("우대 스킬",F("preferred_skills")),
       row("전직 조건",F("requirements"))
     ]);
   }else if(base==="skill"){
@@ -5465,7 +5889,7 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   }else{
     (spec.detail||[]).forEach(function(pair){fieldInfo(pair[0],pair[1])});
     (spec.body||[]).forEach(function(pair){
-      if(pair[0]===descField||hideAuthored)return;
+      if(pair[0]===descField||hideAuthored||isAdminNoteKey(pair[0]))return;
       var v=f[pair[0]];
       if(typeof v==="string"&&v.trim()){
         used[pair[0]]=1;
@@ -5481,15 +5905,15 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   });
   var html=descHtml;
   if(info.length)html+='<div class="joy-info">'+info.map(function(x){
-    return '<div class="joy-row'+(x.full?" full":"")+'"><span class="jl">'+esc(x.label)
+    return '<div class="joy-row'+(x.full?" full":"")+'"><span class="jl">'+esc(cleanWorkNoteText(x.label))
       +'</span><span class="jv">'+x.html+"</span></div>";
   }).join("")+"</div>";
   tables.forEach(function(t){
-    html+='<div class="joy-sec"><div class="joy-sec-label">'+esc(t.title)
+    html+='<div class="joy-sec"><div class="joy-sec-label">'+esc(cleanWorkNoteText(t.title))
       +'</div><div class="joy-sec-body"><table class="joy-kind"><thead><tr>'
       +"<th>종류</th><th>내용</th></tr></thead><tbody>"
       +t.rows.map(function(x){
-        return '<tr><td class="jk">'+esc(x.kind)+"</td><td>"+x.html+"</td></tr>";
+        return '<tr><td class="jk">'+esc(cleanWorkNoteText(x.kind))+"</td><td>"+x.html+"</td></tr>";
       }).join("")+"</tbody></table></div></div>";
   });
   if(base==="quest"&&extras.chain&&extras.chain.length>1){
@@ -5507,7 +5931,7 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   }
   bodySecs.forEach(function(sec){
     if(!sec.html)return;
-    html+='<div class="joy-sec"><div class="joy-sec-label">'+esc(sec.label)
+    html+='<div class="joy-sec"><div class="joy-sec-label">'+esc(cleanWorkNoteText(sec.label))
       +'</div><div class="joy-sec-body">'+sec.html+"</div></div>";
   });
   return html;
@@ -5552,7 +5976,7 @@ function openDetail(id,ready){
   if((spec||isServerBoard(b))&&!joyExtrasCache[extrasKey]){
     if(isServerBoard(b)){
       openModal('<div class="joy-bar"><span class="joy-bar-board">'+esc(joyBoardLabel(b))
-        +'</span><span class="joy-bar-sep">|</span><h3>'+esc(r.name)
+        +'</span><span class="joy-bar-sep">|</span><h3>'+esc(cleanWorkNoteText(r.name))
         +'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
         +'<div class="joy-loading">상세 내용을 불러오는 중입니다…</div>');
       $("modal").classList.add("wide");
@@ -5585,25 +6009,27 @@ function openDetail(id,ready){
     bodyHtml=joyDetailHtml(base,b,r,spec,extras,hideAuthored);
   }else{
     var infoRows=b.fields.filter(function(f){
-      return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"
+      return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"&&f[0]!=="ragmayaUrl"
+        &&!isAdminNoteKey(f[0])&&!isAdminNoteKey(f[1])
         &&/[가-힣]/.test(String(f[1]||""))
         &&(f[0]==="status"||scalarText(r[f[0]]).trim()!=="");
     }).map(function(f){
-      var v=f[0]==="status"?(r[f[0]]||""):scalarText(r[f[0]]);
-      if(f[0]==="status")v='<span class="st '+stClass(r.status)+'">'+esc(r.status)+"</span>";
+      var v=f[0]==="status"?(r[f[0]]||""):cleanWorkNoteText(scalarText(r[f[0]]));
+      if(f[0]==="status")v='<span class="st '+stClass(r.status)+'">'+esc(cleanWorkNoteText(r.status))+"</span>";
       else if(boardRefFields(b).indexOf(f[0])>-1)v=linkedValue(v);
       else if(f[2]==="textarea")v=extTextHtml(v).replace(/\n/g,"<br>");
       else v=extTextHtml(v);
-      return '<div class="joy-row"><span class="jl">'+esc(f[1])
+      return '<div class="joy-row"><span class="jl">'+esc(cleanWorkNoteText(f[1]))
         +'</span><span class="jv">'+v+"</span></div>";
     }).join("");
     var extraRows="";
     if(r.extra&&typeof r.extra==="object")
       extraRows=Object.keys(r.extra).filter(function(h){
-        return !isStatusHeader(h)&&String(r.extra[h]).trim()!=="";
+        return !isStatusHeader(h)&&h!=="ragmayaUrl"&&!isAdminNoteKey(h)
+          &&String(r.extra[h]).trim()!=="";
       }).map(function(h){
-        return '<div class="joy-row"><span class="jl">'+esc(h)
-          +'</span><span class="jv">'+extTextHtml(r.extra[h]).replace(/\n/g,"<br>")+"</span></div>";
+        return '<div class="joy-row"><span class="jl">'+esc(cleanWorkNoteText(h))
+          +'</span><span class="jv">'+extTextHtml(cleanWorkNoteText(r.extra[h])).replace(/\n/g,"<br>")+"</span></div>";
       }).join("");
     if(infoRows||extraRows)bodyHtml+='<div class="joy-info">'+infoRows+extraRows+"</div>";
     [["steps",state.board==="wiki"||state.board==="city"||state.board==="quest-guide"?"본문"
@@ -5615,7 +6041,7 @@ function openDetail(id,ready){
       var v=r[pair[0]];
       if(v){
         var html=detailBodyHtml(v,pair[0]==="memo"?"para":"steps");
-        if(html)bodyHtml+='<div class="joy-sec"><div class="joy-sec-label">'+esc(pair[1])
+        if(html)bodyHtml+='<div class="joy-sec"><div class="joy-sec-label">'+esc(cleanWorkNoteText(pair[1]))
           +'</div><div class="joy-sec-body">'+html+"</div></div>";
       }
       /* 퀘스트 공략 첨부 사진은 본문 바로 아래 흐름에 크게 보여줍니다 */
@@ -5625,7 +6051,7 @@ function openDetail(id,ready){
           +'<div class="joy-sec-body guide-photos">'
           +r.guidePhotos.map(function(att,i){
             return '<figure><img data-guide-photo="'+i+'" src="'+esc(PHOTO_PLACEHOLDER)
-              +'" alt="'+esc(r.name||"공략")+' 첨부 사진 '+(i+1)+'" loading="lazy"></figure>';
+              +'" alt="'+esc(cleanWorkNoteText(r.name||"공략"))+' 첨부 사진 '+(i+1)+'" loading="lazy"></figure>';
           }).join("")+"</div></div>";
       }
     });
@@ -5638,36 +6064,47 @@ function openDetail(id,ready){
     if(rel.length)relHtml='<div class="joy-sec"><div class="joy-sec-label">연결 항목</div>'
       +'<div class="joy-sec-body"><ul class="joy-list" style="list-style:none;padding-left:0">'
       +rel.map(function(x){
-        return '<li><span class="joy-tag">['+esc(x.why||joyBoardLabel(BOARDS[x.board]))+"]</span> "
+        return '<li><span class="joy-tag">['+esc(cleanWorkNoteText(x.why||joyBoardLabel(BOARDS[x.board])))+"]</span> "
           +'<button class="link-item" data-link-board="'+esc(x.board)
-          +'" data-link-id="'+esc(x.row.id)+'">'+esc(x.row.name)+"</button></li>";
+          +'" data-link-id="'+esc(x.row.id)+'">'+esc(cleanWorkNoteText(x.row.name))+"</button></li>";
       }).join("")+"</ul></div></div>";
   }
   var orig="";
-  if(r.sourceUrl&&/^https:\/\//.test(r.sourceUrl)){
+  var rag=ragmayaLink(b,r);
+  var ragBtn=rag?'<a class="btn brass" href="'+esc(rag.url)
+    +'" target="_blank" rel="noopener noreferrer">'
+    +(rag.direct?"라그마야에서 보기 ↗":"라그마야에서 검색 ↗")+"</a>":"";
+  var srcIsRag=/^https:\/\/ragmaya\.kr\//.test(String(r.sourceUrl||""));
+  if(r.sourceUrl&&/^https:\/\//.test(r.sourceUrl)&&!(rag&&srcIsRag)){
     orig=isRoGame(curGame)
-      ?'<div class="orig-box"><span>공식 공지·출처 등 관련 링크입니다.</span><span class="sp"></span>'
+      ?'<div class="orig-box"><span>'+(rag?"라그마야 DB와 공식 공지·출처 등 관련 링크입니다.":"공식 공지·출처 등 관련 링크입니다.")
+        +'</span><span class="sp"></span>'+ragBtn
         +'<a class="btn primary" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer">관련 링크 새 창으로 열기 ↗</a></div>'
       :'<div class="orig-box"><span>댓글은 원문에서 확인할 수 있어요.</span><span class="sp"></span>'
         +'<a class="btn primary" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener noreferrer">원문에서 댓글 보기 ↗</a></div>';
+  }else if(rag){
+    orig='<div class="orig-box"><span>라그마야 '
+      +(ragmayaKind(b)==="item"?"아이템":"몬스터")+' DB에서 이 항목을 확인할 수 있습니다.</span>'
+      +'<span class="sp"></span>'+ragBtn+"</div>";
   }else if(isOwner&&!isBackup){
     orig='<div class="orig-box"><span>원문 링크가 아직 없습니다. 수정에서 원문 URL을 넣으면 “원문에서 댓글 보기” 링크가 생깁니다.</span></div>';
   }
   var list=isServerBoard(b)?(data[boardKey]||[]):filtered(),idx=list.map(function(x){return x.id}).indexOf(r.id);
   var prev=idx>0?list[idx-1]:null,next=(idx>-1&&idx<list.length-1)?list[idx+1]:null;
-  var catText=spec?joyValueByKey(base,r,spec.catKey):(r.cat||"");
+  var catText=cleanWorkNoteText(spec?joyValueByKey(base,r,spec.catKey):(r.cat||""));
   var pills=(catText?'<span class="cat-pill">'+esc(catText)+"</span>":"")
-    +(!spec&&r.feature?'<span class="cat-pill">'+esc(r.feature)+"</span>":"")
-    +(!spec&&r.boost?'<span class="cat-pill">'+esc(r.boost)+(r.boostVal?" "+esc(r.boostVal):"")+" 부스팅</span>":"")
+    +(!spec&&r.feature?'<span class="cat-pill">'+esc(cleanWorkNoteText(r.feature))+"</span>":"")
+    +(!spec&&r.boost?'<span class="cat-pill">'+esc(cleanWorkNoteText(r.boost))+(r.boostVal?" "+esc(cleanWorkNoteText(r.boostVal)):"")+" 부스팅</span>":"")
     +((isPrivateBackup&&isOwner)?'<span class="vis-badge private">🔒 비공개 백업</span>'
       :isPublicFacts?'<span class="vis-badge public">출처: 대항해시대 조이</span>':"");
   openModal('<div class="joy-bar"><span class="joy-bar-board">'+esc(joyBoardLabel(b))
-      +'</span><span class="joy-bar-sep">|</span><h3>'+esc(r.name)
+      +'</span><span class="joy-bar-sep">|</span><h3>'+esc(cleanWorkNoteText(r.name))
       +(r.ex?'<span class="ex-pill">예시</span>':"")
       +'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
     +(pills?'<div class="joy-meta">'+pills+"</div>":"")
     +(isPublicFacts&&visitorText(attributionText)?'<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">'+esc(visitorText(attributionText))+"</p>":"")
     +bodyHtml+relHtml+orig
+    +adminNoteHtml(b,r,spec,base)
     +'<div class="mfoot">'
     +(prev?'<button class="btn" data-nav-id="'+esc(prev.id)+'">‹ 이전</button>':"")
     +(next?'<button class="btn" data-nav-id="'+esc(next.id)+'">다음 ›</button>':"")
@@ -5928,6 +6365,7 @@ function cleanRows(boardDef,rows,key){
     });
     if(typeof r.sourceId==="string")clean.sourceId=r.sourceId.slice(0,120);
     if(typeof r.sourceUrl==="string"&&/^https:\/\//.test(r.sourceUrl))clean.sourceUrl=r.sourceUrl.slice(0,500);
+    if(typeof r.ragmayaUrl==="string"&&/^https:\/\/ragmaya\.kr\//.test(r.ragmayaUrl))clean.ragmayaUrl=r.ragmayaUrl.slice(0,500);
     if(boardDef.fields.some(function(f){return f[0]==="status"})){
       if(["미완","진행중","완료"].indexOf(clean.status)<0)clean.status="미완";
     }else if(key==="ro-char"&&["미완","진행중","완료"].indexOf(r.status)>-1)clean.status=r.status;
@@ -6584,7 +7022,8 @@ function insertPhotoRow(x){
       thumb_storage_path:x.thumb_storage_path||"",r2_key:x.r2_key||"",thumb_r2_key:x.thumb_r2_key||"",
       size_bytes:Number(x.size_bytes)||0,thumb_size_bytes:Number(x.thumb_size_bytes)||0,
       width:Number(x.width)||0,height:Number(x.height)||0,
-      original_size_bytes:Number(x.original_size_bytes)||0}};
+      original_size_bytes:Number(x.original_size_bytes)||0,
+      fileName:x.fileName||"",fileSize:Number(x.fileSize)||0}};
   return sbClient.from("photos").insert(row).then(function(res){
     if(res.error)throw new Error(res.error.message||"사진 등록 저장에 실패했어요");
     return row;
@@ -6691,6 +7130,7 @@ function openPhotoForm(id){
     }
     if(file&&file.size){
       if(file.size>50*1024*1024){toast("사진이 50MB를 넘어요 — 더 작은 파일로 올려주세요");return}
+      rec.fileName=file.name;rec.fileSize=file.size;
       submitBtn.disabled=true;submitBtn.textContent="압축·업로드 중…";
       var job=(prepared&&preparedFile===file)?Promise.resolve(prepared):startCompress(file);
       job.then(function(prep){
@@ -6721,6 +7161,351 @@ function openPhotoForm(id){
 }
 
 $("addPhoto").onclick=function(){openPhotoForm()};
+/* ===== 사진 폴더 업로드 =====
+   이미 정리된 폴더를 그대로 넣습니다. 하위 폴더마다 사진 게시판을
+   자동 생성하고(폴더 경로가 게시판 이름), 같은 이름 게시판이 있으면
+   그곳에 추가합니다. 새 게시판 생성은 관리자만, 권한자는 기존
+   권한자공개 게시판에 맞는 폴더만 등록할 수 있습니다.
+   같은 게시판에 같은 파일명·크기 사진이 있으면 중복으로 건너뛰어
+   중단 후 다시 실행해도 남은 것만 이어서 올라갑니다. */
+var folderUploading=false;
+var FOLDER_PHOTO_EXT=/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i;
+function isFolderPhotoFile(file){
+  if(!file)return false;
+  if(/svg/i.test(file.type||"")||/\.svg$/i.test(file.name||""))return false;
+  return /^image\//.test(file.type||"")||FOLDER_PHOTO_EXT.test(file.name||"");
+}
+function folderEntriesFromFiles(files){
+  return Array.prototype.slice.call(files||[]).map(function(f){
+    return {file:f,path:f.webkitRelativePath||f.name};
+  });
+}
+function folderEntriesFromDrop(dt){
+  var items=dt&&dt.items?Array.prototype.slice.call(dt.items):[];
+  var roots=items.map(function(it){
+    return it.webkitGetAsEntry?it.webkitGetAsEntry():null;
+  }).filter(Boolean);
+  if(!roots.length)return Promise.resolve(folderEntriesFromFiles(dt&&dt.files));
+  var out=[];
+  function walk(entry,path){
+    return new Promise(function(resolve){
+      if(entry.isFile){
+        entry.file(function(f){
+          out.push({file:f,path:path?path+"/"+f.name:f.name});resolve();
+        },function(){resolve()});
+      }else if(entry.isDirectory){
+        var reader=entry.createReader(),all=[];
+        (function read(){
+          reader.readEntries(function(batch){
+            if(!batch.length){
+              Promise.all(all.map(function(c){
+                return walk(c,path?path+"/"+entry.name:entry.name);
+              })).then(function(){resolve()});
+            }else{
+              all=all.concat(Array.prototype.slice.call(batch));read();
+            }
+          },function(){resolve()});
+        })();
+      }else resolve();
+    });
+  }
+  return Promise.all(roots.map(function(e){return walk(e,"")}))
+    .then(function(){return out});
+}
+function planFolderUpload(entries){
+  var groups=[],byLabel={},nonPhoto=0,photoCount=0;
+  (entries||[]).forEach(function(en){
+    var file=en.file;
+    if(!isFolderPhotoFile(file)){nonPhoto++;return}
+    photoCount++;
+    var parts=String(en.path||file.name).split("/").filter(Boolean);
+    var dirParts=parts.slice(0,-1);
+    var label=dirParts.length?dirParts.join(" / "):curTravelBoard().label;
+    var group=byLabel[label];
+    if(!group){
+      var existing=travelBoards.filter(function(b){
+        return String(b.label||"").trim()===label.trim()})[0]||null;
+      group={label:label,dirParts:dirParts,board:existing,items:[],
+        dupCount:0,bigCount:0,blocked:false,reason:"",visibility:"members"};
+      if(existing&&!canUploadPhoto(existing)){
+        group.blocked=true;
+        group.reason="이 게시판에는 등록 권한이 없어 건너뜁니다";
+      }else if(!existing&&!isOwner){
+        group.blocked=true;
+        group.reason="새 게시판은 관리자만 만들 수 있어 건너뜁니다";
+      }
+      /* 기존 게시판 사진의 파일명·크기(예전 사진은 제목·원본 크기로) */
+      group.existingKeys={};
+      if(existing)boardPhotos(existing).forEach(function(x){
+        if(x.fileName)group.existingKeys[x.fileName+"|"+(Number(x.fileSize)||Number(x.original_size_bytes)||0)]=1;
+        if(x.title&&Number(x.original_size_bytes))
+          group.existingKeys["title:"+x.title+"|"+Number(x.original_size_bytes)]=1;
+      });
+      group.seenKeys={};
+      byLabel[label]=group;groups.push(group);
+    }
+    var base=file.name.replace(/\.[^.]+$/,"");
+    var item={file:file,path:en.path,base:base,dup:false,big:file.size>50*1024*1024};
+    var key=file.name+"|"+file.size,titleKey="title:"+base+"|"+file.size;
+    if(group.existingKeys[key]||group.existingKeys[titleKey]||group.seenKeys[key]){
+      item.dup=true;group.dupCount++;
+    }
+    group.seenKeys[key]=1;
+    if(item.big)group.bigCount++;
+    group.items.push(item);
+  });
+  groups.forEach(function(g){
+    g.items.sort(function(a,c){return String(a.path).localeCompare(String(c.path),"ko")});
+    g.uploadItems=g.blocked?[]:g.items.filter(function(it){return !it.dup&&!it.big});
+  });
+  groups.sort(function(a,c){return a.label.localeCompare(c.label,"ko")});
+  var uploadCount=groups.reduce(function(n,g){return n+g.uploadItems.length},0);
+  var dupCount=groups.reduce(function(n,g){return n+g.dupCount},0);
+  return {groups:groups,totalFiles:(entries||[]).length,photoCount:photoCount,
+    nonPhoto:nonPhoto,uploadCount:uploadCount,dupCount:dupCount};
+}
+function openFolderPreview(plan){
+  if(!plan.photoCount){
+    toast("폴더에서 사진 파일을 찾지 못했어요"
+      +(plan.nonPhoto?" — 사진 아닌 파일 "+plan.nonPhoto+"개는 건너뜁니다":""));
+    return;
+  }
+  var rows=plan.groups.map(function(g,i){
+    var state=g.blocked?'<span class="vis-badge private">건너뜀</span>'
+      :g.board?'<span class="vis-badge public">기존 게시판에 추가</span>'
+      :'<span class="vis-badge members">새 게시판 만듦</span>';
+    var visCtl="";
+    if(!g.blocked&&!g.board){
+      visCtl='<label class="fp-meta">공개 범위 <select data-folder-vis="'+i+'" aria-label="'+esc(g.label)+' 공개 범위">'
+        +'<option value="members" selected>비공개 사진 · 권한자공개</option>'
+        +'<option value="private">비공개 사진 · 비공개 (관리자만)</option>'
+        +'<option value="public">공개 사진 · 전체공개</option></select></label>';
+    }else if(g.board){
+      visCtl='<span class="fp-meta">'+esc(photoAccessLabel(g.board))+" · "
+        +esc(VISIBILITY[normalizeVisibility(g.board.visibility)].label)+"</span>";
+    }
+    return '<div class="fp-row"><span class="fp-name">'+esc(g.label)+'</span>'+state
+      +'<span class="fp-meta">사진 '+g.items.length+"장 · 업로드 예정 "+g.uploadItems.length+"장"
+      +(g.dupCount?" · 중복 "+g.dupCount+"장 건너뜀":"")
+      +(g.bigCount?" · 50MB 초과 "+g.bigCount+"장 건너뜀":"")
+      +(g.reason?" · "+esc(g.reason):"")+"</span>"+visCtl+"</div>";
+  }).join("");
+  openModal('<div class="mhead"><h3>폴더 업로드 미리보기</h3>'
+    +'<button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    +'<p style="color:var(--muted);font-size:13.5px;margin:0">파일 '+plan.totalFiles
+    +"개 중 사진 <b>"+plan.photoCount+"장</b>"
+    +(plan.nonPhoto?" · 사진 아닌 파일 "+plan.nonPhoto+"개 건너뜀":"")
+    +(plan.dupCount?" · 중복 "+plan.dupCount+"장 건너뜀":"")
+    +" · 업로드 예정 <b>"+plan.uploadCount+"장</b>입니다. "
+    +"하위 폴더마다 게시판이 생기고, 같은 이름 게시판이 있으면 그곳에 추가됩니다. "
+    +"1MB 이하 사진은 다시 압축하지 않고 그대로 올리며, 그보다 큰 사진은 긴 변 1920px로 압축합니다. "
+    +"새 권한자공개 게시판의 허용 이메일은 만든 뒤 게시판관리 ②에서 추가하세요.</p>"
+    +'<div class="folder-preview">'+rows+"</div>"
+    +'<div class="mfoot"><button class="btn brass" id="folderStart"'
+    +(plan.uploadCount?"":" disabled")+">업로드 시작 ("+plan.uploadCount+"장)</button>"
+    +'<button class="btn" data-act="close">취소</button></div>');
+  $("modal").classList.add("wide");
+  bindModalActs("");
+  var start=$("folderStart");
+  if(start)start.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-folder-vis]"),function(sel){
+      var g=plan.groups[Number(sel.getAttribute("data-folder-vis"))];
+      if(g)g.visibility=sel.value;
+    });
+    runFolderUpload(plan);
+  };
+}
+function prepareFolderPhoto(file){
+  /* 이미 1MB 이하로 압축된 파일은 본 사진을 다시 압축하지 않고
+     그대로 올리고, 목록용 썸네일(480px)만 만듭니다 */
+  if(file.size>1024*1024)return compressImageFile(file);
+  if(!/^image\//.test(file.type||"")&&!FOLDER_PHOTO_EXT.test(file.name||""))
+    return Promise.reject(new Error("사진 파일만 올릴 수 있어요"));
+  return loadImageBitmap(file).then(function(bitmap){
+    return encodeScaled(bitmap,THUMB_MAX_EDGE,THUMB_QUALITY).then(function(thumb){
+      var w=bitmap.width,h=bitmap.height;
+      if(bitmap.close)bitmap.close();
+      var ext=(file.name.match(/\.([a-z0-9]+)$/i)||[])[1];
+      ext=ext?ext.toLowerCase().replace("jpeg","jpg"):"jpg";
+      var mime=file.type||({jpg:"image/jpeg",png:"image/png",webp:"image/webp",
+        gif:"image/gif",bmp:"image/bmp",avif:"image/avif",heic:"image/heic",
+        heif:"image/heif",tif:"image/tiff",tiff:"image/tiff"})[ext]||"image/jpeg";
+      return {mainBlob:new Blob([file],{type:mime}),mainExt:ext,width:w,height:h,
+        thumbBlob:thumb.blob,thumbExt:thumb.ext,
+        thumbWidth:thumb.width,thumbHeight:thumb.height,
+        originalSize:file.size,mainSize:file.size,thumbSize:thumb.blob.size};
+    });
+  }).catch(function(err){
+    throw new Error("사진을 읽지 못했어요 — HEIC 사진이면 JPG로 바꿔서 올려주세요 ("
+      +(err&&err.message?err.message:err)+")");
+  });
+}
+function folderPhotoMeta(item,group){
+  var text=item.path+" "+item.file.name,date="";
+  var m=text.match(/(20\d{2})[-_.](\d{2})[-_.](\d{2})/)
+    ||text.match(/(20\d{2})(\d{2})(\d{2})/);
+  if(m&&Number(m[2])>=1&&Number(m[2])<=12&&Number(m[3])>=1&&Number(m[3])<=31)
+    date=m[1]+"-"+m[2]+"-"+m[3];
+  if(!date&&item.file.lastModified){
+    var d=new Date(item.file.lastModified),pad=function(n){return (n<10?"0":"")+n};
+    date=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  var leaf=group.dirParts.length?group.dirParts[group.dirParts.length-1]:"";
+  var place=leaf.replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{2}[ _-]+/,"")||leaf;
+  return {title:item.base,date:date,year:date?date.slice(0,4):"",
+    place:place||group.label,event:leaf||place||group.label};
+}
+function runFolderUpload(plan){
+  if(folderUploading)return;
+  var queue=[];
+  plan.groups.forEach(function(g){
+    g.uploadItems.forEach(function(it){queue.push({group:g,item:it})});
+  });
+  var total=queue.length,done=0,uploaded=0,errors=[],cancelled=false,stopReason="";
+  var firstBoardId="";
+  folderUploading=true;
+  openModal('<div class="mhead"><h3>폴더 업로드 중</h3></div>'
+    +'<div class="folder-progress"><p class="fp-status" id="folderStatus">준비 중…</p>'
+    +'<div class="bar" role="progressbar" aria-label="폴더 업로드 진행률"><i id="folderBar" style="width:0%"></i></div>'
+    +'<p class="fp-file" id="folderFile"></p></div>'
+    +'<div class="mfoot"><button class="btn danger" id="folderCancel">중단</button></div>');
+  $("modal").classList.add("wide");
+  var cancelBtn=$("folderCancel");
+  if(cancelBtn)cancelBtn.onclick=function(){
+    cancelled=true;
+    cancelBtn.disabled=true;cancelBtn.textContent="중단 중…";
+  };
+  function progress(current){
+    var pct=total?Math.round(done/total*100):100;
+    var st=$("folderStatus"),bar=$("folderBar"),fl=$("folderFile");
+    if(st)st.textContent=done+"/"+total+"장 ("+pct+"%) · 올라간 사진 "+uploaded+"장"
+      +(errors.length?" · 실패 "+errors.length+"장":"");
+    if(bar)bar.style.width=pct+"%";
+    if(fl)fl.textContent=current||"";
+  }
+  function finish(){
+    folderUploading=false;
+    render();
+    var summary=(cancelled?"업로드를 중단했어요. ":"폴더 업로드가 끝났어요. ")
+      +"올라간 사진 "+uploaded+"장"
+      +(plan.dupCount?" · 중복 "+plan.dupCount+"장 건너뜀":"")
+      +(plan.nonPhoto?" · 사진 아닌 파일 "+plan.nonPhoto+"개 건너뜀":"")
+      +(errors.length?" · 실패 "+errors.length+"장":"")
+      +(stopReason?" · "+stopReason:"")
+      +" — 같은 폴더를 다시 넣으면 이미 올라간 사진은 건너뛰고 남은 것만 이어서 올라갑니다.";
+    openModal('<div class="mhead"><h3>'+(cancelled?"폴더 업로드 중단":"폴더 업로드 완료")+"</h3>"
+      +'<button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+      +'<p style="font-size:14.5px;line-height:1.7">'+esc(summary)+"</p>"
+      +(errors.length?'<div class="import-errors">'+errors.slice(0,10).map(esc).join("<br>")
+        +(errors.length>10?"<br>… 외 "+(errors.length-10)+"장":"")+"</div>":"")
+      +'<div class="mfoot">'
+      +(firstBoardId?'<button class="btn brass" id="folderGoBoard">사진 게시판에서 보기</button>':"")
+      +'<button class="btn" data-act="close">닫기</button></div>');
+    $("modal").classList.add("wide");
+    bindModalActs("");
+    var go=$("folderGoBoard");
+    if(go)go.onclick=function(){
+      currentTravelBoardId=firstBoardId;
+      closeModal();showView("travel");renderPhotos();
+    };
+  }
+  /* 새 게시판을 먼저 만들고 서버에 저장한 뒤 사진을 올립니다
+     (R2 Worker가 게시판 공개 범위를 서버에서 확인하기 때문) */
+  var created=[];
+  plan.groups.forEach(function(g){
+    if(g.blocked||g.board||!g.uploadItems.length)return;
+    var nb=ensureTravelBoard({id:"travel-"+(++uid),type:"photo",label:g.label,
+      desc:"폴더 업로드로 만든 사진 게시판",
+      visibility:normalizeVisibility(g.visibility||"members"),
+      allowedUsers:[],travelVisMigrated:true});
+    travelBoards.push(nb);g.board=nb;created.push(nb);
+  });
+  var prepare=created.length
+    ?pushAll(true,true).then(function(ok){
+        if(!ok)throw new Error("새 게시판을 서버에 저장하지 못했어요 — 인터넷 연결을 확인하고 같은 폴더를 다시 넣어주세요");
+      })
+    :Promise.resolve();
+  progress("게시판을 준비하는 중…");
+  prepare.then(function(){
+    var chain=Promise.resolve();
+    queue.forEach(function(job){
+      chain=chain.then(function(){
+        if(cancelled)return;
+        var g=job.group,it=job.item;
+        progress(g.label+" · "+it.file.name);
+        return prepareFolderPhoto(it.file).then(function(prep){
+          var incoming=prep.mainSize+prep.thumbSize;
+          if(photoKnownBytes(photos)+incoming>PHOTO_USAGE_LIMIT
+              ||(r2UsageBytes!=null&&r2UsageBytes+incoming>PHOTO_USAGE_LIMIT)){
+            cancelled=true;
+            stopReason="사진 용량이 9GB 한도에 닿아 멈췄어요";
+            return;
+          }
+          return uploadPhotoPrepared(prep,g.board.id).then(function(fields){
+            var meta=folderPhotoMeta(it,g);
+            var rec={id:"ph"+(++uid),boardId:g.board.id,title:meta.title,
+              year:meta.year,date:meta.date,place:meta.place,event:meta.event,
+              memo:"",pos:"50% 50%",fileName:it.file.name,fileSize:it.file.size};
+            Object.keys(fields).forEach(function(k){rec[k]=fields[k]});
+            return insertPhotoRow(rec).then(function(){
+              photos.unshift(rec);
+              uploaded++;
+              if(!firstBoardId)firstBoardId=g.board.id;
+            });
+          });
+        }).catch(function(err){
+          errors.push(it.path+": "+(err&&err.message?err.message:err));
+        }).then(function(){
+          done++;progress("");
+        });
+      });
+    });
+    return chain;
+  }).catch(function(err){
+    errors.push(err&&err.message?err.message:String(err));
+    cancelled=true;
+  }).then(finish);
+}
+function openFolderUploadPicker(){
+  if(folderUploading){toast("폴더 업로드가 진행 중입니다");return}
+  if(!isOwner&&!uploadableTravelBoards().length){
+    if(!currentUser)openOwnerGate(function(){openFolderUploadPicker()});
+    else toast("사진을 등록할 수 있는 게시판이 없어요 — 새 게시판 생성은 관리자만, 권한자는 기존 권한자공개 게시판에만 등록할 수 있습니다");
+    return;
+  }
+  var input=$("folderUploadInput");
+  if(input)input.click();
+}
+(function bindFolderUpload(){
+  var btn=$("folderUploadBtn");
+  if(btn)btn.onclick=openFolderUploadPicker;
+  var input=$("folderUploadInput");
+  if(input)input.onchange=function(){
+    var entries=folderEntriesFromFiles(input.files);
+    input.value="";
+    if(entries.length)openFolderPreview(planFolderUpload(entries));
+  };
+  var drop=$("folderDrop");
+  if(drop){
+    drop.onclick=openFolderUploadPicker;
+    drop.addEventListener("dragover",function(e){
+      e.preventDefault();drop.classList.add("drag");
+    });
+    drop.addEventListener("dragleave",function(){drop.classList.remove("drag")});
+    drop.addEventListener("drop",function(e){
+      e.preventDefault();drop.classList.remove("drag");
+      if(folderUploading){toast("폴더 업로드가 진행 중입니다");return}
+      if(!isOwner&&!uploadableTravelBoards().length){
+        toast("사진을 등록할 수 있는 게시판이 없어요");return;
+      }
+      folderEntriesFromDrop(e.dataTransfer).then(function(entries){
+        if(entries.length)openFolderPreview(planFolderUpload(entries));
+        else toast("폴더를 읽지 못했어요 — 폴더 업로드 버튼으로 선택해주세요");
+      });
+    });
+  }
+})();
+
 Array.prototype.forEach.call(document.querySelectorAll("#groupSeg button"),function(el){
   el.onclick=function(){
     Array.prototype.forEach.call(document.querySelectorAll("#groupSeg button"),function(b){b.classList.remove("on")});
@@ -6920,11 +7705,12 @@ function roFieldMap(board){
     category:"cat",type:"cat",kind:"cat",분류:"cat",구분:"cat",종류:"cat",
     sourceid:"sourceId",식별자:"sourceId",출처id:"sourceId",id:"sourceId",
     sourceurl:"sourceUrl",url:"sourceUrl",원문url:"sourceUrl",링크:"sourceUrl",
+    ragmayaurl:"ragmayaUrl",라그마야url:"ragmayaUrl",라그마야링크:"ragmayaUrl",라그마야:"ragmayaUrl",
     body:"memo",설명:"memo",메모:"memo",guide:"steps",공략:"steps",진행단계:"steps"};
   Object.keys(aliases).forEach(function(a){
     var t=aliases[a],k=importNormKey(a);
     if(map[k])return;
-    if(t==="sourceId"||t==="sourceUrl"
+    if(t==="sourceId"||t==="sourceUrl"||t==="ragmayaUrl"
       ||(board.fields||[]).some(function(f){return f[0]===t}))map[k]=t;
   });
   return map;
@@ -6948,6 +7734,7 @@ function roImportRow(boardKey,raw){
         Object.keys(d.fields).forEach(function(k){src[k]=d.fields[k]});
       if(d.sourceId!=null)src.sourceId=d.sourceId;
       if(d.sourceUrl)src.sourceUrl=d.sourceUrl;
+      if(d.ragmayaUrl)src.ragmayaUrl=d.ragmayaUrl;
     }
     Object.keys(raw).forEach(function(k){
       if(k!=="fields"&&k!=="data"&&k!=="board"&&k!=="boardKey"&&k!=="board_id")src[k]=raw[k];
@@ -7505,6 +8292,7 @@ function openManager(section){
   var mgmtBody='<div class="mgr-quick">'
     +'<button class="btn brass" type="button" id="mgrAddGame">＋ 게임 추가</button>'
     +'<button class="btn brass" type="button" id="mgrAddTravel">＋ 사진 게시판 추가</button>'
+    +'<button class="btn brass" type="button" id="mgrFolderUpload">📁 폴더 업로드</button>'
     +'<button class="btn brass" type="button" id="mgrAddBanner">＋ 배너 추가</button></div>'
     +'<p style="color:var(--muted);font-size:12.5px;margin:0 0 12px">게시판 행의 <b>이름 변경</b> 버튼을 누르면 현재 이름이 들어간 입력칸이 나옵니다. 새 이름을 저장하면 메뉴·게시판 목록·제목에 바로 반영되고, 게시판 ID와 글·사진·항목, 공개 범위와 허용 목록은 그대로 유지됩니다. 공개 범위와 허용 이메일은 <b>② 게시판 공개 범위</b>에서 정합니다.</p>'
     +groupHtml("mgmt-notice","NOTICE 게시판","게시판 "+noticeBoards.length+"개",noticeRows)
@@ -7915,6 +8703,8 @@ function openManager(section){
     };
   });
   $("mgrAddGame").onclick=function(){openGameForm()};
+  var mgrFolder=$("mgrFolderUpload");
+  if(mgrFolder)mgrFolder.onclick=function(){openFolderUploadPicker()};
   $("mgrAddBanner").onclick=function(){openBannerForm(null,true)};
   Array.prototype.forEach.call(document.querySelectorAll("[data-mgr-banner-edit]"),function(el){
     el.onclick=function(){openBannerForm(el.getAttribute("data-mgr-banner-edit"),true)};
@@ -8215,12 +9005,14 @@ function bulkEntryFromItem(boardId,item,opts){
     data={fields:clone(item.fields)};keepId=true;
     if(item.sourceId!=null)data.sourceId=item.sourceId;
     if(item.sourceUrl)data.sourceUrl=item.sourceUrl;
+    if(item.ragmayaUrl)data.ragmayaUrl=item.ragmayaUrl;
     title=item.title||item.name||item.fields.name||"";
     body=item.body||item.memo||item.steps||"";
   }else if(opts.wrapFields){
     data={fields:clone(item)};
     if(item.sourceId!=null)data.sourceId=item.sourceId;
     if(item.sourceUrl)data.sourceUrl=item.sourceUrl;
+    if(item.ragmayaUrl)data.ragmayaUrl=item.ragmayaUrl;
     title=item.name||item.title||"";
     body=item.body||item.memo||item.steps||"";
   }else{
@@ -8688,7 +9480,8 @@ function buildPayload(){
         thumb_storage_path:x.thumb_storage_path||"",r2_key:x.r2_key||"",thumb_r2_key:x.thumb_r2_key||"",
         size_bytes:Number(x.size_bytes)||0,thumb_size_bytes:Number(x.thumb_size_bytes)||0,
         width:Number(x.width)||0,height:Number(x.height)||0,
-        original_size_bytes:Number(x.original_size_bytes)||0}});
+        original_size_bytes:Number(x.original_size_bytes)||0,
+        fileName:x.fileName||"",fileSize:Number(x.fileSize)||0}});
   });
   var bannerMeta={items:{},deletedDefaults:deletedDefaultBanners.slice(),
     hiddenDefaults:currentHiddenDefaultBanners()};
@@ -9147,6 +9940,7 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
       size_bytes:Number(d.size_bytes)||0,thumb_size_bytes:Number(d.thumb_size_bytes)||0,
       width:Number(d.width)||0,height:Number(d.height)||0,
       original_size_bytes:Number(d.original_size_bytes)||0,
+      fileName:d.fileName||"",fileSize:Number(d.fileSize)||0,
       pos:d.pos||"50% 50%",memo:d.memo||"",ex:d.ex?1:0,
       visibility:visFromDb(pr,d.vis),allowedUsers:sbAllowed(pr)};
   }).concat(convertedTravelPhotos);
