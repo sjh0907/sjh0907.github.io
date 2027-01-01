@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Journey of Jameshim</title>
+<meta http-equiv="Cache-Control" content="no-cache">
+<!-- auth-load-fix-2027-01-01: 익명 조회 잠금 분리·무효 세션 정리 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Noto+Serif+KR:wght@600;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1121,7 +1123,7 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
           <li><b>다시 불러오기</b> — <code>JSON 가져오기</code>로 백업 파일을 불러오면 그 내용이 Supabase에도 동기화됩니다.</li>
           <li><b>데이터 한꺼번에 가져오기</b> — 상단 <code>게시판관리</code>(관리자 로그인 후) ④ <code>데이터 가져오기·내보내기</code>에서 가져오기 파일 하나를 고르면, 게시판을 만들고 항목을 500건씩 나눠 저장합니다. 라그나로크 가져오기 파일과 대항해시대 가져오기 파일 모두 쓸 수 있습니다. 이미 있는 항목은 최신 내용으로 업데이트하고, 완료 후 넣음/업데이트/건너뜀/실패 요약을 보여줍니다. 공개용 사실 데이터 파일(<code>uwo-import-public.json</code>, 설명문·공략 없이 사실 데이터만 분리한 파일)은 출처 표기와 함께 <b>전체공개</b>로 들어가고, 전체 백업 파일은 <b>비공개</b>로만 들어가며, 그 외 파일은 게시판에 설정된 공개 범위(전체공개·권한자공개·비공개)대로 저장됩니다.</li>
           <li><b>조이 자료 백업(예정)</b> — 대항해시대 조이 자료를 백업해 넣을 자리가 준비돼 있습니다. <code>조이 백업 양식 받기</code>로 게시판별 필드 양식을 내려받고, 백업 JSON이 준비되면 <code>조이 백업 가져오기</code>로 퀘스트·발견물·장비품 등에 한 번에 넣을 수 있습니다. 실제 자료 가져오기는 따로 요청할 때 진행합니다.</li>
-          <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, 처음에는 전체공개 게시판을 익명으로 먼저 보여주고, 로그인 세션·프로필·권한 확인은 따로 진행합니다. 로그인 권한으로 불러오기에 실패하면 세션을 새로고침해 간격을 늘려가며 최대 5회까지 자동으로 다시 시도하고, 실패한 조회는 따로 재시도합니다. 예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류(연결·세션 만료·권한)와 다시 연결 버튼을 표시합니다.</li>
+          <li><b>Supabase 연동</b> — 게시판·게임·항목·사진·배너와 공개 범위·허용 이메일 목록은 Supabase 테이블에 저장되고, 사진 파일은 Storage 버킷(<code>photos</code>)에 올라갑니다. 어느 기기에서 접속해도 같은 내용이 보이고, 목록은 게시판을 열 때 50건씩 서버에서 불러오고, 처음에는 전체공개 게시판을 로그인 세션과 분리된 익명 연결로 먼저 보여주고, 로그인 세션·프로필·권한 확인은 따로 진행합니다. 세션이 무효면 이 기기 세션을 정리하고 다시 로그인을 안내합니다. 로그인 권한으로 불러오기에 실패하면 세션을 새로고침해 간격을 늘려가며 최대 5회까지 자동으로 다시 시도하고, 실패한 조회는 따로 재시도합니다. 예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류(연결·세션 만료·권한)와 다시 연결 버튼을 표시합니다.</li>
         </ol>
       </div>
       <div class="box">
@@ -9063,8 +9065,10 @@ Array.prototype.forEach.call(document.querySelectorAll(".mgr-open"),function(el)
      공개 범위 3단계(전체공개/권한자공개/비공개)와 허용 이메일 목록은 RLS(can_read/is_admin)가 검사합니다.
    - 편집이 일어나면(render 경유) 잠시 뒤 전체 상태를 테이블에 upsert 동기화하고,
      로컬에서 삭제된 행은 테이블에서도 삭제합니다.
-   - 전체공개 게시판은 익명으로 먼저 보여주고, 세션·프로필·권한 확인은
-     따로 진행합니다. 로그인 권한 조회가 실패하면 세션을 새로고침해 간격을
+   - 전체공개 게시판은 로그인 세션과 인증 잠금을 공유하지 않는 익명
+     연결로 먼저 보여주고, 세션·프로필·권한 확인은 따로 진행합니다.
+     세션이 무효면 이 기기 세션을 정리하고 재로그인을 안내합니다.
+     로그인 권한 조회가 실패하면 세션을 새로고침해 간격을
      늘려가며 최소 5회 자동 재시도하고, 실패한 조회만 따로 재시도합니다.
      어느 조회가 실패해도 전체공개 게시판과 기본 메뉴는 유지됩니다.
      예시 데이터로 대신 보여주지는 않으며, 최종 실패 시에만 오류 종류
@@ -9097,6 +9101,8 @@ var sbAuthPending=false; /* 세션·프로필 확인 중 */
 var sbHadSession=false; /* 이번 로드에서 로그인 세션이 있었음 */
 var sbLoadSeq=0,sbAppliedSeq=0; /* 오래된 로드 결과가 최신 결과를 덮지 않게 */
 var sbAuthRetryTimer=null,sbProfileRetryTimer=null;
+var sbAuthTrackPromise=null; /* 세션 확인 중복 실행 방지 */
+var sbFullLoadPromise=null,sbFullLoadUserId=null,sbAnonLoadPromise=null; /* 같은 조회 중복 실행 방지 */
 var sbAuthRetryCount=0,sbProfileRetryCount=0;
 var SB_AUTH_TIMEOUT_MS=8000; /* 세션·프로필 조회 시간 초과 */
 var SB_QUERY_TIMEOUT_MS=20000; /* 게시판 조회 시간 초과 */
@@ -9109,10 +9115,32 @@ function sbWithTimeout(promise,ms,label){
     setTimeout(function(){reject(new Error(label+" 시간 초과"))},ms);
   })]);
 }
+/* 인증 요청이 응답 없이 멈추면 인증 잠금을 계속 붙잡아 로그인·게시판
+   조회가 전부 막힙니다. 실제 요청 자체를 시간 초과로 끊어 잠금을
+   풀어줍니다(인증 12초, 그 밖의 조회·업로드 45초). */
+function sbFetchWithTimeout(input,init){
+  init=init||{};
+  if(typeof AbortController==="undefined"||init.signal)return fetch(input,init);
+  var url=String((input&&input.url)||input||"");
+  var ms=url.indexOf("/auth/v1/")>-1?12000:45000;
+  var ctl=new AbortController();
+  var timer=setTimeout(function(){ctl.abort()},ms);
+  var opts={};Object.keys(init).forEach(function(k){opts[k]=init[k]});
+  opts.signal=ctl.signal;
+  return fetch(input,opts).then(
+    function(r){clearTimeout(timer);return r},
+    function(e){clearTimeout(timer);throw e});
+}
 function sbEnsureAnonClient(){
   if(!sbAnonClient&&window.supabase&&window.supabase.createClient)
+    /* storageKey를 메인 클라이언트와 다르게 둬야 합니다. 같으면 두
+       클라이언트가 같은 인증 잠금(lock:<storageKey>)을 공유해,
+       낡은 로그인 세션 새로고침이 멈출 때 전체공개 익명 조회까지
+       함께 막혀 로그인 상태에서만 게시판이 안 뜹니다. */
     sbAnonClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,
+        storageKey:"jameshim-public-read"},
+      global:{fetch:sbFetchWithTimeout}
     });
   return sbAnonClient;
 }
@@ -10390,6 +10418,11 @@ function loadRemote(attempt,opts){
   var client=opts.client||sbClient;
   var anonymous=!!opts.anonymous;
   var provisional=!!opts.provisional;
+  /* 같은 조회를 겹쳐 실행하면 인증 잠금 대기와 중복 요청만 늘어납니다.
+     로그인 사용자가 바뀐 경우에만 새로 불러옵니다. */
+  if(!attempt&&anonymous&&sbAnonLoadPromise)return sbAnonLoadPromise;
+  if(!attempt&&!anonymous&&sbFullLoadPromise
+    &&sbFullLoadUserId===(currentUser?currentUser.id:""))return sbFullLoadPromise;
   if(!opts.seq)opts.seq=++sbLoadSeq;
   if(!client){
     if(!sbEverLoaded){
@@ -10433,7 +10466,7 @@ function loadRemote(attempt,opts){
   }
   /* 게임·게시판만 핵심 조회입니다. 가져온 게시판의 항목은 여기서 읽지 않고
      게시판별 개수(count)만 받아 목록을 열 때 50건씩 가져옵니다. */
-  return Promise.all([sel("games",1),sel("boards",1),optionalSel("photos",0),optionalSel("banners",1),optionalSel("site_settings",0)])
+  var job=Promise.all([sel("games",1),sel("boards",1),optionalSel("photos",0),optionalSel("banners",1),optionalSel("site_settings",0)])
     .then(function(all){
       var g=all[0],b=all[1],p=all[2].rows,bn=all[3].rows,st=all[4].rows;
       var partialErrors=[all[2].error,all[3].error,all[4].error].filter(Boolean);
@@ -10490,8 +10523,15 @@ function loadRemote(attempt,opts){
         sbLastErrorKind="";sbLastErrorMessage="";
         sbPartialLoad=!!r.partialErrors.length;
         if(provisional){
-          /* 전체공개 먼저 표시: 로그인 확인이 끝나면 전체 데이터로 교체됩니다 */
-          sbProvisionalPublic=true;sbAnonMode=false;isOwner=false;
+          if(!sbAuthPending&&!currentUser&&(sbSessionExpired||sbHadSession)){
+            /* 로그인 확인이 이미 무효 세션으로 끝난 뒤 도착한 전체공개
+               조회입니다. 불러오는 중 배너에 머물지 않고 재로그인
+               안내로 확정합니다. */
+            sbProvisionalPublic=false;sbAnonMode=true;isOwner=false;
+          }else{
+            /* 전체공개 먼저 표시: 로그인 확인이 끝나면 전체 데이터로 교체됩니다 */
+            sbProvisionalPublic=true;sbAnonMode=false;isOwner=false;
+          }
         }else if(anonymous){
           sbAnonMode=true;sbProvisionalPublic=false;isOwner=false;
         }else{
@@ -10584,10 +10624,20 @@ function loadRemote(attempt,opts){
       sbRetryAttempt=0;sbRetryNote="";
       if(sbEverLoaded){
         /* 로그인 권한 조회만 실패한 경우: 보여준 전체공개 게시판과
-           기본 메뉴를 유지하고, 로그인 경로만 따로 재시도합니다 */
+           기본 메뉴를 유지하고, 로그인 경로만 따로 재시도합니다.
+           단, 세션 자체가 무효면 낡은 토큰을 붙잡고 재시도만 반복하지
+           않도록 이 기기 세션을 정리하고 재로그인을 안내합니다. */
         sbStatus="online";
         sbAnonMode=!!(currentUser||sbHadSession||sbSessionExpired);
         sbProvisionalPublic=false;isOwner=false;
+        if(kind==="session"&&currentUser){
+          return sbClearStaleSession().then(function(){
+            sbAnonMode=true;sbProvisionalPublic=false;isOwner=false;
+            sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
+            updateSbNotice();
+            return false;
+          });
+        }
         sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
         updateSbNotice();
         if(currentUser)sbScheduleAuthRetry(opts.bgCount||0);
@@ -10598,13 +10648,30 @@ function loadRemote(attempt,opts){
       if((currentUser||sbHadSession||sbSessionExpired)&&sbEnsureAnonClient()){
         sbRetryNote="전체공개 게시판만 익명으로 불러오고 있어요.";
         sbStatus="loading";updateSbNotice();
-        return loadRemote(0,{client:sbAnonClient,anonymous:true});
+        var startAnon=function(){
+          return loadRemote(0,{client:sbAnonClient,anonymous:true})};
+        return (kind==="session"&&currentUser)
+          ?sbClearStaleSession().then(startAnon):startAnon();
       }
       sbStatus="offline";sbSeeded=false;isOwner=false;
       sbApplying=true;try{updateOwnerUI()}finally{sbApplying=false}
       updateSbNotice();
       return false;
     });
+  if(!attempt&&anonymous){
+    sbAnonLoadPromise=job.then(
+      function(v){sbAnonLoadPromise=null;return v},
+      function(e){sbAnonLoadPromise=null;throw e});
+    return sbAnonLoadPromise;
+  }
+  if(!attempt&&!anonymous){
+    sbFullLoadUserId=currentUser?currentUser.id:"";
+    sbFullLoadPromise=job.then(
+      function(v){sbFullLoadPromise=null;return v},
+      function(e){sbFullLoadPromise=null;throw e});
+    return sbFullLoadPromise;
+  }
+  return job;
 }
 /* ----- Auth ----- */
 /* 만료된 세션을 이 기기에서만 정리합니다(다른 기기 로그인은 유지).
@@ -10725,8 +10792,11 @@ function sbFinalizeProvisionalAsVisitor(){
    진행되며, 여기서 어느 조회가 실패해도 전체공개 게시판은 유지됩니다. */
 function sbRunAuthTrack(isRetry){
   if(!sbClient)return Promise.resolve(false);
+  /* 다시 연결·자동 재시도가 겹쳐도 세션 확인은 한 번만 실행합니다.
+     겹친 확인은 인증 잠금 대기만 늘려 조회를 더 늦춥니다. */
+  if(sbAuthTrackPromise)return sbAuthTrackPromise;
   sbAuthPending=true;updateSbNotice();
-  return sbWithTimeout(sbClient.auth.getSession(),SB_AUTH_TIMEOUT_MS,"세션 확인")
+  var job=sbWithTimeout(sbClient.auth.getSession(),SB_AUTH_TIMEOUT_MS,"세션 확인")
     .then(function(res){
       if(res.error)throw res.error;
       var session=res.data&&res.data.session;
@@ -10786,10 +10856,23 @@ function sbRunAuthTrack(isRetry){
     })
     .catch(function(err){
       /* 세션 확인 자체가 실패해도 전체공개 게시판과 기본 메뉴는 유지하고,
-         로그인 경로만 따로 재시도합니다 */
+         로그인 경로만 따로 재시도합니다. 세션 자체가 무효면 정리해
+         재로그인 안내로 확정합니다. */
       sbAuthPending=false;
       sbLastErrorKind=sbClassifyError(err);
       sbLastErrorMessage=String((err&&err.message)||err||"");
+      if(sbLastErrorKind==="session"&&(currentUser||sbHadSession)){
+        return sbClearStaleSession().then(function(){
+          if(sbEverLoaded){
+            sbProvisionalPublic=false;sbAnonMode=true;updateOwnerUI();
+            updateSbNotice();return false;
+          }
+          if(sbEnsureAnonClient())
+            return loadRemote(0,{client:sbAnonClient,anonymous:true});
+          sbStatus="offline";isOwner=false;updateOwnerUI();
+          updateSbNotice();return false;
+        });
+      }
       if(sbEverLoaded){
         sbProvisionalPublic=false;
         sbAnonMode=!!(currentUser||sbHadSession);
@@ -10803,6 +10886,10 @@ function sbRunAuthTrack(isRetry){
       updateSbNotice();
       return false;
     });
+  sbAuthTrackPromise=job.then(
+    function(v){sbAuthTrackPromise=null;return v},
+    function(e){sbAuthTrackPromise=null;throw e});
+  return sbAuthTrackPromise;
 }
 function initSupabase(retry,attempt){
   attempt=attempt||0;
@@ -10835,7 +10922,9 @@ function initSupabase(retry,attempt){
   sbInitStarted=true;
   if(!sbClient){
     sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,
+        lockAcquireTimeout:15000},
+      global:{fetch:sbFetchWithTimeout}
     });
     sbClient.auth.onAuthStateChange(function(event,session){
       /* 콜백 안에서 바로 Supabase를 호출하면 인증 잠금과 겹쳐 멈출 수 있어
