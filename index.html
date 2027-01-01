@@ -161,6 +161,26 @@ button.jrow:hover{background:var(--panel2)}
 .jrow h4{margin:0 0 3px;font-size:15.5px}
 .jrow p{margin:0;color:var(--muted);font-size:13.5px;white-space:pre-wrap}
 .jrow .acts{margin-left:auto;display:flex;gap:6px;flex:none}
+.jrow .post-thumb{width:88px;height:66px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
+.jrow[data-post-open]{cursor:pointer}
+.jrow[data-post-open]:hover{background:var(--panel2)}
+.post-detail-meta{color:var(--muted);font-size:13px;margin:2px 0 12px}
+.post-detail-body{white-space:pre-wrap;font-size:15px;line-height:1.7;margin:0 0 16px}
+.post-detail-imgs figure{margin:0 0 14px}
+.post-detail-imgs img{width:100%;border-radius:12px;display:block;cursor:zoom-in}
+.attach-previews{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 8px}
+.attach-prev{position:relative;width:106px}
+.attach-prev img{width:106px;height:80px;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
+.attach-prev button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;background:rgba(8,20,32,.74);color:#fff;font-size:11.5px;font-weight:700;padding:4px 9px;cursor:pointer}
+.attach-prev span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.img-lightbox{position:fixed;inset:0;background:rgba(4,10,18,.95);z-index:90;display:none}
+.img-lightbox.open{display:block}
+.img-lightbox .lb-scroll{position:absolute;inset:0;overflow:auto;padding:20px;text-align:center}
+.img-lightbox img{max-width:100%;max-height:calc(100dvh - 40px);border-radius:8px;cursor:zoom-in}
+.img-lightbox img.actual{max-width:none;max-height:none;cursor:zoom-out}
+.img-lightbox .lb-close{position:absolute;top:14px;right:14px;z-index:2;border:0;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;font-weight:800;padding:9px 16px;cursor:pointer}
+.img-lightbox .lb-hint{position:absolute;left:0;right:0;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center;color:#cfe0ec;font-size:12.5px;pointer-events:none}
+@media(max-width:640px){.jrow .post-thumb{width:100%;height:160px}}
 
 footer{margin-top:52px;background:var(--navy);color:#a9bfd0;padding:30px 0 calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
@@ -1130,6 +1150,11 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
   <div class="modal" id="modal"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="img-lightbox" id="imgLightbox" role="dialog" aria-modal="true" aria-label="원본 크기 이미지">
+  <button class="lb-close" id="lbClose" type="button">닫기 ✕</button>
+  <div class="lb-scroll" id="lbScroll"><img id="lbImg" alt="첨부 이미지 원본 크기"></div>
+  <div class="lb-hint">이미지를 누르면 원본 크기(1:1)로 보고, 다시 누르면 화면에 맞춥니다</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script>
@@ -4525,8 +4550,16 @@ function renderPostBoards(containerId,boards,showHead){
     var q=(generalQ[b.id]||"").toLowerCase();
     var posts=b.posts.filter(function(x){return !q||(x.title+" "+x.body).toLowerCase().indexOf(q)>-1});
     var actsCls=isGeneralPostBoard(b)?"acts":"acts owner-only";
+    var isNotice=b.type==="notice";
     var rows=posts.length?posts.map(function(x){
-      return '<div class="jrow"><span class="date">'+esc(x.date)+'</span><div><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h4><p>'+esc(x.body)+'</p></div>'
+      var imgs=Array.isArray(x.images)?x.images:[];
+      var thumb=(isNotice&&imgs.length)
+        ?'<img class="post-thumb" data-notice-thumb="'+esc(b.id)+'|'+esc(x.id)+'" src="'+esc(PHOTO_PLACEHOLDER)+'" alt="" loading="lazy">':"";
+      return '<div class="jrow"'+(isNotice?' data-post-open="'+esc(b.id)+'|'+esc(x.id)+'" title="눌러서 자세히 보기"':"")
+        +'><span class="date">'+esc(x.date)+'</span>'+thumb
+        +'<div><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")
+        +(imgs.length>1?'<span class="ex-pill">이미지 '+imgs.length+'장</span>':"")+'</h4>'
+        +(x.body?'<p>'+esc(x.body)+'</p>':"")+'</div>'
         +'<span class="'+actsCls+'"><button class="btn sm" data-post-edit="'+esc(b.id)+'|'+esc(x.id)+'">수정</button><button class="btn sm danger" data-post-del="'+esc(b.id)+'|'+esc(x.id)+'">삭제</button></span></div>';
     }).join(""):'<div class="empty"><b>'+(q?"검색 결과가 없어요":"아직 등록된 글이 없습니다")+'</b>'+(q?"다른 제목으로 검색해보세요.":canWritePostBoard(b)?"새 글을 써보세요.":isGeneralPostBoard(b)?"로그인하면 새 글을 쓸 수 있어요.":"다른 게시판을 둘러보세요.")+'</div>';
     var head=showHead
@@ -4553,6 +4586,14 @@ function renderPostBoards(containerId,boards,showHead){
     }
     confirmDeletePost(a[0],a[1]);
   }});
+  Array.prototype.forEach.call($(containerId).querySelectorAll("[data-post-open]"),function(el){
+    el.onclick=function(e){
+      if(e.target.closest&&e.target.closest(".acts"))return;
+      var a=el.getAttribute("data-post-open").split("|");
+      openPostDetail(a[0],a[1]);
+    };
+  });
+  hydrateNoticeThumbs($(containerId));
 }
 function renderHomeNotice(){
   if(noticeBoards[0]&&!canViewBoard(noticeBoards[0])){
@@ -4561,11 +4602,18 @@ function renderHomeNotice(){
   }
   var posts=noticeBoards[0]?noticeBoards[0].posts.slice(0,3):[];
   $("homeNotice").innerHTML=posts.length?posts.map(function(x){
-    return '<button class="jrow" data-home-notice="1"><span class="date">'+esc(x.date)+'</span><span><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")+'</h4><p>'+esc(x.body)+'</p></span></button>';
+    var imgs=Array.isArray(x.images)?x.images:[];
+    var thumb=imgs.length
+      ?'<img class="post-thumb" data-notice-thumb="'+esc(noticeBoards[0].id)+'|'+esc(x.id)+'" src="'+esc(PHOTO_PLACEHOLDER)+'" alt="" loading="lazy">':"";
+    return '<button class="jrow" data-home-notice="'+esc(x.id)+'"><span class="date">'+esc(x.date)+'</span>'+thumb
+      +'<span><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")
+      +(imgs.length>1?'<span class="ex-pill">이미지 '+imgs.length+'장</span>':"")+'</h4>'
+      +(x.body?'<p>'+esc(x.body)+'</p>':"")+'</span></button>';
   }).join(""):'<div class="empty"><b>아직 등록된 공지가 없습니다</b>'+(isOwner?"NOTICE에서 첫 공지를 써보세요.":"새 소식이 올라오면 이곳에서 확인할 수 있어요.")+'</div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-home-notice]"),function(el){
-    el.onclick=function(){showView("notice")};
+    el.onclick=function(){openPostDetail(noticeBoards[0].id,el.getAttribute("data-home-notice"))};
   });
+  hydrateNoticeThumbs($("homeNotice"));
 }
 function uniqVals(key,list){var seen={},out=[];(list||photos).forEach(function(x){if(x[key]&&!seen[x[key]]){seen[x[key]]=1;out.push(x[key])}});return out.sort()}
 var PHOTO_PLACEHOLDER="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="100%" height="100%" fill="#d8e2ea"/><text x="50%" y="52%" font-size="22" fill="#5b7186" text-anchor="middle" font-family="sans-serif">사진 불러오는 중</text></svg>');
@@ -4828,7 +4876,11 @@ function closeModal(){
   $("overlay").classList.remove("open");
 }
 $("overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if($("imgLightbox").classList.contains("open")){closeImageLightbox();return}
+  closeModal();
+});
 function bindModalActs(id){
   Array.prototype.forEach.call(document.querySelectorAll("#modal [data-act]"),function(el){
     el.onclick=function(){
@@ -6381,6 +6433,20 @@ function cleanRows(boardDef,rows,key){
     return clean;
   });
 }
+function cleanAttachImages(list){
+  if(!Array.isArray(list))return [];
+  return list.filter(function(a){return a&&typeof a==="object"
+      &&(a.r2_key||a.storage_path||a.src)}).map(function(a){
+    return {storage_provider:typeof a.storage_provider==="string"?a.storage_provider:"",
+      r2_key:typeof a.r2_key==="string"?a.r2_key:"",
+      thumb_r2_key:typeof a.thumb_r2_key==="string"?a.thumb_r2_key:"",
+      storage_path:typeof a.storage_path==="string"?a.storage_path:"",
+      thumb_storage_path:typeof a.thumb_storage_path==="string"?a.thumb_storage_path:"",
+      src:validSrc(a.src)?a.src:"",thumb_src:validSrc(a.thumb_src)?a.thumb_src:"",
+      size_bytes:Number(a.size_bytes)||0,thumb_size_bytes:Number(a.thumb_size_bytes)||0,
+      width:Number(a.width)||0,height:Number(a.height)||0};
+  });
+}
 function cleanPostBoards(list,fallbackLabel){
   return list.filter(function(b){return b&&typeof b==="object"&&Array.isArray(b.posts)}).map(function(b){
     return {id:(typeof b.id==="string"&&b.id)?b.id:"g"+(++uid),
@@ -6390,7 +6456,7 @@ function cleanPostBoards(list,fallbackLabel){
       visibility:normalizeVisibility(b.visibility),
       allowedUsers:normalizeAllowedUsers(b.allowedUsers),
       posts:b.posts.filter(function(x){return x&&typeof x==="object"}).map(function(x){
-        return {id:"p"+(++uid),date:typeof x.date==="string"?x.date:"",title:typeof x.title==="string"?x.title:"(제목 없음)",body:typeof x.body==="string"?x.body:""};
+        return {id:"p"+(++uid),date:typeof x.date==="string"?x.date:"",title:typeof x.title==="string"?x.title:"(제목 없음)",body:typeof x.body==="string"?x.body:"",images:cleanAttachImages(x.images)};
       })};
   });
 }
@@ -6668,7 +6734,7 @@ function makeCustomBoard(id){
 function savePostRow(b,post){
   if(!sbClient||!b.sbId)return Promise.reject(new Error("Supabase에 연결되지 않았어요"));
   var row={id:ensureSbId(post),board_id:b.sbId,title:post.title||"",body:post.body||"",
-    data:{localId:post.id,date:post.date||"",ex:0},
+    data:{localId:post.id,date:post.date||"",ex:0,images:Array.isArray(post.images)?post.images:[]},
     sort_order:-Math.floor(Date.now()/1000)};
   var q=post._isNew
     ?sbClient.from("entries").insert(row)
@@ -6695,6 +6761,7 @@ function confirmDeletePost(boardId,postId){
   bindModalActs("");
   $("postDelConfirm").onclick=function(){
     function done(){
+      if(Array.isArray(post.images))post.images.forEach(deleteAttachStorage);
       b.posts=b.posts.filter(function(x){return x.id!==postId});
       closeModal();render();toast("글을 삭제했어요");
     }
@@ -6707,6 +6774,71 @@ function confirmDeletePost(boardId,postId){
     });
   };
 }
+/* ===== 공지 상세·이미지 원본 보기 ===== */
+function hydrateNoticeThumbs(root){
+  if(!root)return;
+  Array.prototype.forEach.call(root.querySelectorAll("img[data-notice-thumb]"),function(img){
+    var a=img.getAttribute("data-notice-thumb").split("|");
+    var b=findPostBoard(a[0]);if(!b)return;
+    var post=b.posts.filter(function(x){return x.id===a[1]})[0];
+    var att=post&&Array.isArray(post.images)?post.images[0]:null;
+    if(!att)return;
+    resolveAttachUrl(att,"notice",true).then(function(url){if(url)img.src=imgSrc(url)});
+  });
+}
+function openImageLightbox(url,alt){
+  if(!url)return;
+  var img=$("lbImg");
+  img.classList.remove("actual");
+  img.alt=alt||"첨부 이미지 원본 크기";
+  img.src=url;
+  $("lbScroll").scrollTop=0;$("lbScroll").scrollLeft=0;
+  $("imgLightbox").classList.add("open");
+}
+function closeImageLightbox(){$("imgLightbox").classList.remove("open")}
+$("lbClose").onclick=closeImageLightbox;
+$("imgLightbox").addEventListener("click",function(e){
+  if(e.target===this||e.target===$("lbScroll"))closeImageLightbox();
+});
+$("lbImg").onclick=function(){
+  this.classList.toggle("actual");
+  if(this.classList.contains("actual")){
+    var sc=$("lbScroll");
+    sc.scrollLeft=Math.max(0,(this.naturalWidth-sc.clientWidth)/2);
+    sc.scrollTop=Math.max(0,(this.naturalHeight-sc.clientHeight)/2);
+  }
+};
+function openPostDetail(boardId,postId){
+  var b=findPostBoard(boardId);if(!b)return;
+  if(!canViewBoard(b)){toast("이 게시판은 볼 수 없어요");return}
+  var post=b.posts.filter(function(x){return x.id===postId})[0];if(!post)return;
+  var imgs=Array.isArray(post.images)?post.images:[];
+  openModal('<div class="mhead"><h3>'+esc(post.title)+(post.ex?'<span class="ex-pill">예시</span>':"")
+    +'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
+    +'<p class="post-detail-meta">'+esc(b.label)+(post.date?" · "+esc(post.date):"")+'</p>'
+    +(post.body?'<div class="post-detail-body">'+esc(post.body)+'</div>':"")
+    +(imgs.length?'<div class="post-detail-imgs">'+imgs.map(function(att,i){
+        return '<figure><img data-notice-img="'+i+'" src="'+esc(PHOTO_PLACEHOLDER)
+          +'" alt="'+esc(post.title)+' 첨부 이미지 '+(i+1)+'" title="눌러서 원본 크기로 보기" loading="lazy"></figure>';
+      }).join("")+'</div>':"")
+    +'<div class="mfoot"><button class="btn primary owner-only" id="postDetailEdit">수정</button>'
+    +'<button class="btn danger owner-only" id="postDetailDel">삭제</button>'
+    +'<button class="btn" data-act="close">닫기</button></div>');
+  bindModalActs("");
+  Array.prototype.forEach.call(document.querySelectorAll("#modal img[data-notice-img]"),function(img){
+    var att=imgs[Number(img.getAttribute("data-notice-img"))];
+    if(!att)return;
+    resolveAttachUrl(att,"notice",false).then(function(url){if(url)img.src=imgSrc(url)});
+    img.onclick=function(){
+      resolveAttachUrl(att,"notice",false).then(function(url){
+        if(url)openImageLightbox(imgSrc(url),img.alt);
+        else toast("이미지를 불러오지 못했어요");
+      });
+    };
+  });
+  $("postDetailEdit").onclick=function(){openPostForm(boardId,postId)};
+  $("postDetailDel").onclick=function(){confirmDeletePost(boardId,postId)};
+}
 function openPostForm(boardId,postId){
   var b=findPostBoard(boardId);if(!b)return;
   if(!canWritePostBoard(b)){
@@ -6717,48 +6849,139 @@ function openPostForm(boardId,postId){
     return;
   }
   var post=postId?b.posts.filter(function(x){return x.id===postId})[0]:null;
+  var isNotice=b.type==="notice";
+  /* 공지 이미지 첨부 상태: kept=기존 첨부, removed=지울 기존 첨부,
+     newFiles=새로 고른 파일(미리보기 주소와 업로드 결과를 함께 보관) */
+  var kept=(isNotice&&post&&Array.isArray(post.images))?post.images.slice():[];
+  var removed=[],newFiles=[];
+  var attachExtra=isNotice
+    ?'<div class="fgrid"><label class="full">이미지 첨부 (여러 장 가능, 자동 압축)'
+      +'<input id="postFiles" type="file" accept="image/*" multiple></label>'
+      +'<div class="full"><div class="attach-previews" id="attachPreviews"></div>'
+      +'<p style="color:var(--muted);font-size:12.5px;margin:0">첨부 이미지는 긴 변 1920px로 압축해 '
+      +(r2WorkerUrl?"Cloudflare R2의 notice/ 저장 전용 경로에":"Supabase의 notice/ 저장 전용 경로에")
+      +' 저장되며 사진 게시판 목록에는 보이지 않습니다. 공지 목록에는 첫 이미지가 썸네일로, '
+      +'글을 눌러 여는 상세 화면에는 크게 보입니다.</p></div></div>'
+    :"";
   openModal('<div class="mhead"><h3>'+(post?"글 수정":"글쓰기")+' — '+esc(b.label)+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
     +'<form id="postForm"><div class="fgrid">'
     +'<label class="full">제목<input name="title" required value="'+esc(post?post.title:"")+'" placeholder="제목을 입력하세요"></label>'
     +'<label class="full">본문<textarea name="body" rows="6" placeholder="내용을 입력하세요">'+esc(post?post.body:"")+'</textarea></label>'
-    +'</div>'
+    +'</div>'+attachExtra
     +(isGeneralPostBoard(b)?'<p style="color:var(--muted);font-size:12.5px">일반·기타 게시판은 로그인한 누구나 글을 등록·편집·삭제할 수 있어요.</p>':"")
     +'<div class="mfoot"><button class="btn brass" type="submit" id="postSubmit">'+(post?"수정 저장":"등록")+'</button><button class="btn" type="button" data-act="close">취소</button></div></form>');
   bindModalActs("");
+  function renderAttachPreviews(){
+    var box=$("attachPreviews");if(!box)return;
+    var html=kept.map(function(att,i){
+      return '<div class="attach-prev"><img data-keep-img="'+i+'" src="'+esc(PHOTO_PLACEHOLDER)+'" alt="기존 첨부 이미지 '+(i+1)+'">'
+        +'<button type="button" data-remove-keep="'+i+'">제거</button><span>기존 이미지 '+(i+1)
+        +(att.size_bytes?" · "+formatBytes(att.size_bytes):"")+'</span></div>';
+    }).join("")+newFiles.map(function(en,i){
+      return '<div class="attach-prev"><img src="'+esc(en.url)+'" alt="새 첨부 이미지 미리보기">'
+        +'<button type="button" data-remove-new="'+i+'">제거</button><span>'+esc(en.file.name)
+        +' · '+formatBytes(en.file.size)+'</span></div>';
+    }).join("");
+    box.innerHTML=html||'<span style="color:var(--muted);font-size:12.5px">첨부한 이미지가 없습니다.</span>';
+    Array.prototype.forEach.call(box.querySelectorAll("img[data-keep-img]"),function(img){
+      var att=kept[Number(img.getAttribute("data-keep-img"))];
+      if(att)resolveAttachUrl(att,"notice",true).then(function(url){if(url)img.src=imgSrc(url)});
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-remove-keep]"),function(btn){
+      btn.onclick=function(){
+        removed.push(kept.splice(Number(btn.getAttribute("data-remove-keep")),1)[0]);
+        renderAttachPreviews();
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-remove-new]"),function(btn){
+      btn.onclick=function(){
+        var en=newFiles.splice(Number(btn.getAttribute("data-remove-new")),1)[0];
+        if(en){URL.revokeObjectURL(en.url);if(en.att)removed.push(en.att)}
+        renderAttachPreviews();
+      };
+    });
+  }
+  if(isNotice){
+    renderAttachPreviews();
+    $("postFiles").onchange=function(){
+      var skipped=0;
+      Array.prototype.forEach.call(this.files||[],function(file){
+        if(/^image\//.test(file.type||"")&&!/svg/.test(file.type))
+          newFiles.push({file:file,url:URL.createObjectURL(file),att:null});
+        else skipped++;
+      });
+      this.value="";
+      renderAttachPreviews();
+      if(skipped)toast("이미지가 아닌 파일 "+skipped+"개는 건너뛰었어요");
+    };
+  }
   $("postForm").onsubmit=function(e){
     e.preventDefault();
     var fd=new FormData(this),title=String(fd.get("title")||"").trim(),body=String(fd.get("body")||"").trim();
     if(!title)return;
-    if(post){
-      var oldTitle=post.title,oldBody=post.body;
-      post.title=title;post.body=body;delete post.ex;
-      if(isOwner){toast("글을 수정했어요");closeModal();render();return}
-      var btn=$("postSubmit");btn.disabled=true;btn.textContent="저장 중…";
-      savePostRow(b,post).then(function(){
-        toast("글을 수정했어요");closeModal();render();
+    function proceed(images){
+      if(post){
+        var oldTitle=post.title,oldBody=post.body,oldImages=post.images;
+        post.title=title;post.body=body;delete post.ex;
+        if(isNotice)post.images=images;
+        if(isOwner){
+          removed.forEach(deleteAttachStorage);
+          toast("글을 수정했어요");closeModal();render();return;
+        }
+        var btn=$("postSubmit");btn.disabled=true;btn.textContent="저장 중…";
+        savePostRow(b,post).then(function(){
+          toast("글을 수정했어요");closeModal();render();
+        }).catch(function(err){
+          post.title=oldTitle;post.body=oldBody;post.images=oldImages;
+          btn.disabled=false;btn.textContent="수정 저장";
+          toast("글 수정 실패: "+(err&&err.message?err.message:err)
+            +" — 관리자에게 Supabase 권한 SQL 실행 여부를 확인해주세요");
+        });
+        return;
+      }
+      var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
+      var rec={id:"p"+(++uid),date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),
+        title:title,body:body||(images&&images.length?"":"—"),_isNew:true};
+      if(isNotice)rec.images=images;
+      if(isOwner){
+        delete rec._isNew;b.posts.unshift(rec);
+        removed.forEach(deleteAttachStorage);
+        toast("글을 등록했어요");closeModal();render();return;
+      }
+      var btn2=$("postSubmit");btn2.disabled=true;btn2.textContent="등록 중…";
+      savePostRow(b,rec).then(function(){
+        delete rec._isNew;b.posts.unshift(rec);
+        toast("글을 등록했어요");closeModal();render();
       }).catch(function(err){
-        post.title=oldTitle;post.body=oldBody;
-        btn.disabled=false;btn.textContent="수정 저장";
-        toast("글 수정 실패: "+(err&&err.message?err.message:err)
+        btn2.disabled=false;btn2.textContent="등록";
+        toast("글 등록 실패: "+(err&&err.message?err.message:err)
           +" — 관리자에게 Supabase 권한 SQL 실행 여부를 확인해주세요");
       });
+    }
+    if(!isNotice){proceed(null);return}
+    var pending=newFiles.filter(function(en){return !en.att});
+    if(!pending.length){
+      proceed(kept.concat(newFiles.map(function(en){return en.att})));
       return;
     }
-    var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
-    var rec={id:"p"+(++uid),date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),
-      title:title,body:body||"—",_isNew:true};
-    if(isOwner){
-      delete rec._isNew;b.posts.unshift(rec);
-      toast("글을 등록했어요");closeModal();render();return;
-    }
-    var btn2=$("postSubmit");btn2.disabled=true;btn2.textContent="등록 중…";
-    savePostRow(b,rec).then(function(){
-      delete rec._isNew;b.posts.unshift(rec);
-      toast("글을 등록했어요");closeModal();render();
+    var submitBtn=$("postSubmit");
+    submitBtn.disabled=true;submitBtn.textContent="이미지 압축·업로드 중…";
+    var chain=Promise.resolve(),done=0;
+    pending.forEach(function(en){
+      chain=chain.then(function(){
+        return compressImageFile(en.file).then(uploadNoticePrepared)
+          .then(function(att){
+            en.att=att;done++;
+            submitBtn.textContent="이미지 업로드 중… "+done+"/"+pending.length+"장";
+          });
+      });
+    });
+    chain.then(function(){
+      proceed(kept.concat(newFiles.map(function(en){return en.att})));
     }).catch(function(err){
-      btn2.disabled=false;btn2.textContent="등록";
-      toast("글 등록 실패: "+(err&&err.message?err.message:err)
-        +" — 관리자에게 Supabase 권한 SQL 실행 여부를 확인해주세요");
+      submitBtn.disabled=false;submitBtn.textContent=post?"수정 저장":"등록";
+      toast("이미지 업로드 실패: "+(err&&err.message?err.message:err)
+        +" — 글은 아직 저장되지 않았으니 다시 시도해주세요");
     });
   };
 }
@@ -6878,26 +7101,27 @@ function uploadPhotoPrepared(prep,boardId){
     });
   });
 }
-/* ===== 퀘스트 공략 첨부 사진 =====
+/* ===== 첨부 이미지 (퀘스트 공략 guide/ · 공지 notice/) =====
    사진 게시판과 같은 저장소(R2 우선, 없으면 Supabase)를 쓰되
-   guide/ 접두사의 저장 전용 경로에 압축 저장합니다. photos 테이블에
+   kind 접두사의 저장 전용 경로에 압축 저장합니다. photos 테이블에
    넣지 않으므로 사진 게시판 목록에는 보이지 않습니다.
-   업로드·삭제는 관리자만, 열람은 공개 공략에 붙은 사진이라 누구나 가능합니다. */
-function uploadGuidePrepared(prep){
-  if(!canEdit())return Promise.reject(new Error("공략 첨부 사진은 관리자만 올릴 수 있습니다"));
+   업로드·삭제는 관리자만, 열람은 공개 글에 붙은 이미지라 누구나 가능합니다. */
+function uploadAttachPrepared(prep,kind){
+  var label=kind==="notice"?"공지":"공략";
+  if(!canEdit())return Promise.reject(new Error(label+" 첨부 이미지는 관리자만 올릴 수 있습니다"));
   if(r2WorkerUrl){
     return sbAccessToken().then(function(token){
       if(!token)throw new Error("관리자 로그인 후 업로드할 수 있습니다");
       var fd=new FormData();
       fd.append("file",prep.mainBlob,"photo."+prep.mainExt);
       fd.append("thumb",prep.thumbBlob,"thumb."+prep.thumbExt);
-      fd.append("boardId","quest-guide");
-      fd.append("kind","guide");
+      fd.append("boardId",kind==="notice"?"notice":"quest-guide");
+      fd.append("kind",kind);
       return fetch(r2WorkerUrl.replace(/\/+$/,"")+"/upload",{
         method:"POST",headers:{Authorization:"Bearer "+token},body:fd});
     }).then(function(res){
       return res.json().catch(function(){return {}}).then(function(data){
-        if(!res.ok)throw new Error(data.error||("R2 업로드 실패 ("+res.status+")"));
+        if(!res.ok)throw new Error(data.error||("R2 업로드 실패 ("+res.status+") — Worker를 최신 코드로 재배포했는지 확인해주세요"));
         return {storage_provider:"r2",r2_key:data.key||"",thumb_r2_key:data.thumbKey||"",
           storage_path:"",thumb_storage_path:"",src:"",thumb_src:"",
           size_bytes:data.size||prep.mainSize,thumb_size_bytes:data.thumbSize||prep.thumbSize,
@@ -6906,17 +7130,22 @@ function uploadGuidePrepared(prep){
     });
   }
   if(!sbClient)return Promise.reject(new Error("관리자 로그인 후 업로드할 수 있습니다"));
-  var base="guide/"+Date.now()+"-"+sbUuid();
+  var base=kind+"/"+Date.now()+"-"+sbUuid();
   return uploadBlobSupabase(prep.mainBlob,base+"."+prep.mainExt).then(function(main){
     return uploadBlobSupabase(prep.thumbBlob,base+"-thumb."+prep.thumbExt).then(function(thumb){
       return {storage_provider:"supabase",r2_key:"",thumb_r2_key:"",
         storage_path:main.path,thumb_storage_path:thumb.path,src:"",thumb_src:"",
         size_bytes:prep.mainSize,thumb_size_bytes:prep.thumbSize,
         width:prep.width,height:prep.height};
+    }).catch(function(err){
+      sbClient.storage.from("photos").remove([main.path]).then(function(){},function(){});
+      throw err;
     });
   });
 }
-function deleteGuideStorage(att){
+function uploadGuidePrepared(prep){return uploadAttachPrepared(prep,"guide")}
+function uploadNoticePrepared(prep){return uploadAttachPrepared(prep,"notice")}
+function deleteAttachStorage(att){
   if(!att||!canEdit())return;
   if((att.storage_provider==="r2"||att.r2_key)&&r2WorkerUrl){
     sbAccessToken().then(function(token){
@@ -6932,41 +7161,49 @@ function deleteGuideStorage(att){
       [att.storage_path,att.thumb_storage_path].filter(Boolean)).then(function(){},function(){});
   }
 }
-function resolveGuidePhotoUrl(att){
-  var fallback=att.src||"";
+function deleteGuideStorage(att){deleteAttachStorage(att)}
+function resolveAttachUrl(att,kind,thumb){
+  if(!att)return Promise.resolve("");
+  var fallback=(thumb&&att.thumb_src)||att.src||"";
+  var r2key=thumb?(att.thumb_r2_key||att.r2_key):att.r2_key;
+  var path=thumb?(att.thumb_storage_path||att.storage_path):att.storage_path;
   if(att.storage_provider==="r2"||att.r2_key){
-    if(!att.r2_key||!r2WorkerUrl)return Promise.resolve(fallback);
-    var ck="guide|"+att.r2_key;
+    if(!r2key||!r2WorkerUrl)return Promise.resolve(fallback);
+    var ck=kind+"|"+(thumb?"t|":"")+r2key;
     if(photoUrlCache[ck])return Promise.resolve(photoUrlCache[ck]);
     return sbAccessToken().then(function(token){
       var headers={};if(token)headers.Authorization="Bearer "+token;
-      return fetch(r2WorkerUrl.replace(/\/+$/,"")+"/photo?key="+encodeURIComponent(att.r2_key)
-        +"&boardId=quest-guide",{headers:headers});
+      return fetch(r2WorkerUrl.replace(/\/+$/,"")+"/photo?key="+encodeURIComponent(r2key)
+        +"&boardId="+(kind==="notice"?"notice":"quest-guide"),{headers:headers});
     }).then(function(res){
-      if(!res.ok)throw new Error("공략 사진 열람 실패 ("+res.status+")");
+      if(!res.ok)throw new Error("첨부 이미지 열람 실패 ("+res.status+")");
       return res.blob();
     }).then(function(blob){
       var url=URL.createObjectURL(blob);photoUrlCache[ck]=url;return url;
     }).catch(function(){return fallback});
   }
-  if(att.storage_path&&sbClient){
-    return sbClient.storage.from("photos").createSignedUrl(att.storage_path,3600)
+  if(path&&sbClient){
+    var sk=kind+"|s|"+path;
+    if(photoUrlCache[sk])return Promise.resolve(photoUrlCache[sk]);
+    return sbClient.storage.from("photos").createSignedUrl(path,3600)
       .then(function(res){
         if(res.error||!res.data||!res.data.signedUrl)throw new Error("서명 주소 발급 실패");
+        photoUrlCache[sk]=res.data.signedUrl;
         return res.data.signedUrl;
       }).catch(function(){
-        var pub=sbClient.storage.from("photos").getPublicUrl(att.storage_path);
+        var pub=sbClient.storage.from("photos").getPublicUrl(path);
         return (pub.data&&pub.data.publicUrl)||fallback;
       });
   }
   return Promise.resolve(fallback);
 }
+function resolveGuidePhotoUrl(att){return resolveAttachUrl(att,"guide",false)}
 function hydrateGuidePhotos(root,row){
   if(!root||!row||!Array.isArray(row.guidePhotos))return;
   Array.prototype.forEach.call(root.querySelectorAll("img[data-guide-photo]"),function(img){
     var att=row.guidePhotos[Number(img.getAttribute("data-guide-photo"))];
     if(!att)return;
-    resolveGuidePhotoUrl(att).then(function(url){if(url)img.src=imgSrc(url)});
+    resolveAttachUrl(att,"guide",false).then(function(url){if(url)img.src=imgSrc(url)});
   });
 }
 function deletePhotoStorage(x){
@@ -8347,6 +8584,7 @@ function openManager(section){
     +'<li><b>어디서 무엇을</b> — ① 사진 저장소(R2 Worker 주소·사용량) · ② 게시판 공개 범위와 허용 이메일 · ③ 게임·게시판·배너 추가/이름 변경/삭제와 새 게시판 추가 · ④ 데이터 가져오기(JSON·CSV 끌어다 놓기 포함)·내보내기·Supabase 동기화.</li>'
     +'<li><b>공개 범위 3단계</b> — <code>전체공개</code>는 누구나, <code>권한자공개</code>는 허용 이메일 목록에 있는 로그인 사용자만 열람할 수 있고 <b>사진 게시판에서는 그 목록의 권한자가 사진 등록도</b> 할 수 있습니다(사진 수정·삭제는 관리자만). <code>비공개</code>는 관리자만 볼 수 있고, 공개(전체공개) 사진 게시판 등록도 관리자만 합니다. 이 관리 화면은 관리자만 사용합니다.</li>'
     +'<li><b>퀘스트 공략 게시판</b> — 대항해시대온라인 안 <code>퀘스트 공략</code>은 직접 쓴 공략을 올리는 전체공개 게시판입니다. 누구나 열람할 수 있고 등록·편집·삭제는 관리자만 합니다. 공략 글에 사진을 첨부하면 긴 변 1920px로 압축해 사진 게시판과 같은 저장소(R2 우선)의 <code>guide/</code> 저장 전용 경로에 저장되며, 사진 게시판 목록에는 보이지 않습니다. 기존 비공개 전체 백업과 공개 사실 데이터는 그대로 유지됩니다.</li>'
+    +'<li><b>NOTICE 이미지 첨부</b> — 공지 글쓰기·수정에서 이미지를 여러 장 첨부할 수 있습니다(첨부 전 미리보기·개별 제거 가능). 이미지는 긴 변 1920px로 압축해 사진 게시판과 같은 저장소(R2 우선)의 <code>notice/</code> 저장 전용 경로에 저장되며 사진 게시판 목록에는 보이지 않습니다. 공지 목록에는 첫 이미지가 썸네일로 보이고, 글을 누르면 상세 화면에서 크게 보이며, 이미지를 다시 누르면 원본 크기로 볼 수 있습니다. 공지 등록·편집·삭제와 이미지 업로드·삭제는 관리자만, 열람은 누구나 가능합니다. R2를 쓰는 경우 최신 Worker 코드로 재배포해야 <code>notice/</code> 경로가 열립니다.</li>'
     +'<li><b>일반·기타 게시판</b> — 로그인한 누구나 글을 등록·편집·삭제할 수 있습니다(본인 글이 아니어도 가능, 삭제할 때는 확인 창이 뜹니다). 로그인하지 않은 방문자는 열람만 할 수 있고 버튼을 누르면 로그인 안내가 나옵니다. 게시판 자체의 추가·이름 변경·삭제와 공개 범위 설정, NOTICE·게임 DB 편집은 관리자만 합니다. 비공개로 설정된 일반·기타 게시판은 관리자만 봅니다.</li>'
     +'<li><b>권한자 사진 등록 켜는 순서</b> — ① Supabase 왼쪽 메뉴 <code>SQL Editor</code> → <code>New query</code>에서 <code>supabase-member-permissions.sql</code> 전체를 붙여넣고 <code>Run</code>(다시 실행해도 안전합니다) → ② Cloudflare <code>Workers &amp; Pages</code> → <code>jameshim-photos</code> → <code>Edit code</code>에 새 <code>cloudflare-r2-worker.js</code>를 붙여넣고 <code>Deploy</code> → ③ 새 <code>index.html</code>을 GitHub에 올리고 <code>Ctrl+Shift+R</code>. 셋 다 끝나야 권한자 사진 등록과 일반·기타 글 등록·편집·삭제가 저장까지 됩니다.</li>'
     +'<li><b>R2 Worker 주소 입력(설정 안내 8단계)</b> — 게시판관리를 열면 맨 위 ①이 펼쳐져 있습니다. Cloudflare Worker 화면의 …workers.dev 주소를 입력칸에 붙여넣고 <b>저장 → 연결 테스트</b>를 누르세요. https://를 빼고 주소만 넣어도 저장할 때 자동으로 붙여 드립니다. 주소를 넣기 전에는 기존 Supabase 저장이 그대로 동작하고, 넣은 뒤 새 사진은 R2 비공개 버킷으로 저장되며 기존 사진도 계속 보입니다.</li>'
@@ -9454,8 +9692,10 @@ function buildPayload(){
         allowed_emails:b.allowedUsers,sort_order:bi,
         config:{localId:b.id,type:b.type||"general",label:b.label,renamed:!!b.renamed,desc:b.desc||"",vis:normalizeVisibility(b.visibility)}});
       (b.posts||[]).forEach(function(p,pi){
+        var d={localId:p.id,date:p.date||"",ex:p.ex?1:0};
+        if(Array.isArray(p.images)&&p.images.length)d.images=p.images;
         entriesRows.push({id:ensureSbId(p),board_id:b.sbId,title:p.title||"",body:p.body||"",
-          data:{localId:p.id,date:p.date||"",ex:p.ex?1:0},sort_order:pi});
+          data:d,sort_order:pi});
       });
     });
   }
@@ -9718,7 +9958,8 @@ function reconstructRemote(gamesRows,boardsRows,entriesRows,photosRows,bannersRo
     var posts=(entriesByBoard[br.id]||[]).map(function(e){
       var d=(e.data&&typeof e.data==="object")?e.data:{};
       return {id:d.localId||String(e.id),sbId:e.id,date:d.date||"",
-        title:e.title||"(제목 없음)",body:e.body||"",ex:d.ex?1:0};
+        title:e.title||"(제목 없음)",body:e.body||"",ex:d.ex?1:0,
+        images:Array.isArray(d.images)?d.images:[]};
     });
     if(cat==="notice"){
       newNotice.push({id:cfg.localId||"notice",sbId:br.id,type:"notice",label:br.name||"NOTICE",renamed:!!cfg.renamed,
