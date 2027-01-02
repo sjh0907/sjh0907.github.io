@@ -809,8 +809,10 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
 .st-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}
 .st-head b{font-size:16px}
 .st-head span{color:var(--muted);font-size:12.5px}
-.st-official{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;background:#e8eef2;padding:10px;overflow-x:auto}
-.st-official img{display:block;width:100%;min-width:620px;height:auto;margin:0 auto}
+.st-official{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;background:#e8eef2;padding:10px;overflow-x:auto;text-align:center}
+.st-official img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;cursor:zoom-in}
+.st-own{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.st-own>summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--ink);padding:4px 2px}
 .st-official figcaption{color:#44515c;font-size:12px;margin-top:8px;text-align:center}
 .st-official figcaption a{color:#1769aa;font-weight:700}
 .st-stage{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:#eef3f6}
@@ -843,7 +845,8 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
   .st-stage{padding:10px}
   .st-box{width:124px}
   .st-row{gap:14px}
-  .st-official img{min-width:560px}
+  .st-official{padding:6px}
+  .st-official img{max-width:none}
 }
 @media(max-width:640px){
   .joy-info{grid-template-columns:1fr}
@@ -6541,21 +6544,29 @@ function skillTreeHtml(r){
   if(!r||!r.skillTree)return "";
   var parsed=parseSkillTree(r.skillTree);
   if(parsed.skills.length<3)return "";
-  var html='<div class="skill-tree-wrap"><div class="st-head">'
-    +'<b>스킬 트리</b><span>스킬 '+parsed.skills.length+'개 · 박스 안 숫자는 최대 레벨, '
-    +'화살표 옆 LV 숫자는 선행 스킬을 찍어야 하는 개수입니다. 박스를 누르면 설명이 보입니다.</span></div>';
-  /* 공식 홈페이지 스킬트리 이미지를 그대로 크게 보여줍니다 */
+  /* 노비스·슈퍼노비스·확장 슈퍼노비스는 공식 스킬트리 이미지가 없습니다(전수 확인).
+     그 직업은 아래 자체 다이어그램을 펼친 상태로 보여줍니다. */
   var codeMatch=String(r.sourceUrl||"").match(/jobgamecode=(\d+)/);
-  if(codeMatch&&codeMatch[1]!=="0"){
+  var hasOfficial=!!(codeMatch&&["0","23","4190"].indexOf(codeMatch[1])<0);
+  var html='<div class="skill-tree-wrap"><div class="st-head">'
+    +'<b>스킬 트리</b><span>'+(hasOfficial
+      ?'공식 홈페이지 이미지입니다. 화살표 옆 LV가 찍어야 하는 개수, 박스 안 숫자가 최대 레벨입니다. 이미지를 누르면 크게 열립니다.'
+      :'화살표 옆 LV가 찍어야 하는 개수, 박스 안 숫자가 최대 레벨입니다. 박스를 누르면 설명이 보입니다.')
+    +'</span></div>';
+  if(hasOfficial){
     var imgUrl="https://imgc1.gnjoy.com/games/ro1/object/201310/job/SkillTree/"
       +codeMatch[1]+".gif";
-    html+='<figure class="st-official"><img src="'+imgUrl+'" alt="'
-      +esc(r.name||"")+' 공식 스킬트리" loading="lazy" '
-      +'onerror="this.closest(\'.st-official\').style.display=\'none\'">'
-      +'<figcaption>공식 홈페이지 스킬트리 이미지 · '
+    html+='<figure class="st-official"><a href="'+imgUrl+'" target="_blank" rel="noopener" '
+      +'title="크게 보기"><img src="'+imgUrl+'" alt="'
+      +esc(r.name||"")+' 공식 스킬트리" '
+      +'onerror="this.closest(\'.st-official\').style.display=\'none\';'
+      +'var d=this.closest(\'.skill-tree-wrap\').querySelector(\'.st-own\');if(d)d.open=true"></a>'
+      +'<figcaption>공식 홈페이지 스킬트리 · '
       +'<a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">'
       +'룬미드가츠 도서관에서 보기 ↗</a></figcaption></figure>';
   }
+  html+='<details class="st-own"'+(hasOfficial?"":" open")+'><summary>스킬 설명 보기 · 스킬 '
+    +parsed.skills.length+'개 (박스를 누르면 설명이 보입니다)</summary>';
   parsed.stages.forEach(function(stage){
     var label=stage.label.replace(/^(\d+차)\s+/,"$1 · ");
     html+='<div class="st-stage"><div class="st-stage-label">'+esc(label)
@@ -6590,7 +6601,7 @@ function skillTreeHtml(r){
     });
     html+='</div>';
   });
-  html+='<div class="st-desc" role="status">스킬 박스를 누르면 이곳에 설명과 선행 조건이 표시됩니다.</div></div>';
+  html+='<div class="st-desc" role="status">스킬 박스를 누르면 이곳에 설명과 선행 조건이 표시됩니다.</div></details></div>';
   return html;
 }
 function drawSkillTreeArrows(root){
@@ -6670,6 +6681,10 @@ function bindSkillTree(root,r){
         +'<p>'+esc(cleanWorkNoteText(sk.desc))+'</p>'
         +'<p class="st-desc-pre">선행: '+pre+'</p>';
     };
+  });
+  var own=wrap.querySelector(".st-own");
+  if(own)own.addEventListener("toggle",function(){
+    if(own.open)requestAnimationFrame(function(){drawSkillTreeArrows(wrap)});
   });
   requestAnimationFrame(function(){drawSkillTreeArrows(wrap)});
   setTimeout(function(){drawSkillTreeArrows(wrap)},350);
