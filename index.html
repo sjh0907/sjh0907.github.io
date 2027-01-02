@@ -165,6 +165,10 @@ button.jrow:hover{background:var(--panel2)}
 .jrow p{margin:0;color:var(--muted);font-size:13.5px;white-space:pre-wrap}
 .jrow .acts{margin-left:auto;display:flex;gap:6px;flex:none}
 .jrow .post-thumb{width:88px;height:66px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
+/* 홈 NOTICE: 작은 썸네일 칸 없이 첫 이미지를 큰 이미지로 표시 */
+.jrow-home{flex-direction:column;align-items:stretch;gap:12px}
+.jrow-home .home-notice-head{display:flex;gap:16px;align-items:flex-start}
+.jrow .post-large{width:100%;max-height:480px;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--line)}
 .jrow[data-post-open]{cursor:pointer}
 .jrow[data-post-open]:hover{background:var(--panel2)}
 .post-detail-meta{color:var(--muted);font-size:13px;margin:2px 0 12px}
@@ -183,7 +187,7 @@ button.jrow:hover{background:var(--panel2)}
 .img-lightbox img.actual{max-width:none;max-height:none;cursor:zoom-out}
 .img-lightbox .lb-close{position:absolute;top:14px;right:14px;z-index:2;border:0;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;font-weight:800;padding:9px 16px;cursor:pointer}
 .img-lightbox .lb-hint{position:absolute;left:0;right:0;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center;color:#cfe0ec;font-size:12.5px;pointer-events:none}
-@media(max-width:640px){.jrow .post-thumb{width:100%;height:160px}}
+@media(max-width:640px){.jrow .post-thumb{width:100%;height:160px}.jrow .post-large{max-height:300px}.jrow-home .home-notice-head{gap:10px}}
 
 footer{margin-top:52px;background:var(--navy);color:#a9bfd0;padding:30px 0 calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
@@ -791,6 +795,43 @@ a.ragmaya-link:hover{background:var(--brass);color:#fff;text-decoration:none}
 .admin-note b{display:block;font-size:12px;color:var(--ink);margin-bottom:5px}
 .admin-note ul{margin:0;padding-left:17px}
 .admin-note li{margin:3px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+/* 라그나로크 스킬 트리 다이어그램: 단계별 박스 + 선행 화살표 */
+.skill-tree-wrap{margin:18px 0;position:relative}
+.st-arrows-all{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:3}
+.st-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}
+.st-head b{font-size:16px}
+.st-head span{color:var(--muted);font-size:12.5px}
+.st-stage{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--panel2)}
+.st-stage-label{font-weight:800;font-size:14.5px;margin-bottom:10px}
+.st-stage-label span{color:var(--muted);font-weight:600;font-size:12px}
+.st-diagram{position:relative}
+.st-arrows{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:1}
+.st-edge{fill:none;stroke:var(--brass);stroke-width:1.8;opacity:.85}
+.st-arrow-head{fill:var(--brass)}
+.st-edge-label{font-size:11px;font-weight:800;fill:var(--brass2);stroke:var(--panel);stroke-width:3.5;paint-order:stroke}
+.st-cols{display:flex;gap:34px;position:relative;z-index:2}
+.st-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.st-box{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:9px 6px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;text-align:center}
+.st-box:hover{border-color:var(--brass)}
+.st-box.on{border-color:var(--brass);background:#fdf3d7;box-shadow:0 0 0 2px var(--brass) inset}
+.st-box.rel{border-color:var(--brass);border-style:dashed}
+@media(prefers-color-scheme:dark){.st-box.on{background:#453410}}
+.st-name{font-weight:800;font-size:13.5px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.st-max{font-size:11px;font-weight:800;color:var(--brass2);background:var(--chip);border-radius:99px;padding:0 8px;line-height:1.7;white-space:nowrap}
+.st-sub{font-size:11px;color:var(--muted)}
+.st-cross{font-size:11px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.st-note{color:var(--muted);font-size:12.5px;margin:10px 0 0;line-height:1.6}
+.st-desc{position:sticky;bottom:8px;z-index:3;background:var(--panel);border:1.5px solid var(--brass);border-radius:12px;padding:12px 16px;margin-top:12px;font-size:14px;line-height:1.65;box-shadow:var(--shadow)}
+.st-desc b{font-size:15.5px}
+.st-desc p{margin:6px 0 0}
+.st-desc-stage{color:var(--muted);font-size:12px;font-weight:700}
+.st-desc-pre{color:var(--muted);font-size:13px}
+@media(max-width:640px){
+  .st-cols{flex-direction:column;gap:30px}
+  .st-col{flex-direction:row;flex-wrap:wrap}
+  .st-box{flex:1 1 118px;width:auto}
+  .st-stage{padding:10px}
+}
 @media(max-width:640px){
   .joy-info{grid-template-columns:1fr}
   .joy-row .jl{flex-basis:84px}
@@ -2618,15 +2659,16 @@ var RO_BOARDS={
     schema:[["name","퀘스트명"],["cat","분류: 스토리/일반/전직/일일·주간/이벤트"],["place","시작 NPC·장소"],["cond","선행 퀘스트: 퀘스트 이름을 적으면 내부 링크로 연결"],["needItems","필요 아이템: 아이템 이름을 쉼표로 구분하면 아이템 DB로 연결"],["reward","보상: 경험치·아이템·칭호 등"],["steps","진행 단계: 한 줄에 한 단계씩"]],
     refs:["cond","needItems","reward"],rows:[]},
   "ro-job":{label:"직업·스킬·레벨링",icon:"♜",group:"공략·육성",baseKey:"ro-job",visibility:"public",allowedUsers:[],
-    desc:"직업 트리·주요 스킬·레벨대별 사냥터·빌드 메모를 정리하는 게시판입니다. 사냥터에 맵·몬스터 이름을 적으면 해당 DB로 연결됩니다.",
+    desc:"직업 트리·주요 스킬·레벨대별 사냥터·빌드 메모를 정리하는 게시판입니다. 직업 항목을 열면 1차부터 4차까지 단계별 스킬 트리가 박스와 선행 화살표 그림으로 보이고, 박스를 누르면 스킬 설명이 나옵니다. 사냥터에 맵·몬스터 이름을 적으면 해당 DB로 연결됩니다.",
     cats:["직업","스킬","레벨링","빌드"],
     filters:[["cat","분류"],["jobLine","직업 계열"],["levelRange","레벨대"]],
     cols:[["name","제목"],["cat","분류","pill"],["jobLine","직업 계열"],["levelRange","레벨대","ctr"]],
     fields:[["name","제목","text"],["cat","분류","cat"],["jobLine","직업 계열","text"],
       ["tree","직업 트리·전직 경로","textarea"],["skills","주요 스킬","textarea"],
+      ["skillTree","스킬 트리 (단계별 스킬·최대 레벨·선행)","textarea"],
       ["levelRange","레벨대","text"],["hunt","사냥터","text"],["build","빌드 메모","textarea"],
       ["steps","레벨링 루트·진행 단계 (한 줄에 한 단계)","textarea"],["memo","메모","textarea"]],
-    schema:[["name","제목: 직업·스킬·레벨링 제목"],["cat","분류: 직업/스킬/레벨링/빌드"],["jobLine","직업 계열"],["tree","직업 트리·전직 경로"],["skills","주요 스킬"],["levelRange","레벨대: 예) 100~130"],["hunt","사냥터: 맵·몬스터 이름을 쉼표로 구분하면 내부 링크로 연결"],["build","빌드 메모: 스탯·장비 빌드"]],
+    schema:[["name","제목: 직업·스킬·레벨링 제목"],["cat","분류: 직업/스킬/레벨링/빌드"],["jobLine","직업 계열"],["tree","직업 트리·전직 경로"],["skills","주요 스킬"],["skillTree","스킬 트리: [1차 직업] 아래에 스킬명 (최대 N) - 설명. 선행: 스킬명 LvN 형식으로 한 줄에 하나씩 적으면 박스·화살표 그림으로 표시"],["levelRange","레벨대: 예) 100~130"],["hunt","사냥터: 맵·몬스터 이름을 쉼표로 구분하면 내부 링크로 연결"],["build","빌드 메모: 스탯·장비 빌드"]],
     refs:["hunt"],rows:[]},
   "ro-char":{label:"내 캐릭터·체크리스트",icon:"👤",group:"내 기록",baseKey:"ro-char",visibility:"private",allowedUsers:[],
     desc:"내 캐릭터와 오늘·주간 할 일을 모아 보는 게시판입니다.",
@@ -4791,12 +4833,14 @@ function renderHomeNotice(){
   var posts=noticeBoards[0]?noticeBoards[0].posts.slice(0,3):[];
   $("homeNotice").innerHTML=posts.length?posts.map(function(x){
     var imgs=Array.isArray(x.images)?x.images:[];
-    var thumb=imgs.length
-      ?'<img class="post-thumb" data-notice-thumb="'+esc(noticeBoards[0].id)+'|'+esc(x.id)+'" src="'+esc(PHOTO_PLACEHOLDER)+'" alt="" loading="lazy">':"";
-    return '<button class="jrow" data-home-notice="'+esc(x.id)+'"><span class="date">'+esc(x.date)+'</span>'+thumb
+    /* 홈에서는 썸네일 칸을 두지 않고 첫 이미지를 큰 이미지(본 이미지)로 보여줍니다 */
+    var large=imgs.length
+      ?'<img class="post-large" data-notice-large="'+esc(noticeBoards[0].id)+'|'+esc(x.id)+'" src="'+esc(PHOTO_PLACEHOLDER)+'" alt="'+esc(x.title)+' 첨부 이미지" loading="lazy">':"";
+    return '<button class="jrow jrow-home" data-home-notice="'+esc(x.id)+'">'
+      +'<span class="home-notice-head"><span class="date">'+esc(x.date)+'</span>'
       +'<span><h4>'+esc(x.title)+(x.ex?'<span class="ex-pill">예시</span>':"")
       +(imgs.length>1?'<span class="ex-pill">이미지 '+imgs.length+'장</span>':"")+'</h4>'
-      +(x.body?'<p>'+esc(x.body)+'</p>':"")+'</span></button>';
+      +(x.body?'<p>'+esc(x.body)+'</p>':"")+'</span></span>'+large+'</button>';
   }).join(""):'<div class="empty"><b>아직 등록된 공지가 없습니다</b>'+(isOwner?"NOTICE에서 첫 공지를 써보세요.":"새 소식이 올라오면 이곳에서 확인할 수 있어요.")+'</div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-home-notice]"),function(el){
     el.onclick=function(){openPostDetail(noticeBoards[0].id,el.getAttribute("data-home-notice"))};
@@ -6589,6 +6633,199 @@ function joyDetailHtml(base,b,r,spec,extras,hideAuthored){
   });
   return html;
 }
+/* FIX ro-skill-tree-diagram: 직업 상세의 skillTree 텍스트
+   ([단계] / 스킬명 (최대 N) - 설명. 선행: 스킬명 LvN)를
+   단계별 스킬 박스 + 선행 화살표(필요 레벨 표시) 다이어그램으로 그립니다.
+   박스를 누르면 아래 설명 칸에 스킬 설명과 선행 조건이 보입니다.
+   단계 안·단계 간 선행 모두 화살표와 필요 레벨로 연결합니다. */
+function parseSkillTree(text){
+  var stages=[],skills=[],cur=null;
+  String(text||"").split(/\n+/).forEach(function(raw){
+    var line=raw.trim();if(!line)return;
+    var m=line.match(/^(?:\[([^\]]+)\]\s*)?(.+?)\s*\(최대\s*([0-9/]+)\)\s*-\s*(.*)$/);
+    if(!m){
+      var head=line.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if(head&&!head[2]){
+        cur={label:head[1].trim(),skills:[],notes:[]};stages.push(cur);return;
+      }
+      if(!cur){cur={label:"스킬",skills:[],notes:[]};stages.push(cur)}
+      cur.notes.push(line.replace(/^\[([^\]]+)\]\s*/,"[$1] "));
+      return;
+    }
+    if(!cur){cur={label:"스킬",skills:[],notes:[]};stages.push(cur)}
+    var rest=m[4]||"",desc=rest,prereqs=[];
+    var pm=rest.match(/^(.*?)\.?\s*선행:\s*(.+)$/);
+    if(pm){
+      desc=pm[1].trim();
+      pm[2].split(",").forEach(function(part){
+        part=part.trim();if(!part||part==="없음")return;
+        var rm=part.match(/^(.+?)\s*Lv\s*(\d+)$/);
+        if(rm)prereqs.push({name:rm[1].trim(),lv:Number(rm[2])});
+        else prereqs.push({name:part,lv:0,note:true});
+      });
+    }
+    var sk={id:skills.length,name:m[2].trim(),max:m[3],desc:desc,
+      prereqs:prereqs,stage:cur,sub:(m[1]||"").trim(),depth:0};
+    cur.skills.push(sk);skills.push(sk);
+  });
+  /* 선행 스킬 연결: 같은 단계 우선, 없으면 가장 가까운 이전 단계 */
+  skills.forEach(function(sk){
+    sk.prereqs.forEach(function(p){
+      if(p.note)return;
+      var cand=skills.filter(function(x){return x.name===p.name&&x!==sk});
+      if(!cand.length)return;
+      var same=cand.filter(function(x){return x.stage===sk.stage});
+      if(same.length){p.target=same[0];return}
+      var si=stages.indexOf(sk.stage);
+      cand.sort(function(a,b){
+        return Math.abs(stages.indexOf(a.stage)-si)-Math.abs(stages.indexOf(b.stage)-si);
+      });
+      p.target=cand[0];
+    });
+  });
+  /* 단계 안 깊이(열 위치): 같은 단계 선행만 셉니다 */
+  function depthOf(sk,seen){
+    if(sk._depth!=null)return sk._depth;
+    if(seen[sk.id])return 0;
+    seen[sk.id]=1;
+    var local=sk.prereqs.filter(function(p){
+      return p.target&&p.target.stage===sk.stage});
+    sk._depth=local.length
+      ?Math.max.apply(null,local.map(function(p){return depthOf(p.target,seen)+1})):0;
+    sk.depth=sk._depth;
+    return sk._depth;
+  }
+  skills.forEach(function(sk){depthOf(sk,{})});
+  return {stages:stages.filter(function(s){return s.skills.length||s.notes.length}),
+    skills:skills};
+}
+function skillTreeHtml(r){
+  if(!r||!r.skillTree)return "";
+  var parsed=parseSkillTree(r.skillTree);
+  if(parsed.skills.length<3)return "";
+  var html='<div class="skill-tree-wrap"><svg class="st-arrows-all" aria-hidden="true"></svg><div class="st-head">'
+    +'<b>스킬 트리</b><span>스킬 '+parsed.skills.length+'개 · 박스를 누르면 설명이 보입니다. '
+    +'화살표 숫자는 선행 스킬 필요 레벨입니다.</span></div>';
+  parsed.stages.forEach(function(stage){
+    var label=stage.label.replace(/^(\d+차)\s+/,"$1 · ");
+    html+='<div class="st-stage"><div class="st-stage-label">'+esc(label)
+      +' <span>'+stage.skills.length+'개</span></div>'
+      +'<div class="st-diagram"><div class="st-cols">';
+    var maxDepth=Math.max.apply(null,stage.skills.map(function(s){return s.depth}).concat([0]));
+    for(var d=0;d<=maxDepth;d++){
+      html+='<div class="st-col">';
+      stage.skills.filter(function(s){return s.depth===d}).forEach(function(sk){
+        /* 단계 안·단계 간 선행 모두 화살표로 연결합니다 */
+        var edges=sk.prereqs.filter(function(p){return p.target})
+          .map(function(p){return p.target.id+":"+p.lv}).join(",");
+        var cross=sk.prereqs.filter(function(p){
+            return p.note||!p.target})
+          .map(function(p){
+            return '<span class="st-cross">← '+esc(p.name)
+              +(p.lv?" Lv"+p.lv:"")+"</span>"}).join("");
+        html+='<button type="button" class="st-box" data-st-id="'+sk.id+'"'
+          +(edges?' data-st-edges="'+edges+'"':"")
+          +' aria-label="'+esc(sk.name)+' 최대 '+esc(sk.max)+' 설명 보기">'
+          +'<span class="st-name">'+esc(sk.name)+'</span>'
+          +'<span class="st-max">최대 '+esc(sk.max)+'</span>'
+          +(sk.sub?'<span class="st-sub">'+esc(sk.sub)+'</span>':"")
+          +cross+'</button>';
+      });
+      html+='</div>';
+    }
+    html+='</div></div>';
+    stage.notes.forEach(function(n){
+      html+='<p class="st-note">'+esc(cleanWorkNoteText(n))+'</p>';
+    });
+    html+='</div>';
+  });
+  html+='<div class="st-desc" role="status">스킬 박스를 누르면 이곳에 설명과 선행 조건이 표시됩니다.</div></div>';
+  return html;
+}
+function drawSkillTreeArrows(root){
+  if(!root)return;
+  Array.prototype.forEach.call(root.querySelectorAll(".skill-tree-wrap"),function(wrap){
+    var svg=wrap.querySelector(".st-arrows-all");if(!svg)return;
+    var base=wrap.getBoundingClientRect();
+    var W=wrap.scrollWidth,H=wrap.scrollHeight;
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    svg.setAttribute("width",W);svg.setAttribute("height",H);
+    var boxes={};
+    Array.prototype.forEach.call(wrap.querySelectorAll(".st-box"),function(box){
+      boxes[box.getAttribute("data-st-id")]=box;
+    });
+    var out='<defs><marker id="st-arrow-head" viewBox="0 0 10 10" refX="9" refY="5" '
+      +'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+      +'<path d="M0,0 L10,5 L0,10 z" class="st-arrow-head"/></marker></defs>';
+    Array.prototype.forEach.call(wrap.querySelectorAll(".st-box[data-st-edges]"),function(box){
+      var tr=box.getBoundingClientRect();
+      box.getAttribute("data-st-edges").split(",").forEach(function(edge){
+        var parts=edge.split(":"),src=boxes[parts[0]],lv=parts[1];
+        if(!src)return;
+        var sr=src.getBoundingClientRect();
+        var x1,y1,x2,y2,path;
+        if(tr.left>sr.right+8&&Math.abs((tr.top+tr.height/2)-(sr.top+sr.height/2))<sr.height*2){
+          x1=sr.right-base.left;y1=sr.top-base.top+sr.height/2;
+          x2=tr.left-base.left;y2=tr.top-base.top+tr.height/2;
+          var mx=(x1+x2)/2;
+          path="M"+x1+","+y1+" C"+mx+","+y1+" "+mx+","+y2+" "+(x2-3)+","+y2;
+        }else{
+          /* 단계 간 연결은 아래쪽에서 위쪽으로 잇습니다 */
+          x1=sr.left-base.left+sr.width/2;y1=sr.bottom-base.top;
+          x2=tr.left-base.left+tr.width/2;y2=tr.top-base.top;
+          var my=(y1+y2)/2;
+          path="M"+x1+","+y1+" C"+x1+","+my+" "+x2+","+my+" "+x2+","+(y2-3);
+        }
+        out+='<path d="'+path+'" class="st-edge" marker-end="url(#st-arrow-head)"/>'
+          +'<text x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-3)
+          +'" class="st-edge-label" text-anchor="middle">Lv'+esc(lv)+'</text>';
+      });
+    });
+    svg.innerHTML=out;
+  });
+}
+var skillTreeResizeBound=false;
+function bindSkillTree(root,r){
+  if(!root||!r||!r.skillTree)return;
+  var wrap=root.querySelector(".skill-tree-wrap");if(!wrap)return;
+  var parsed=parseSkillTree(r.skillTree);
+  var descBox=wrap.querySelector(".st-desc");
+  Array.prototype.forEach.call(wrap.querySelectorAll(".st-box"),function(box){
+    box.onclick=function(){
+      var sk=parsed.skills[Number(box.getAttribute("data-st-id"))];if(!sk)return;
+      Array.prototype.forEach.call(wrap.querySelectorAll(".st-box"),function(b){
+        b.classList.remove("on","rel");
+      });
+      box.classList.add("on");
+      sk.prereqs.forEach(function(p){
+        if(!p.target)return;
+        var rel=wrap.querySelector('.st-box[data-st-id="'+p.target.id+'"]');
+        if(rel)rel.classList.add("rel");
+      });
+      var pre=sk.prereqs.length
+        ?sk.prereqs.map(function(p){
+            return esc(p.name)+(p.lv?" Lv"+p.lv+" 이상":"")}).join(", ")
+        :"없음";
+      descBox.innerHTML='<b>'+esc(sk.name)+'</b> <span class="st-max">최대 '+esc(sk.max)
+        +'</span> <span class="st-desc-stage">'+esc(sk.stage.label)+'</span>'
+        +'<p>'+esc(cleanWorkNoteText(sk.desc))+'</p>'
+        +'<p class="st-desc-pre">선행: '+pre+'</p>';
+    };
+  });
+  requestAnimationFrame(function(){drawSkillTreeArrows(wrap)});
+  setTimeout(function(){drawSkillTreeArrows(wrap)},350);
+  if(!skillTreeResizeBound){
+    skillTreeResizeBound=true;
+    var timer=null;
+    window.addEventListener("resize",function(){
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        var modal=document.getElementById("modal");
+        if(modal)drawSkillTreeArrows(modal);
+      },150);
+    });
+  }
+}
 function openDetail(id,ready){
   if(!canViewBoard(curGame)||!canViewBoard(BOARDS[state.board])){toast("이 게시판은 볼 수 없어요");return}
   var b=BOARDS[state.board];
@@ -6662,7 +6899,7 @@ function openDetail(id,ready){
     bodyHtml=joyDetailHtml(base,b,r,spec,extras,hideAuthored);
   }else{
     var infoRows=b.fields.filter(function(f){
-      return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"&&f[0]!=="ragmayaUrl"
+      return f[0]!=="steps"&&f[0]!=="memo"&&f[0]!=="predict"&&f[0]!=="name"&&f[0]!=="ragmayaUrl"&&f[0]!=="skillTree"
         &&!isAdminNoteKey(f[0])&&!isAdminNoteKey(f[1])
         &&/[가-힣]/.test(String(f[1]||""))
         &&(f[0]==="status"||scalarText(r[f[0]]).trim()!=="");
@@ -6685,6 +6922,7 @@ function openDetail(id,ready){
           +'</span><span class="jv">'+extTextHtml(cleanWorkNoteText(r.extra[h])).replace(/\n/g,"<br>")+"</span></div>";
       }).join("");
     if(infoRows||extraRows)bodyHtml+='<div class="joy-info">'+infoRows+extraRows+"</div>";
+    bodyHtml+=skillTreeHtml(r);
     [["steps",state.board==="wiki"||state.board==="city"||state.board==="quest-guide"?"본문"
       :state.board==="ro-notice"?"내용·참여 방법"
       :state.board==="ro-job"?"레벨링 루트·진행 단계"
@@ -6774,6 +7012,7 @@ function openDetail(id,ready){
   $("modal").scrollTop=0;
   bindModalActs(r.id);
   hydrateGuidePhotos($("modal"),r);
+  bindSkillTree($("modal"),r);
   Array.prototype.forEach.call(document.querySelectorAll("#modal [data-link-id]"),function(el){
     el.onclick=function(){
       var bk=el.getAttribute("data-link-board"),rid=el.getAttribute("data-link-id");
@@ -6798,7 +7037,7 @@ function openForm(id){
     if(f[2]==="cat")return '<label>'+f[1]+'<select name="'+f[0]+'">'+b.cats.map(function(c){return '<option'+(r.cat===c?" selected":"")+">"+esc(c)+"</option>"}).join("")+"</select></label>";
     if(f[2]==="status")return '<label>'+f[1]+'<select name="'+f[0]+'">'+["미완","진행중","완료"].map(function(s){return '<option'+(r.status===s?" selected":"")+">"+s+"</option>"}).join("")+"</select></label>";
     if(f[2]==="select")return '<label>'+f[1]+'<select name="'+f[0]+'">'+(f[3]||[]).map(function(o){return '<option value="'+esc(o)+'"'+(r[f[0]]===o?" selected":"")+">"+esc(o||"선택 안 함")+"</option>"}).join("")+"</select></label>";
-    if(f[2]==="textarea")return '<label class="full">'+f[1]+'<textarea name="'+f[0]+'" rows="'+(f[0]==="steps"?5:3)+'" placeholder="'+(f[0]==="steps"?"한 줄에 한 단계씩 적어주세요":"공략·팁·메모")+'">'+v+"</textarea></label>";
+    if(f[2]==="textarea")return '<label class="full">'+f[1]+'<textarea name="'+f[0]+'" rows="'+(f[0]==="skillTree"?10:f[0]==="steps"?5:3)+'" placeholder="'+(f[0]==="steps"?"한 줄에 한 단계씩 적어주세요":"공략·팁·메모")+'">'+v+"</textarea></label>";
     return '<label'+(f[0]==="sourceUrl"?' class="full"':"")+'>'+f[1]+'<input name="'+f[0]+'" value="'+v+'" '
       +(f[0]==="name"?'required placeholder="이름을 입력하세요"':"")
       +(f[0]==="sourceUrl"?' placeholder="https://… (댓글은 원문 링크로 연결됩니다)"':"")
@@ -7017,6 +7256,7 @@ function cleanRows(boardDef,rows,key){
       if(f[2]==="select"&&Array.isArray(f[3])&&f[3].indexOf(clean[f[0]])<0)clean[f[0]]=f[3][0]||"";
     });
     if(typeof r.sourceId==="string")clean.sourceId=r.sourceId.slice(0,120);
+    if(typeof r.skillTree==="string"&&r.skillTree)clean.skillTree=r.skillTree;
     if(typeof r.sourceUrl==="string"&&/^https:\/\//.test(r.sourceUrl))clean.sourceUrl=r.sourceUrl.slice(0,500);
     if(typeof r.ragmayaUrl==="string"&&/^https:\/\/ragmaya\.kr\//.test(r.ragmayaUrl))clean.ragmayaUrl=r.ragmayaUrl.slice(0,500);
     if(boardDef.fields.some(function(f){return f[0]==="status"})){
@@ -7376,15 +7616,21 @@ function confirmDeletePost(boardId,postId){
   };
 }
 /* ===== 공지 상세·이미지 원본 보기 ===== */
+/* FIX notice-image-expiry-home-large: 서명 주소(1시간 만료)를 캐시에
+   만료 없이 보관하면 오래 열어둔 화면에서 깨진 이미지로 보입니다.
+   캐시에 만료를 넣고, 이미지 로딩이 실패하면 캐시를 버리고 새로
+   발급받아 다시 시도한 뒤 썸네일→본 이미지→공개 주소 순으로 대체합니다. */
 function hydrateNoticeThumbs(root){
   if(!root)return;
-  Array.prototype.forEach.call(root.querySelectorAll("img[data-notice-thumb]"),function(img){
-    var a=img.getAttribute("data-notice-thumb").split("|");
+  Array.prototype.forEach.call(
+    root.querySelectorAll("img[data-notice-thumb],img[data-notice-large]"),function(img){
+    var large=img.hasAttribute("data-notice-large");
+    var a=img.getAttribute(large?"data-notice-large":"data-notice-thumb").split("|");
     var b=findPostBoard(a[0]);if(!b)return;
     var post=b.posts.filter(function(x){return x.id===a[1]})[0];
     var att=post&&Array.isArray(post.images)?post.images[0]:null;
     if(!att)return;
-    resolveAttachUrl(att,"notice",true).then(function(url){if(url)img.src=imgSrc(url)});
+    setAttachImg(img,att,"notice",!large);
   });
 }
 function openImageLightbox(url,alt){
@@ -7429,8 +7675,12 @@ function openPostDetail(boardId,postId){
   Array.prototype.forEach.call(document.querySelectorAll("#modal img[data-notice-img]"),function(img){
     var att=imgs[Number(img.getAttribute("data-notice-img"))];
     if(!att)return;
-    resolveAttachUrl(att,"notice",false).then(function(url){if(url)img.src=imgSrc(url)});
+    setAttachImg(img,att,"notice",false);
     img.onclick=function(){
+      if(img.complete&&img.naturalWidth>0&&img.src.indexOf("data:image/svg")!==0){
+        openImageLightbox(img.src,img.alt);return;
+      }
+      clearAttachUrlCache(att,"notice");
       resolveAttachUrl(att,"notice",false).then(function(url){
         if(url)openImageLightbox(imgSrc(url),img.alt);
         else toast("이미지를 불러오지 못했어요");
@@ -7461,7 +7711,7 @@ function openPostForm(boardId,postId){
       +'<div class="full"><div class="attach-previews" id="attachPreviews"></div>'
       +'<p style="color:var(--muted);font-size:12.5px;margin:0">첨부 이미지는 긴 변 1920px로 압축해 '
       +(r2WorkerUrl?"Cloudflare R2의 notice/ 저장 전용 경로에":"Supabase의 notice/ 저장 전용 경로에")
-      +' 저장되며 사진 게시판 목록에는 보이지 않습니다. 공지 목록에는 첫 이미지가 썸네일로, '
+      +' 저장되며 사진 게시판 목록에는 보이지 않습니다. 홈 NOTICE에는 첫 이미지가 큰 이미지로, NOTICE 목록에는 썸네일로, '
       +'글을 눌러 여는 상세 화면에는 크게 보입니다.</p></div></div>'
     :"";
   openModal('<div class="mhead"><h3>'+(post?"글 수정":"글쓰기")+' — '+esc(b.label)+'</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>'
@@ -7486,7 +7736,7 @@ function openPostForm(boardId,postId){
     box.innerHTML=html||'<span style="color:var(--muted);font-size:12.5px">첨부한 이미지가 없습니다.</span>';
     Array.prototype.forEach.call(box.querySelectorAll("img[data-keep-img]"),function(img){
       var att=kept[Number(img.getAttribute("data-keep-img"))];
-      if(att)resolveAttachUrl(att,"notice",true).then(function(url){if(url)img.src=imgSrc(url)});
+      if(att)setAttachImg(img,att,"notice",true);
     });
     Array.prototype.forEach.call(box.querySelectorAll("[data-remove-keep]"),function(btn){
       btn.onclick=function(){
@@ -7913,6 +8163,56 @@ function deleteAttachStorage(att){
   }
 }
 function deleteGuideStorage(att){deleteAttachStorage(att)}
+function clearAttachUrlCache(att,kind){
+  if(!att)return;
+  [att.r2_key,att.thumb_r2_key].forEach(function(k){
+    if(k){delete photoUrlCache[kind+"|"+k];delete photoUrlCache[kind+"|t|"+k]}
+  });
+  [att.storage_path,att.thumb_storage_path].forEach(function(path){
+    if(path)delete photoUrlCache[kind+"|s|"+path];
+  });
+}
+function attachPublicUrl(att,thumb){
+  var path=thumb?(att.thumb_storage_path||att.storage_path):att.storage_path;
+  if(!path)return "";
+  return SUPABASE_URL+"/storage/v1/object/public/photos/"
+    +String(path).split("/").map(encodeURIComponent).join("/");
+}
+/* 첨부 이미지를 img에 넣고, 실패하면 만료된 서명 주소를 버리고 새로
+   발급 → (썸네일이면) 본 이미지 → 공개 주소 순으로 다시 시도합니다.
+   끝까지 실패하면 깨진 아이콘 대신 안내 그림을 보여줍니다. */
+function setAttachImg(img,att,kind,thumb){
+  if(!img||!att)return;
+  var stage=0;
+  function fail(){
+    img.onerror=null;img.src=PHOTO_PLACEHOLDER;
+  }
+  function tryUrl(url,next){
+    if(url&&url!==img.src){img.src=imgSrc(url)}
+    else next();
+  }
+  img.onerror=function(){
+    stage++;
+    if(stage===1){
+      clearAttachUrlCache(att,kind);
+      resolveAttachUrl(att,kind,thumb).then(function(url){
+        tryUrl(url,function(){if(img.onerror)img.onerror()});
+      });
+    }else if(stage===2&&thumb){
+      resolveAttachUrl(att,kind,false).then(function(url){
+        tryUrl(url,function(){if(img.onerror)img.onerror()});
+      });
+    }else if(stage<=3){
+      var pub=attachPublicUrl(att,thumb)||attachPublicUrl(att,false);
+      if(pub&&pub!==img.src)img.src=pub;
+      else fail();
+    }else fail();
+  };
+  resolveAttachUrl(att,kind,thumb).then(function(url){
+    if(url)img.src=imgSrc(url);
+    else if(img.onerror)img.onerror();
+  });
+}
 function resolveAttachUrl(att,kind,thumb){
   if(!att)return Promise.resolve("");
   var fallback=(thumb&&att.thumb_src)||att.src||"";
@@ -7935,17 +8235,20 @@ function resolveAttachUrl(att,kind,thumb){
   }
   if(path&&sbClient){
     var sk=kind+"|s|"+path;
-    if(photoUrlCache[sk])return Promise.resolve(photoUrlCache[sk]);
+    var cached=photoUrlCache[sk];
+    /* 서명 주소는 1시간 뒤 만료되므로 만료 시각과 함께 보관합니다 */
+    if(cached&&cached.exp>Date.now())return Promise.resolve(cached.url);
     return sbReadClient().storage.from("photos").createSignedUrl(path,3600)
       .then(function(res){
         if(res.error||!res.data||!res.data.signedUrl)throw new Error("서명 주소 발급 실패");
-        photoUrlCache[sk]=res.data.signedUrl;
+        photoUrlCache[sk]={url:res.data.signedUrl,exp:Date.now()+3300*1000};
         return res.data.signedUrl;
       }).catch(function(){
-        var pub=sbReadClient().storage.from("photos").getPublicUrl(path);
-        return (pub.data&&pub.data.publicUrl)||fallback;
+        return attachPublicUrl(att,thumb)||fallback;
       });
   }
+  /* 연결 전이라도 공개 공지 이미지는 공개 주소로 바로 보여줍니다 */
+  if(path&&kind==="notice")return Promise.resolve(attachPublicUrl(att,thumb)||fallback);
   return Promise.resolve(fallback);
 }
 function resolveGuidePhotoUrl(att){return resolveAttachUrl(att,"guide",false)}
@@ -7954,7 +8257,7 @@ function hydrateGuidePhotos(root,row){
   Array.prototype.forEach.call(root.querySelectorAll("img[data-guide-photo]"),function(img){
     var att=row.guidePhotos[Number(img.getAttribute("data-guide-photo"))];
     if(!att)return;
-    resolveAttachUrl(att,"guide",false).then(function(url){if(url)img.src=imgSrc(url)});
+    setAttachImg(img,att,"guide",false);
   });
 }
 function deletePhotoStorageAsync(x){
@@ -9565,7 +9868,7 @@ function openManager(section){
     +'<li><b>어디서 무엇을</b> — ① 사진 저장소(R2 Worker 주소·사용량) · ② 게시판 공개 범위와 허용 이메일 · ③ 게임·게시판·배너 추가/이름 변경/삭제와 새 게시판 추가 · ④ 데이터 가져오기(JSON·CSV 끌어다 놓기 포함)·내보내기·Supabase 동기화.</li>'
     +'<li><b>공개 범위 3단계</b> — <code>전체공개</code>는 누구나, <code>권한자공개</code>는 허용 이메일 목록에 있는 로그인 사용자만 열람할 수 있고 <b>사진 게시판에서는 그 목록의 권한자가 사진 등록도</b> 할 수 있습니다(사진 수정·삭제는 관리자만). <code>비공개</code>는 관리자만 볼 수 있고, 공개(전체공개) 사진 게시판 등록도 관리자만 합니다. 이 관리 화면은 관리자만 사용합니다.</li>'
     +'<li><b>퀘스트 공략 게시판</b> — 대항해시대온라인 안 <code>퀘스트 공략</code>은 직접 쓴 공략을 올리는 전체공개 게시판입니다. 누구나 열람할 수 있고 등록·편집·삭제는 관리자만 합니다. 공략 글에 사진을 첨부하면 긴 변 1920px로 압축해 사진 게시판과 같은 저장소(R2 우선)의 <code>guide/</code> 저장 전용 경로에 저장되며, 사진 게시판 목록에는 보이지 않습니다. 기존 비공개 전체 백업과 공개 사실 데이터는 그대로 유지됩니다.</li>'
-    +'<li><b>NOTICE 이미지 첨부</b> — 공지 글쓰기·수정에서 이미지를 여러 장 첨부할 수 있습니다(첨부 전 미리보기·개별 제거 가능). 이미지는 긴 변 1920px로 압축해 사진 게시판과 같은 저장소(R2 우선)의 <code>notice/</code> 저장 전용 경로에 저장되며 사진 게시판 목록에는 보이지 않습니다. 공지 목록에는 첫 이미지가 썸네일로 보이고, 글을 누르면 상세 화면에서 크게 보이며, 이미지를 다시 누르면 원본 크기로 볼 수 있습니다. 공지 등록·편집·삭제와 이미지 업로드·삭제는 관리자만, 열람은 누구나 가능합니다. R2를 쓰는 경우 최신 Worker 코드로 재배포해야 <code>notice/</code> 경로가 열립니다.</li>'
+    +'<li><b>NOTICE 이미지 첨부</b> — 공지 글쓰기·수정에서 이미지를 여러 장 첨부할 수 있습니다(첨부 전 미리보기·개별 제거 가능). 이미지는 긴 변 1920px로 압축해 사진 게시판과 같은 저장소(R2 우선)의 <code>notice/</code> 저장 전용 경로에 저장되며 사진 게시판 목록에는 보이지 않습니다. 홈 NOTICE에는 첫 이미지가 큰 이미지로, NOTICE 목록에는 썸네일로 보이고, 글을 누르면 상세 화면에서 크게 보이며, 이미지를 다시 누르면 원본 크기로 볼 수 있습니다. 공지 등록·편집·삭제와 이미지 업로드·삭제는 관리자만, 열람은 누구나 가능합니다. R2를 쓰는 경우 최신 Worker 코드로 재배포해야 <code>notice/</code> 경로가 열립니다.</li>'
     +'<li><b>일반·기타 게시판</b> — 로그인한 누구나 글을 등록·편집·삭제할 수 있습니다(본인 글이 아니어도 가능, 삭제할 때는 확인 창이 뜹니다). 로그인하지 않은 방문자는 열람만 할 수 있고 버튼을 누르면 로그인 안내가 나옵니다. 게시판 자체의 추가·이름 변경·삭제와 공개 범위 설정, NOTICE·게임 DB 편집은 관리자만 합니다. 비공개로 설정된 일반·기타 게시판은 관리자만 봅니다.</li>'
     +'<li><b>권한자 사진 등록 켜는 순서</b> — ① Supabase 왼쪽 메뉴 <code>SQL Editor</code> → <code>New query</code>에서 <code>supabase-member-permissions.sql</code> 전체를 붙여넣고 <code>Run</code>(다시 실행해도 안전합니다) → ② Cloudflare <code>Workers &amp; Pages</code> → <code>jameshim-photos</code> → <code>Edit code</code>에 새 <code>cloudflare-r2-worker.js</code>를 붙여넣고 <code>Deploy</code> → ③ 새 <code>index.html</code>을 GitHub에 올리고 <code>Ctrl+Shift+R</code>. 셋 다 끝나야 권한자 사진 등록과 일반·기타 글 등록·편집·삭제가 저장까지 됩니다.</li>'
     +'<li><b>R2 Worker 주소 입력(설정 안내 8단계)</b> — 게시판관리를 열면 맨 위 ①이 펼쳐져 있습니다. Cloudflare Worker 화면의 …workers.dev 주소를 입력칸에 붙여넣고 <b>저장 → 연결 테스트</b>를 누르세요. https://를 빼고 주소만 넣어도 저장할 때 자동으로 붙여 드립니다. 주소를 넣기 전에는 기존 Supabase 저장이 그대로 동작하고, 넣은 뒤 새 사진은 R2 비공개 버킷으로 저장되며 기존 사진도 계속 보입니다.</li>'
